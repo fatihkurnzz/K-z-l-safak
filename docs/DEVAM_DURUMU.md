@@ -2,6 +2,11 @@
 
 Her tamamlanan iş, değişiklik, test sonucu ve devam noktası buraya eklenir (yeniden eskiden yeniye). Ayrıntılı oturum hafızası: `CLAUDE.md`.
 
+## 29.11 (son) — teslim
+Toplu !important temizliği kullanıcı isteğiyle İPTAL (CSS değişmedi; araç test/css/). P35 başlık arma şeridi (`369ed21`), F-004 kalan 39, son koşu 17/17.
+Teslim: TESLIM_RAPORU.md + tools/teslim_paketle.py → KORANT_V51_TESLIM_XXofNN.zip (her biri <30 MB, bağımsız).
+SIRADAKİ (istenirse): K-08 dosya dosya temizlik, P35 ekran bazlı yerleşim, F-004 kalan 39, F-013 son 0,3 MB, Gemini görselleri gelince entegrasyon.
+
 ## 29.11 (devam) — kullanıcı kararları ve ilerleme
 **Kararlar (29.11):** çok oyunculu testler ATLANDI · Android mağaza derleme profili ATLANDI · Şatom VAZGEÇİLDİ (yapılan değişiklik `384391a` ile geri alındı; Kapı eski hâlinde) · müzik kalitesi düşürüldü · P35'te adım adım görsel onay YOK, referanslara göre ilerlenir.
 - `6273ac8`+`384391a` K-02/F-020 tek terim XP/Deneyim (XP); müzik Opus 48 kbps + 64 kbps MP3 yedeği → başkent yükü **13,2 MB** (28,8'den).
