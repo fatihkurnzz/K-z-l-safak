@@ -9,7 +9,7 @@ import { applyFactionNames } from '../shared/content.js';
 const params = new URLSearchParams(location.search);
 export const LOCAL = window.DD_LOCAL === true || params.get('local') === '1';
 const K_TOKEN = 'dd_token_v1';
-const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } }, del: k => { try { localStorage.removeItem(k); } catch { } } };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del: k => { try { localStorage.removeItem(k); } catch { } } };
 
 export let S = null;      // seçili karakterin kaydı (sunucudan gelen son hâl); karakter seçilmeden null
 export let ACC = null;    // hesap: { chars: [kart], max, cur } (char.list sonucu; karakter seçme ekranı bunu çizer)
@@ -95,7 +95,36 @@ const remote = {
 
 // Yerel (deneme) arka ucu: sunucudaki dağıtıcı ve bellek deposu tarayıcıda çalışır; "dünya" yapay oyuncularla dolar.
 let W = null, G = null, N = null, AC = null, store = null, pid = null, saveT = null;
-const SAVE_V = 2, K_WORLD = 'dd_local_world_v2';
+export const SAVE_V = 2, K_WORLD = 'dd_local_world_v2';
+// ---- V51 F-001: yerel kayıt koruması ----
+// Okunamayan ya da sürümü uyumsuz kayıt SESSİZCE YOK SAYILMAZ ve EZİLMEZ: ham veri K_BOZUK_<zaman> anahtarına kopyalanır,
+// yazım kilitlenir (yazKapali), açılışta kurtarma kartı (ui-kayit.js) çıkar: Yeniden dene · Yedekten yükle · Dışa aktar ·
+// (onaylı) Yeni başla. Her başarılı yazımda bir önceki geçerli kayıt K_YEDEK'te durur. Göç tablosu: GOC[v](d) → v+1.
+export const K_BOZUK = K_WORLD + '_bozuk_', K_YEDEK = K_WORLD + '_yedek';
+const GOC = {
+  // v1 (tek oyunculu eski deneme kaydı) ile v2 aynı depo dökümünü taşır; fark hesap belgesidir ve acctAdopt ilk açılışta kurar.
+  1: d => (d && d.dump && Array.isArray(d.dump.players) ? { v: 2, dump: d.dump } : null),
+};
+/** Ham kayıt metnini çözer: { ok, dump, goc } ya da { ok:false, neden: 'bozuk'|'surum'|'yeni' }. Saf işlev (test edilir). */
+export function kayitCoz(raw, gocTablo = GOC, hedef = SAVE_V) {
+  let d; try { d = JSON.parse(raw); } catch { return { ok: false, neden: 'bozuk' }; }
+  if (!d || typeof d !== 'object' || !Number.isInteger(d.v)) return { ok: false, neden: 'bozuk' };
+  const ilk = d.v;
+  while (d.v < hedef) { const g = gocTablo[d.v]; const y = g ? g(d) : null; if (!y || !(y.v > d.v)) return { ok: false, neden: 'surum', v: ilk }; d = y; }
+  if (d.v > hedef) return { ok: false, neden: 'yeni', v: ilk };
+  if (!d.dump || !Array.isArray(d.dump.players) || !Array.isArray(d.dump.docs || [])) return { ok: false, neden: 'bozuk', v: ilk };
+  return { ok: true, dump: d.dump, goc: ilk !== hedef ? ilk : null };
+}
+let kayitSorun = null, yazKapali = false;
+/** Açılışta kayıt okunamadıysa ayrıntı ({ neden, anahtar, bayt, yedek, v }), yoksa null. */
+export const kayitSorunu = () => kayitSorun;
+export const kayitHam = k => ls.get(k);
+/** Kurtarma kartının seçimleri. 'yedek': son geçerli yedeği asıl kayda koyar · 'yeni': (onaylı) boş dünyayla devam, bozuk veri yedek anahtarında kalır. */
+export function kayitKarar(secim, zorla = false) {
+  if (secim === 'yedek') { const y = ls.get(K_YEDEK); if (!y || !kayitCoz(y).ok) return false; if (!ls.set(K_WORLD, y)) return false; location.reload(); return true; }
+  if (secim === 'yeni') { if (kayitSorun?.anahtar === K_WORLD && !zorla) return false; yazKapali = false; kayitSorun = null; store?.dirty?.(); return true; } // ham veri ayrı anahtara alınamadıysa (kota) yalnız ikinci, açık onayla
+  return false;
+}
 const local = {
   // V51 (F-002): mağaza profilinde (DD_STORE / ?store=1) geliştirici işlemleri (dev.*) kurallarda da kapalı; yalnız arayüzü gizlemek yetmiyordu
   env: () => ({ now: Date.now(), rand: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, dev: !storeBuild(), bots: true }),
@@ -104,9 +133,26 @@ const local = {
     try { [W, M, G, N, AC] = await Promise.all([import('../shared/world.js'), import('../shared/memstore.js'), import('../shared/game.js'), import('../shared/nufus.js'), import('../shared/account.js')]); }
     catch { throw new ApiError('local-off', 'Çevrimdışı deneme modu bu sunucuda kapalı.'); }
     store = new M.MemoryStore();
-    try { const d = JSON.parse(ls.get(K_WORLD) || 'null'); if (d && d.v === SAVE_V) store.load(d.dump); } catch { }
-    // Kayıt bu cihazdadır: başka bir sekme devraldıysa (K_SESS) bu sekme artık yazmaz, yoksa iki sekme birbirinin kaydını ezerdi
-    store.dirty = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (!lock && (ls.get(K_SESS) || SID) === SID) ls.set(K_WORLD, JSON.stringify({ v: SAVE_V, dump: store.dump() })); }, 250); };
+    const raw = ls.get(K_WORLD);
+    if (raw) {
+      let c = kayitCoz(raw);
+      if (c.ok) { try { store.load(c.dump); } catch { store = new M.MemoryStore(); c = { ok: false, neden: 'bozuk' }; } }
+      if (c.ok && c.goc) console.info('[korant] yerel kayıt v' + c.goc + ' → v' + SAVE_V + ' göçü');
+      if (!c.ok) { // ham veri ayrı anahtara; o yazılamazsa (kota) asıl anahtar yine ezilmez, kart dışa aktarmayı önerir
+        const anahtar = K_BOZUK + Date.now(), saklandi = ls.set(anahtar, raw) && ls.get(anahtar) === raw;
+        kayitSorun = { neden: c.neden, v: c.v ?? null, anahtar: saklandi ? anahtar : K_WORLD, bayt: raw.length, yedek: !!(ls.get(K_YEDEK) && kayitCoz(ls.get(K_YEDEK)).ok) };
+        yazKapali = true;
+      }
+    }
+    // Kayıt bu cihazdadır: başka bir sekme devraldıysa (K_SESS) bu sekme artık yazmaz, yoksa iki sekme birbirinin kaydını ezerdi.
+    // F-001: yazım kilitliyken (okunamayan kayıt, karar bekleniyor) hiç yazmaz; yazmadan önce önceki geçerli kayıt K_YEDEK'e geçer.
+    let yazHata = false;
+    store.dirty = () => { clearTimeout(saveT); saveT = setTimeout(() => {
+      if (yazKapali || lock || (ls.get(K_SESS) || SID) !== SID) return;
+      const onceki = ls.get(K_WORLD), yeni = JSON.stringify({ v: SAVE_V, dump: store.dump() });
+      if (onceki && onceki !== yeni && kayitCoz(onceki).ok) ls.set(K_YEDEK, onceki);
+      if (!ls.set(K_WORLD, yeni) && !yazHata) { yazHata = true; window.dispatchEvent(new CustomEvent('dd-kayit-yazilamadi')); } // kota dolu: oyuncu uyarılır (ui-kayit.js)
+    }, 250); };
     // Duyuru panosu çevrimdışı denemede boş kalmasın: iki örnek duyuru (yönetici yazısı değildir; yalnızca bu cihazda)
     if (!(await store.query('news', { k1: 'n', limit: 1 })).length) {
       const t = Date.now();
@@ -158,7 +204,7 @@ export async function authCall(kind, user, pass) { // kind: 'login' | 'register'
 }
 export async function logout() { try { await remote.call('/api/auth/logout'); } catch { } ls.del(K_TOKEN); location.reload(); }
 export async function changePassword(old, pass) { const j = await remote.call('/api/auth/password', { old, pass }); ls.set(K_TOKEN, j.token); return true; }
-export function resetLocal() { clearTimeout(saveT); ls.del(K_WORLD); ls.del(K_TOKEN); location.reload(); }
+export function resetLocal() { clearTimeout(saveT); const r = ls.get(K_WORLD); if (r) ls.set(K_YEDEK, r); ls.del(K_WORLD); ls.del(K_TOKEN); location.reload(); } // açık sıfırlamada da son kayıt yedekte kalır
 // Gerçek parayla satın alma uçları (/api/pay/order, /api/pay/confirm): yalnızca sunucuda vardır. Çevrimdışı denemede
 // ödeme alınamaz; arayüz bunu oyuncuya açıklar (ui-odeme.js). Diğer işlemlerle aynı sırada gönderilir.
 export function payCall(path, body = {}) {

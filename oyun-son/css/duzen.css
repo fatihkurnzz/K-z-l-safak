@@ -521,3 +521,13 @@ html.roller[data-faction] .btn.tehlike:disabled { --bt:#8d8790; color:#8d8790; }
 html.roller[data-faction] .btn { min-height:40px; }
 html.roller[data-faction] .btn.sm { min-height:32px; }
 html.roller[data-faction] :is(#win, #modal) .btn:is([data-a="premBuy"], [data-a="shopBuy"], [data-a="marketBuy"], [data-a="klBuy"]) svg { flex:none; margin-right:4px; }
+
+/* ===== V51 F-001: kayıt kurtarma kartı (js/ui-kayit.js) ===== */
+#kayit-kurtar { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(6, 8, 12, .82); padding: 16px; }
+#kayit-kurtar .kk-kutu { max-width: 520px; width: 100%; background: #16191f; border: 1px solid #5b5340; border-radius: 10px; padding: 18px 20px; color: #e8e2d4; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#kayit-kurtar h2 { margin: 0 0 8px; font-size: 18px; color: #f0d9a0; }
+#kayit-kurtar p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
+#kayit-kurtar .kk-alt { color: #b9c0c8; font-size: 13px; }
+#kayit-kurtar .kk-not { color: #9fd49f; font-size: 13px; }
+#kayit-kurtar .kk-btn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#kayit-kurtar .kk-btn .btn { min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 14px; }

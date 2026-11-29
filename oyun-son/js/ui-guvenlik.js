@@ -4,7 +4,7 @@
 //  - Susturma: sohbette yazı kutusunun yerinde neden ve bitiş.
 // Hiçbir şeyi kendisi hesaplamaz: metinler ve süreler sunucudan gelir (shared/guard.js: banView, shared/social.js: muteView);
 // geri sayım sunucu saatine göre düzeltilmiş saatle (api.js: now) yapılır.
-import { onLock, recheckBan, now } from './api.js';
+import { onLock, recheckBan, now, LOCAL } from './api.js';
 import { hooks, esc } from './ui-core.js';
 import { renderer } from './engine3d.js';
 
@@ -36,6 +36,12 @@ function mount() {
 }
 const row = (k, v, cls = '') => `<div class="gv-row ${cls}"><span>${k}</span><b>${v}</b></div>`;
 function body(L) {
+  // V51 F-021: yerel (cihazda kayıtlı) oyunda devralan başka bir SEKMEdir; metin buna göre
+  if (L.kind === 'session' && LOCAL) return { art: ART.session, title: 'Oyun başka bir sekmede açıldı', html: `
+    <p>Bu oyun az önce aynı tarayıcıda başka bir sekmede açıldı. Kayıt bozulmasın diye bu sekme artık yazmıyor.</p>
+    <p class="gv-sub">İlerlemen bu cihazda kayıtlı; kayıp yok. Bu ekranda yarım kalmış bir savaş varsa sonucu sayılmaz.</p>
+    <div class="gv-btns"><button class="btn red" data-gv="reload">Buradan devam et</button></div>
+    <p class="gv-foot">Burada devam edersen diğer sekmedeki oyun durur.</p>` };
   if (L.kind === 'session') return { art: ART.session, title: 'Hesabın başka bir cihazda açıldı', html: `
     <p>Bu hesap az önce başka bir cihazda ya da sekmede açıldı. Aynı anda yalnızca bir yerde oynanabilir.</p>
     <p class="gv-sub">İlerlemen sunucuda kayıtlı. Bu ekranda yarım kalmış bir savaş varsa sonucu sayılmaz.</p>

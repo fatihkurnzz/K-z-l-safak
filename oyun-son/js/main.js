@@ -60,6 +60,7 @@ function modelleriErtele() {
       startNote(`${e.message} · Yeniden deneniyor…`); await new Promise(r => setTimeout(r, 3000));
     }
   }
+  if (LOCAL) { const { kayitKarti } = await import('./ui-kayit.js'); L && (L.hidden = true); await kayitKarti(); if (L) L.hidden = false; } // F-001: okunamayan yerel kayıt → kurtarma kartı (karar verilmeden kayıt ezilmez)
   await gerek; // karakter ekranı görselleri hazır (kul-demir.css var(--kdg-…) tanımsızken çizilmesin)
   // P26 O15: seçili karakterin halkına ait başkent paketi (p23-sehir2-*, ≈0,6 MB) karakter ekranı açıkken arkada iner (başkent ilk karesi görselsiz kalmasın)
   { const c = s.chars.find(x => x.id === s.cur) || s.chars[0]; if (c) import(c.race === 'sancak' ? './p23-sehir2-sancak.js' : './p23-sehir2-ocak.js').catch(() => {}); }

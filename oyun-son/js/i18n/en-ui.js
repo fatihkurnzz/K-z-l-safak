@@ -8,6 +8,28 @@
 // EN_EXTRA: çalışırken kurulan metinlerin kalıpları ve parçaları (savaş kaydı satırları, küçük harfli ekler).
 // EN_CODES: sunucu hata kodlarının genel karşılıkları (iletinin kendi çevirisi yoksa kullanılır).
 export const EN_UI = {
+  'Oyun başka bir sekmede açıldı': 'The game was opened in another tab',
+  'Bu oyun az önce aynı tarayıcıda başka bir sekmede açıldı. Kayıt bozulmasın diye bu sekme artık yazmıyor.': 'This game was just opened in another tab of this browser. To keep the save safe, this tab no longer writes.',
+  'İlerlemen bu cihazda kayıtlı; kayıp yok. Bu ekranda yarım kalmış bir savaş varsa sonucu sayılmaz.': 'Your progress is saved on this device; nothing is lost. An unfinished battle on this screen does not count.',
+  'Burada devam edersen diğer sekmedeki oyun durur.': 'If you continue here, the game in the other tab stops.',
+  // ---- V51 F-001: kayıt kurtarma kartı (ui-kayit.js) ----
+  'Kayıt okunamadı': 'Save could not be read',
+  'Kayıt dosyası bozulmuş görünüyor (yarım ya da hatalı veri).': 'The save file appears to be damaged (incomplete or invalid data).',
+  'Kayıt, bu sürümün açamadığı eski bir biçimde.': 'The save is in an older format this version cannot open.',
+  'Kayıt bu oyundan daha yeni bir sürümle yazılmış.': 'The save was written by a newer version of the game.',
+  'Eski verin silinmedi; ayrı bir yedek olarak bu cihazda saklandı.': 'Your old data was not deleted; it was kept on this device as a separate backup.',
+  'Cihazda yer olmadığı için ayrı yedek alınamadı; eski verin hâlâ asıl kayıtta duruyor. Önce dışa aktar.': 'No room for a separate backup on this device; your old data is still in the main save. Export it first.',
+  'Yeniden dene': 'Try again',
+  'Son yedekten yükle': 'Load last backup',
+  'Kaydı dışa aktar': 'Export save',
+  'Yeni başla': 'Start new',
+  'Eminim, yeni başla': 'I am sure, start new',
+  'Yedeksiz, yine de yeni başla': 'Start new anyway, without backup',
+  'Yeni başlarsan bu cihazda boş bir kayıtla devam edilir.': 'If you start new, the game continues with an empty save on this device.',
+  'Yedek yüklenemedi.': 'The backup could not be loaded.',
+  'İndirme açılamadı; kayıt panoya kopyalandı.': 'Download could not start; the save was copied to the clipboard.',
+  'Kayıt “{0}” olarak indirildi ({1} KB); panoya da kopyalandı.': 'Save downloaded as “{0}” ({1} KB) and copied to the clipboard.',
+  'Kayıt yazılamadı: cihazda yer kalmadı. İlerlemen kaybolmasın diye tarayıcıda yer aç.': 'The save could not be written: no space left on the device. Free up browser storage so your progress is not lost.',
   // ---- Sürüm 13: ana üs (Çarşı geçidi, İksir ve Parşömen, Pazar/Tüccar ayrımı, sıralı çevrimiçi ödülleri, bildirim ve duyuru kartları) ----
   'İksir ve Parşömen': 'Potions & Scrolls',
   'İksirci Maelis': 'Maelis the Apothecary',
