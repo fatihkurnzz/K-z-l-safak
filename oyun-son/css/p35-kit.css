@@ -45,3 +45,11 @@ html.p35[data-faction="ocak"] { --k-frame: url(../img/p35/kragmir_panel_frame_9s
   --k-btn1: url(../img/p35/btn_kragmir_primary.webp); --k-tab-on: url(../img/p35/tab_kragmir_active.webp); }
 html.p35[data-faction] { --k-btn2: url(../img/p35/btn_neutral_secondary.webp); --k-btn-ok: var(--k-btn1); --k-btn-sl: 18 32; /* onay = halk birincil (referans: ONAYLA); zümrüt yalnız satın alma */
   --k-tab-off: url(../img/p35/tab_inactive.webp); --k-tab-sl: 14 24; --k-pill: url(../img/p35/hud_nameplate_pill.webp); }
+/* ===== V51 F-005 yeniden ölçüm (880×406, iki halk, 72 ekran): görünür yazı en az 11 px =====
+   Ölçüm aracı test/tarayici/olcu.js. ✕/‹ düğmelerinin 0 px metni bilinçli gizli (görsel düğme) ve sayılmaz. */
+html.p35[data-faction] #win .frame > header .wctx,
+html.p35[data-faction] #win .kx span, html.p35[data-faction] #win nav.tabs button span,
+html.p35[data-faction] #win .yt-pts, html.p35[data-faction] #win .yt-pts b, html.p35[data-faction] #win .yt-bb,
+html.p35[data-faction] .ico .ivst, html.p35[data-faction] :is(#modal, #drawer, .drawer) small,
+html.p35[data-faction] :is(#win, #modal) .stars, html.p35[data-faction] #win .vs2-not,
+html.p35[data-faction] :is(#win, #modal) .in span { font-size: max(11px, 1em); }

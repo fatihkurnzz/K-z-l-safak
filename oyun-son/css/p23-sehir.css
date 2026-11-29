@@ -53,4 +53,4 @@ html.p23 .ik-card .potbuy .btn { display:flex; align-items:center; justify-conte
 html.p23 .ik-card .potbuy .btn:active { transform:scale(.97); border-color:#e8c468; }
 html.p23 .ik-card .potbuy .btn:disabled { opacity:.42; }
 html.p23 .ik-card .potbuy .btn .ri, html.p23 .ik-card .potbuy .btn svg, html.p23 .ik-card .potbuy .btn img { width:12px; height:12px; }
-html.p23 .ik-card .potbuy { gap:4px; } html.p23 .ik-card .potbuy .btn { padding:0 4px; gap:3px; font-size:10.5px; white-space:nowrap; min-width:0; }
+html.p23 .ik-card .potbuy { gap:4px; } html.p23 .ik-card .potbuy .btn { padding:0 4px; gap:3px; font-size:11px; white-space:nowrap; min-width:0; }

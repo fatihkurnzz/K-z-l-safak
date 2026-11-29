@@ -35,7 +35,7 @@ html.k24[data-faction] #p28bina.icm-var.korant-modal-monument .kz-bayrak { width
 html.k24[data-faction] #win .frame > header .wres > span.wctx { background: none !important; padding: 0 2px !important; height: auto !important; }
 html.k24[data-faction] #win .frame > header .wres.wtag { flex: 1 1 auto; min-width: 0; }
 html.k24[data-faction] #win .frame > header .wres.wtag > span.wctx { max-width: 150px; flex: 0 1 auto; overflow: hidden; text-overflow: clip; white-space: normal !important; text-align: right;
-  font-size: 10.5px !important; line-height: 1.15 !important; letter-spacing: .02em; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  font-size: 11px !important; line-height: 1.15 !important; letter-spacing: .02em; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 html.k24[data-faction] #win .frame > header .wres.wtag::before { display: none; }
 
 /* ---- N4-02: Otağ › Harita: harita önizlemesi tam genişlik (pinler bölge adlarını örtmesin), bölge kartları altında tek sütun ---- */

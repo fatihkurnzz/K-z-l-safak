@@ -344,7 +344,7 @@ html.k24[data-faction] #win[data-scr="karakter"] nav.tabs {
 html.k24[data-faction] #win[data-scr="karakter"] nav.tabs button {
   position: relative; flex: none; width: auto !important; min-width: 0; height: 30px; margin: 0 !important; padding: 0 3px !important; gap: 3px;
   display: inline-flex !important; align-items: center; justify-content: center; white-space: nowrap !important;
-  border-width: 6px !important; border-image-width: 6px !important; font: 700 10.5px/1 Cinzel, Georgia, serif !important; text-align: center;
+  border-width: 6px !important; border-image-width: 6px !important; font: 700 11px/1 Cinzel, Georgia, serif !important; text-align: center;
 }
 html.k24[data-faction] #win[data-scr="karakter"] nav.tabs button > span { display: inline !important; overflow: visible; overflow-wrap: normal; white-space: nowrap; font: inherit; }
 html.k24[data-faction] #win[data-scr="karakter"] nav.tabs button small { display: none !important; }
@@ -394,12 +394,12 @@ html.k24[data-faction] #win[data-scr="karakter"] .yt-btn:not(.go), html.k24[data
 }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-btn:not(.go) { text-transform: uppercase; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bar { flex-wrap: wrap; gap: 2px 3px; padding: 3px 5px; }
-html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-bb { flex: 1 1 30%; min-width: 0; min-height: 26px; order: 3; border-width: 9px !important; border-image-width: 9px !important; font-size: 9px; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; gap: 2px; }
+html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-bb { flex: 1 1 30%; min-width: 0; min-height: 26px; order: 3; border-width: 9px !important; border-image-width: 9px !important; font-size: 11px; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; gap: 2px; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-bb > :first-child { display: none; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-load { margin: 0; flex: none; order: 2; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-load small { display: none; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-ls { width: 17px; height: 17px; }
-html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-pts { flex: 1 1 calc(100% - 128px); order: 1; font-size: 10px; white-space: nowrap; }
+html.k24[data-faction] #win[data-scr="karakter"] .yt-bar .yt-pts { flex: 1 1 calc(100% - 128px); order: 1; font-size: 11px; white-space: nowrap; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-bb.on { border-image-source: var(--k-btn1); }
 
 /* Karakter seçimi: sağ üstteki "KARAKTERLER n/3" yazısı hafif koyu kapsül + gölge */
