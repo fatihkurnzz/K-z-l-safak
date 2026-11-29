@@ -12,6 +12,12 @@ export const EN_UI = {
   'Bu oyun az önce aynı tarayıcıda başka bir sekmede açıldı. Kayıt bozulmasın diye bu sekme artık yazmıyor.': 'This game was just opened in another tab of this browser. To keep the save safe, this tab no longer writes.',
   'İlerlemen bu cihazda kayıtlı; kayıp yok. Bu ekranda yarım kalmış bir savaş varsa sonucu sayılmaz.': 'Your progress is saved on this device; nothing is lost. An unfinished battle on this screen does not count.',
   'Burada devam edersen diğer sekmedeki oyun durur.': 'If you continue here, the game in the other tab stops.',
+  // ---- V51 K-02/F-020: tek terim Deneyim (XP) / Experience (XP) ----
+  'Deneyim (XP)': 'Experience (XP)',
+  'XP': 'XP',
+  '+%15 XP ve +%15 Akçe kazancı': '+15% XP and +15% Akçe gain',
+  // ---- V51 K-03: geçici ad (js/terim.js) ----
+  'Şatom': 'Keep',
   // ---- V51 F-001: kayıt kurtarma kartı (ui-kayit.js) ----
   'Kayıt okunamadı': 'Save could not be read',
   'Kayıt dosyası bozulmuş görünüyor (yarım ya da hatalı veri).': 'The save file appears to be damaged (incomplete or invalid data).',
@@ -3000,7 +3006,7 @@ export const EN_EXTRA = {
   'Usta Taş': 'Master Stone',
   '{0} Bedel:': '{0} Cost:',
   '{0}. seviye': 'level {0}',
-  'Deneyim': 'XP',
+  'Deneyim': 'Experience',
   'TP': 'XP',
   'puan': 'pts',
   'haftayı kazanan taraf, hafta başından itibaren {0} düşürür. Şu an': 'the faction that wins the week drops {0} from the start of the week. Currently with',

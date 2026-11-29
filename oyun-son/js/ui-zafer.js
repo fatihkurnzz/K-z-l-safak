@@ -10,7 +10,7 @@ let Z = null, tick = 0;
 const pad = n => String(n).padStart(2, '0');
 /** Sıfırlamaya kalan süre "SS:DD". */
 const ssdd = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
-const odulMetni = won => { const R = won ? ZAFER.win : ZAFER.lose; return `+${fmt(R.akce)} Akçe · +${R.energy} Enerji${won ? ` · ${R.buffHours} saat +%${R.xpPct} EXP / +%${R.akcePct} Akçe` : ''}`; };
+const odulMetni = won => { const R = won ? ZAFER.win : ZAFER.lose; return `+${fmt(R.akce)} Akçe · +${R.energy} Enerji${won ? ` · ${R.buffHours} saat +%${R.xpPct} XP / +%${R.akcePct} Akçe` : ''}`; };
 
 function body() {
   if (!Z) return '<p class="kz-yuk">Yükleniyor…</p>';

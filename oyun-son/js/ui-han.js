@@ -61,6 +61,6 @@ export function p28BuffRozet() {
   if (!S) return '';
   const b = tavernBuff(S, now()), z = zaferBuffActive(S, now());
   if (!b && !z) return '';
-  return `<div class="p28-rz">${b ? `<span class="p28-rz-han" title="${esc(b.name)}: ${esc(b.desc)}"><img src="${b.icon}" alt="${esc(b.name)}" width="28" height="28"><b>${buffLeft(b)}</b></span>` : ''}${z ? `<span class="p28-rz-zf" title="${esc(ZAFER.win.name)}: +%${ZAFER.win.xpPct} EXP / +%${ZAFER.win.akcePct} Akçe">Zafer · ${Math.max(1, Math.ceil((S.zafer.buffUntil - now()) / 3600000))} sa</span>` : ''}</div>`;
+  return `<div class="p28-rz">${b ? `<span class="p28-rz-han" title="${esc(b.name)}: ${esc(b.desc)}"><img src="${b.icon}" alt="${esc(b.name)}" width="28" height="28"><b>${buffLeft(b)}</b></span>` : ''}${z ? `<span class="p28-rz-zf" title="${esc(ZAFER.win.name)}: +%${ZAFER.win.xpPct} XP / +%${ZAFER.win.akcePct} Akçe">Zafer · ${Math.max(1, Math.ceil((S.zafer.buffUntil - now()) / 3600000))} sa</span>` : ''}</div>`;
 }
 hooks.p28Hud = p28BuffRozet;

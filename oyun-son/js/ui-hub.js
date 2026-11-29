@@ -3,6 +3,7 @@ import { dailyBonusReady } from '../shared/meta.js';
 //  - meydanın ortasında Kapı (portal), çevresinde dokunulabilir binalar
 //  - sol üstte oyuncu kartı, altında üyelik şeridi, onun altında Menü ve Kapı kısayolu
 //  - sağ üstte kaynaklar, altta kısayol çubuğu (başta Sıralama, sonda Kervan), çubuğun üstünde sohbet şeridi
+import { TERIM } from './terim.js';
 import './sahne.js'; // 23 Kas: G4–G6 görselleri arkada yüklenir (--sc-* CSS değişkenleri)
 import { CAPITALS, capitalOf, dayKey } from '../shared/content.js';
 import { serverTag, serverEmblem } from './ui-sunucu.js';
@@ -67,7 +68,7 @@ const zaferAlindi = () => { const d = S?.zafer?.claimDay, t = now(); return d !=
 // ortadaki geçit başkente döndürür. Tüccar tezgâhının etiketi yoktur: önünde duran Tüccar Halvor'un etiketi onu açar (nolabel).
 export const CAPITAL = CAPITALS;
 // 19 Kas: Yemin Pazarı'nda da ışıklı geçit (Başkente dön) ve Karaborsa (ui-karaborsa.js)
-const CARSI = [{ id: 'gate', name: 'Kapı', act: 'gateMenu' }, { id: 'carsi', name: 'Başkente dön', act: 'goCapital', cls: 'portal' }, { id: 'karaborsa', name: 'Karaborsa', act: 'karaborsa' }, { id: 'yashka', name: 'Şaman Yashka', act: 'yashka' }, { id: 'pazar', name: 'Pazar', act: 'pazar', key: 'market' }, { id: 'tuccar', name: 'Tüccar', act: 'tuccar', nolabel: true }, { id: 'monument', name: 'Taş Yemini', act: 'monument' }, { id: 'pier', name: 'Balık Tut', act: 'balik' }]; // iskele: balık tutma (ui-balik.js) · Kader Çarkı yalnız başkentte
+const CARSI = [{ id: 'gate', name: TERIM.satom, act: 'satom' }, { id: 'carsi', name: 'Başkente dön', act: 'goCapital', cls: 'portal' }, { id: 'karaborsa', name: 'Karaborsa', act: 'karaborsa' }, { id: 'yashka', name: 'Şaman Yashka', act: 'yashka' }, { id: 'pazar', name: 'Pazar', act: 'pazar', key: 'market' }, { id: 'tuccar', name: 'Tüccar', act: 'tuccar', nolabel: true }, { id: 'monument', name: 'Taş Yemini', act: 'monument' }, { id: 'pier', name: 'Balık Tut', act: 'balik' }]; // iskele: balık tutma (ui-balik.js) · Kader Çarkı yalnız başkentte
 // 22 Kas (GPT "VAHRAN Haritalar"): 2B çarşıda dört satış noktası Tüccar'ın raflarına ve Pazar'ın takı süzgecine açılır;
 // ışınlanma kapısı (portal) yer seçimini açar. Pazar, Karaborsa, Şaman Yashka ve Balık Tut çarşıda kalır (yalnız yerleri değişti).
 const CARSI2 = [{ id: 'c_silah', name: 'Silah ve Kalkan', act: 'tcWeapons' }, { id: 'c_zirh', name: 'Zırh', act: 'tcArmors' }, { id: 'c_taki', name: 'Takı', act: 'tcJewels' },
@@ -92,7 +93,7 @@ ACT.npcKing = async () => { const k = kingOf(); if (!k) return; // 23 Kas (C8): 
   const { diyalog } = await import('./ui-diyalog.js'), orc = S.faction === 'ocak';
   diyalog({ kim: orc ? 'volgar' : 'edran', ad: k.name, unvan: orc ? 'Kragmir Kralı' : 'Elentha Kralı', halk: orc ? 'ocak' : 'sancak', satirlar: k.lines, svg: KING_SVG(k.color, orc), son: [{ t: 'Destan', a: 'gateDestan' }, { t: 'Emrindeyim', a: 'closeModal', ana: true }] }); };
 // Klan haritası: binalar klan penceresinin sekmelerini açar (ui-klan.js ACT.clan({ tab }))
-const KLAN = [{ id: 'gate', name: 'Kapı', act: 'gateMenu' }, { id: 'portal', name: 'Işınlanma Kapısı', act: 'portalMenu', cls: 'portal' }, { id: 'k_hq', name: 'Karargâh', tab: 'hq' }, { id: 'k_salon', name: 'Klan Salonu', tab: 'genel' },
+const KLAN = [{ id: 'gate', name: TERIM.satom, act: 'satom' }, { id: 'portal', name: 'Işınlanma Kapısı', act: 'portalMenu', cls: 'portal' }, { id: 'k_hq', name: 'Karargâh', tab: 'hq' }, { id: 'k_salon', name: 'Klan Salonu', tab: 'genel' },
   { id: 'k_gorev', name: 'Görev Panosu', tab: 'gorev' }, { id: 'k_dukkan', name: 'Klan Dükkânı', tab: 'dukkan' }, { id: 'k_sancak', name: 'Sancak Direği', tab: 'sancak' },
   { id: 'k_av', name: 'Oba Avı', tab: 'av' }, { id: 'k_hisar', name: 'Hisar', tab: 'hisar' }, { id: 'k_hazine', name: 'Klan Hazinesi', tab: 'hazine' }].map(b => b.tab ? { ...b, act: 'klanTab' } : b);
 hooks.placeName = () => PLACE.cur === 'carsi' ? 'Yemin Pazarı' : PLACE.cur === 'klan' ? 'Klan toprağı' : (CAPITAL[S.faction] || GAME.hub); // sonuç ekranının dönüş düğmesi (en son bulunulan yer)
@@ -123,6 +124,10 @@ ACT.gateMenu = () => { // 19 Kas: her yerde ve öğreticide de önce seçim penc
   ].join('')}</div></div>`, 'gatemenu');
 };
 ACT.gateGo = () => { closeModal(); ACT.gate(); };
+// K-03 (kullanıcı kararı 29.11): 2B haritalardaki eski Kapı yerinde Şatom; şimdilik hiçbir şey açmaz. PvE (Sefer), Meydan, Destan ve
+// klan toprağı kendi kalıcı yollarından açılır: SAVAŞ düğmesi (Sefer/Hızlı Av/Meydan/Şan Divanı), Işınlanma Kapısı, Destan düğmesi.
+// Eski 3B kasaba (?sehir=0 / dd_hub2d='0') SAVAŞ düğmesi taşımadığı için oradaki Kapı (BUILDINGS) seçim penceresini korur (kilitlenme olmasın).
+ACT.satom = () => {};
 // Işınlanma kapısı (22 Kas): her haritada bir tane; buradan olmayan, erişilebilen yerler seçilir (başkent yalnız kendi halkının,
 // klan toprağı yalnız klan üyesine)
 /** Işınlanma Kapısı (P26 O8): yer başına kit kartı (.k-card) — küçük harita önizlemesi + ad + kısa açıklama; bulunulan yer ve kilitli klan toprağı pasif. */
@@ -327,7 +332,7 @@ document.addEventListener('click', e => { if (hvOpen && !e.composedPath().some(n
 function premBar() {
   const t = myTier(), days = t ? Math.max(1, Math.ceil((S.premium.until - now()) / 86400000)) : 0;
   if (P23()) return `<div class="premrow p23prem"><button class="prem t${t}" data-a="premium"><i style="background-image:var(--p23-premium-simge)"></i><b>PREMİUM</b><small>${t ? `${days} gün kaldı` : 'Avantajları gör'}</small></button></div>`; // ödeme ilk sürümde kapalı ("Yakında"): Premium penceresi karşılar
-  return `<div class="premrow"><button class="prem t${t}" data-a="premium"><i>${svg(t ? 'san' : 'gem')}</i><b>${t ? PREMIUM[t].name + ' Premium' : 'Premium'}</b><small>${t ? `${days} gün kaldı` : `+%${Math.round(PREMIUM.at(-1).xp * 100)} EXP`}</small></button></div>`; // yanındaki bayraklı çip (.wterr, ui-dunya.js) bölge hâkimiyetidir: Diyar Haritası'nı açar. Premium'un geniş dokunma alanı (::after) çipin üstüne taşmasın diye v13-hub.css .prem'i konumlu yapar
+  return `<div class="premrow"><button class="prem t${t}" data-a="premium"><i>${svg(t ? 'san' : 'gem')}</i><b>${t ? PREMIUM[t].name + ' Premium' : 'Premium'}</b><small>${t ? `${days} gün kaldı` : `+%${Math.round(PREMIUM.at(-1).xp * 100)} XP`}</small></button></div>`; // yanındaki bayraklı çip (.wterr, ui-dunya.js) bölge hâkimiyetidir: Diyar Haritası'nı açar. Premium'un geniş dokunma alanı (::after) çipin üstüne taşmasın diye v13-hub.css .prem'i konumlu yapar
 }
 // Görev izleyici (19 Kas, 2. sürüm): sol üstte, Premium şeridinin altında. Kapalıyken (varsayılan) yalnız ana görev satırı;
 // açıkken geniş ve alçak bir pano: ana görev + iki sütunda günlük görevler + Tümünü gör. Durum dd_qtrk'ta saklanır.
@@ -435,7 +440,7 @@ function s2Html(u0, pts, qr) {
     </div>
     <div class="s2-dock">${mb('party', 'karakter', 'Karakter', pts || '')}${mb('hotbar', 'yetenek', 'Yetenek')}${mb('bag', 'canta', 'Çanta', S.items.length >= BAG_LIMIT ? '!' : '')}${mb('quests', 'gorev', 'Görevler', qr + wk || '')}${mb('clan', 'klan', 'Klan')}${mb('shop', 'kervan', 'Kervan')}</div>
     <button class="s2-savas" data-a="savas" aria-label="Savaş"><b>SAVAŞ</b></button>
-    <div class="s2-exp" title="Deneyim ${fmt(S.xp)} / ${fmt(need)}"><b>EXP %${xp.toFixed(2).replace('.', ',')}</b><span><i style="width:${xp}%"></i></span></div>
+    <div class="s2-exp" title="Deneyim ${fmt(S.xp)} / ${fmt(need)}"><b>XP %${xp.toFixed(2).replace('.', ',')}</b><span><i style="width:${xp}%"></i></span></div>
   </div>`;
 }
 function renderHud() {
@@ -560,7 +565,7 @@ ACT.profile = () => {
       <div class="pf-id">
         <h2 class="pf-name">${rkBadge(rankIdx(S))}<button class="pf-ttl ${S.ach?.title ? '' : 'none'}" data-a="titlePick" title="Unvan seç">${S.ach?.title ? `[${esc(achTitle(S.ach.title))}]` : 'Unvan seç'}</button> ${esc(S.name)}</h2>
         <div class="pf-tags"><span class="pf-fac" style="--fc:${F.color}">${F.name}</span>${serverTag()}${titleChip(me.title)}<span class="chip pf-rk" title="Rütbe ömür boyu kazandığın Şan’dan gelir; harcamak düşürmez.">${rankName(rankIdx(S))}${(n => n ? ` · ${rankName(n.i)} için ${fmt(n.need)} Şan` : '')(nextRank(S))}</span></div>
-        <div class="pf-xp"><div class="pbar"><i style="width:${xpPct}%"></i></div><small>TP %${xpPct >= 10 ? Math.floor(xpPct) : xpPct.toFixed(1).replace('.', ',')}</small></div>
+        <div class="pf-xp"><div class="pbar"><i style="width:${xpPct}%"></i></div><small>XP %${xpPct >= 10 ? Math.floor(xpPct) : xpPct.toFixed(1).replace('.', ',')}</small></div>
       </div>
       <div class="pf-pow"><small>Güç</small><b>${fmt(partyPower(S))}</b>${ilvTag(itemLevel(S), 'Eşya Seviyesi')}</div>
     </div>
@@ -592,7 +597,7 @@ function p23Profile() {
       <div class="pp-who">
         <div class="pp-nm">${rkBadge(rankIdx(S))}<h2>${esc(S.name)}</h2><button class="pp-ttl" data-a="titlePick" title="Unvan seç">${S.ach?.title ? esc(achTitle(S.ach.title)) : 'Unvan Seç'} ▾</button></div>
         <div class="pp-tags"><span class="pp-fac">${F.name}</span><span>Sunucu: <b>${esc(SERVER.name)}</b></span><span class="pp-rk" title="Rütbe ömür boyu kazandığın Şan’dan gelir; harcamak düşürmez.">${rk}</span></div>
-        <div class="pp-xp"><span class="pp-bar"><i style="width:${xpPct}%"></i></span><small><span>Tecrübe Puanı (TP)</span><span>%${xpPct >= 10 ? Math.floor(xpPct) : xpPct.toFixed(1).replace('.', ',')}</span></small></div>
+        <div class="pp-xp"><span class="pp-bar"><i style="width:${xpPct}%"></i></span><small><span>Deneyim (XP)</span><span>%${xpPct >= 10 ? Math.floor(xpPct) : xpPct.toFixed(1).replace('.', ',')}</span></small></div>
       </div>
       <div class="pp-met"><div><small>GÜÇ</small><b>${fmt(partyPower(S))}</b></div><div class="g"><small>EŞYA SV.</small><b>${itemLevel(S) ?? '—'}</b></div></div>
     </div>

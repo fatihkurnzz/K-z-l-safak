@@ -293,7 +293,7 @@ export function showResult(b, r, args, auto) {
   const B = (a, t) => `<button class="p25b k-btn2${a === vurgu ? ' k-btn1 on' : ''}" data-a="${a}">${t}</button>`;
   showModal(`<div class="p25r-ust"><i class="p25r-arma" aria-hidden="true"></i><div class="p25r-t" role="heading" aria-level="2">${title}</div>${yil}<p class="p25r-alt">${sub}</p></div>
     <div class="p25r-in">
-    <div class="p25r-cards"><div class="p25r-card ak"><small>Akçe</small><b>${ri('akce')} +${fmt(r.akce || 0)}</b>${r.first ? '<em>İlk geçiş ödülü dahil</em>' : ''}</div><div class="p25r-card xp"><small>Deneyim</small><b>${r.xp ? `<i class="p25r-tp">TP</i>${xpGain(r.xp, S.lvl - (r.levels || 0))}` : '—'}</b>${r.premium ? `<em>${PREMIUM[r.premium].name} Premium +%${Math.round(PREMIUM[r.premium].xp * 100)}</em>` : ''}</div><div class="p25r-card es"><small>Eşya</small>${loot || `<b class="p25r-none">${r.win && m === 'stage' ? 'Bu sefer düşmedi' : '—'}</b>`}</div></div>
+    <div class="p25r-cards"><div class="p25r-card ak"><small>Akçe</small><b>${ri('akce')} +${fmt(r.akce || 0)}</b>${r.first ? '<em>İlk geçiş ödülü dahil</em>' : ''}</div><div class="p25r-card xp"><small>Deneyim</small><b>${r.xp ? `<i class="p25r-tp">XP</i>${xpGain(r.xp, S.lvl - (r.levels || 0))}` : '—'}</b>${r.premium ? `<em>${PREMIUM[r.premium].name} Premium +%${Math.round(PREMIUM[r.premium].xp * 100)}</em>` : ''}</div><div class="p25r-card es"><small>Eşya</small>${loot || `<b class="p25r-none">${r.win && m === 'stage' ? 'Bu sefer düşmedi' : '—'}</b>`}</div></div>
     ${puan}
     <div class="p25r-ek">${extra.map(x => `<p>${x}</p>`).join('')}
     ${r.levels ? levelUpNote(S.lvl - r.levels, S.lvl, `+${r.levels * ENERGY.levelUpBonus} enerji, +${r.levels * 3} nitelik puanı`) : ''}

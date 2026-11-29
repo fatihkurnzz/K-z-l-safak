@@ -11,7 +11,7 @@ import { zaferBuffActive, ZAFER } from './zafer.js';
 export const DRINKS = {
   saldiri: { name: 'Kanlı Bal Şarabı', icon: 'img/p28/han_icecek_saldiri.webp', cost: 600, effect: { atkPct: 8 }, minutes: 45, battles: 5, desc: '+%8 Saldırı Gücü' },
   savunma: { name: 'Demir Kalkan Birası', icon: 'img/p28/han_icecek_savunma.webp', cost: 600, effect: { defPct: 10, hpPct: 10 }, minutes: 45, battles: 5, desc: '+%10 Savunma ve +%10 azami Can' },
-  exp: { name: 'Baharatlı Dem', icon: 'img/p28/han_icecek_exp.webp', cost: 750, effect: { xpPct: 15, akcePct: 15 }, minutes: 45, battles: 5, desc: '+%15 EXP ve +%15 Akçe kazancı' },
+  exp: { name: 'Baharatlı Dem', icon: 'img/p28/han_icecek_exp.webp', cost: 750, effect: { xpPct: 15, akcePct: 15 }, minutes: 45, battles: 5, desc: '+%15 XP ve +%15 Akçe kazancı' },
   corba: { name: 'Hancı’nın Sıcak Çorbası', icon: 'img/p28/han_icecek_enerji.webp', cost: 500, energy: 35, perDay: 2, desc: 'Anında +35 Enerji (azami enerjiyi aşmaz)' },
 };
 const isBuff = id => typeof id === 'string' && Object.hasOwn(DRINKS, id) && !!DRINKS[id].effect;

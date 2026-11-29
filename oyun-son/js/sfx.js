@@ -14,10 +14,12 @@
 //   ev: seyrek rastgele sesler [{ s: yama, every: [en az, en çok] sn, g: [..], pan, pj: perde oynaması }],
 //   seq: ezgi { bpm, beats: ölçüdeki vuruş, bar(i) → [{ t: vuruş, L: katmanlar, g }] } }
 import { register, play, stop, hasSound, hasLoop } from './audio.js';
-export const MUSIC_URL = 'audio/kizil-goz.mp3'; // 22 Kas: tema müziği (şehir, pazar, fragman)
-export const INTRO_URL = 'audio/intro.mp3'; // yükleme ekranı müziği
-export const HUB_URL = 'audio/arka-plan.mp3'; // ana ekran (başkent, pazar) arka plan müziği
-export const BOSS_URL = 'audio/boss.mp3'; // patron savaşı müziği
+// V51 F-013 (kullanıcı kararı 29.11: müzik kalitesi düşürülür): Opus 48 kbps (.ogg); Opus çalamayan tarayıcıda 64 kbps MP3 yedeği
+const MUZ = (() => { try { return typeof Audio === 'function' && new Audio().canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3'; } catch { return '.mp3'; } })();
+export const MUSIC_URL = 'audio/kizil-goz' + MUZ; // 22 Kas: tema müziği (şehir, pazar, fragman)
+export const INTRO_URL = 'audio/intro' + MUZ; // yükleme ekranı müziği
+export const HUB_URL = 'audio/arka-plan' + MUZ; // ana ekran (başkent, pazar) arka plan müziği
+export const BOSS_URL = 'audio/boss' + MUZ; // patron savaşı müziği
 // Bu modül shared/ tablolarını içe aktarmaz (yetenek ve birim kayıtları çağıranlardan gelir): böylece Node denemeleri de yükleyebilir.
 
 const O = (o, f, a, h, d, g, x) => ({ o, f, a, h, d, g, ...x });

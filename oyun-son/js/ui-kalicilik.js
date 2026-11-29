@@ -448,9 +448,10 @@ const withBtn = (g, btn) => (g.target === CLOSE_WIN ? g : { ...g, btn }); // pen
 // P28: sehir2 başkentinde Kapı/Meydan etiketi yok; savaşa sağ alttaki SAVAŞ düğmesi (.s2-savas) → Sefer götürür. Savaş seçim
 // modalı açıkken Sefer kartı gösterilir. Eski HUD/3B başkentte (?sehir=0) Kapı etiketi yedek kalır.
 const SV_GO = '#modal [data-a="svGo"]', PT_CARSI = '#modal [data-a="gateCarsi"]';
+/** K-03 (29.11): SAVAŞ düğmesi varsa her zaman o (Çarşı/Klan'daki Şatom etiketi pencere açmaz); yalnız eski 3B kasabada Kapı etiketi. */
 /** Savaşa çıkış ipucu: pre = adıma özgü giriş ("… sağ alttaki " ile biter); text/away = eski Kapı etiketi metinleri. */
 const toGate = (pre, text, away) => (vis(q1(SV_GO)) ? { text: '<b>Sefer</b>’i seç: bölgeler ve aşamalar orada.', target: SV_GO }
-  : !vis(q1('.blabel[data-id="gate"]')) && q1('.s2-savas') ? hubOr('.s2-savas', `${pre}<b>SAVAŞ</b> düğmesine dokun, <b>Sefer</b>’i seç.`, 'Ana ekrana dön: sağ alttaki SAVAŞ düğmesine dokun, Sefer’i seç.')
+  : q1('.s2-savas') ? hubOr('.s2-savas', `${pre}<b>SAVAŞ</b> düğmesine dokun, <b>Sefer</b>’i seç.`, 'Ana ekrana dön: sağ alttaki SAVAŞ düğmesine dokun, Sefer’i seç.')
   : hubOr('.blabel[data-id="gate"]', text, away));
 // Bulunulan adım ve ekrana göre gösterilecek ipucu: { text, target?, btn?, top?, strip? }
 // strip: ince şerit — 'battle' savaşta altta (düğmelerle yetenekler arasında), 'modal' açık pencerenin dışında

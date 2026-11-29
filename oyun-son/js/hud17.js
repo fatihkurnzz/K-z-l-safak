@@ -28,7 +28,7 @@ export function hotbarHtml(skillIds) {
 /** En alttaki deneyim şeridi. */
 export function expHtml(xp, need) {
   const p = need > 0 ? Math.max(0, Math.min(100, (100 * xp) / need)) : 0;
-  return `<div class="expbar" title="Deneyim ${num(xp)} / ${num(need)}"><b>EXP %${p.toFixed(2).replace('.', ',')}</b><span><i style="width:${p}%"></i></span></div>`;
+  return `<div class="expbar" title="Deneyim ${num(xp)} / ${num(need)}"><b>XP %${p.toFixed(2).replace('.', ',')}</b><span><i style="width:${p}%"></i></span></div>`;
 }
 
 /** Mini harita kabı (çizim drawMinimap ile, kanvasa). */
