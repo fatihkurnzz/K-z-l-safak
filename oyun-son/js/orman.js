@@ -91,7 +91,7 @@ export const ormanSahne = () => O.on && !!O.el && !vis('win') && !vis('modal') &
 function kur() {
   closeWin(true); hideBattleUI(); closeModal();
   clearScene(); RENDER.off = true; // 2B sahne: 3B çizim yok (pil)
-  if (S.battle) run('battle.abandon'); // sonucu gönderilemeyen savaş kaydı açık kalmasın
+  if (S.battle) run('battle.abandon', { id: S.battle.id }); // sonucu gönderilemeyen savaş kaydı açık kalmasın
   ozelAc();
   hud.hidden = false; hud.innerHTML = ''; hideChatBar();
   if (!O.el) {

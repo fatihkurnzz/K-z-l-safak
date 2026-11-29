@@ -202,9 +202,9 @@ function openCard(title, waves) {
   b.innerHTML = `<i class="l"></i><small>${waves > 1 ? `${waves} dalga` : 'Tek dalga'}</small><b>${escH(title)}</b><em>Savaş başlıyor</em><i class="r"></i>`;
   overlay.appendChild(b); setTimeout(() => b.remove(), 2100);
 }
-function endCard(won) {
-  const b = document.createElement('div'); b.className = 'bend ' + (won ? 'win' : 'lose');
-  b.innerHTML = `<span class="rays"></span><b>${won ? 'Zafer' : 'Yenilgi'}</b><small>${won ? 'Düşman dize geldi' : 'Geri çekil, güçlen, yeniden dene'}</small>`;
+function endCard(won, draw = false) {
+  const b = document.createElement('div'); b.className = 'bend ' + (draw ? 'draw' : won ? 'win' : 'lose');
+  b.innerHTML = `<span class="rays"></span><b>${draw ? 'Beraberlik' : won ? 'Zafer' : 'Yenilgi'}</b><small>${draw ? 'Tur sınırında kazanan yok' : won ? 'Düşman dize geldi' : 'Geri çekil, güçlen, yeniden dene'}</small>`;
   overlay.appendChild(b); setTimeout(() => b.remove(), 2600);
 }
 // Boss ad kartı: alttan kayan büyük ad, unvan, seviye ve zayıflık (yalnızca sunum)
@@ -709,7 +709,10 @@ export function runBattle({ setup, env, title, auto = false, timer = 0, onDone, 
     for (const ev of events) {
       if (token !== world.token) return;
       SFX.event(ev, battle, ui.speed);
-      if (ev.t === 'wave') {
+      if (ev.t === 'bannerPoint') {
+        showBanner(`Kontrol noktası ${ev.n + 1}`, ev.winner === 'A' ? 'Kazanıldı' : ev.winner === 'B' ? 'Kaybedildi' : 'Berabere', ev.winner === 'A' ? 'A' : 'B');
+        await wait(0.5);
+      } else if (ev.t === 'wave') {
         for (const a of actors.values()) if (a.unit.side === 'B' && !a.gone) { a.gone = true; a.hud.remove(); a.char.root.visible = false; }
         if (ev.n > 0) { showBanner(`${ev.restore ? 'Raunt' : 'Dalga'} ${ev.n + 1}/${ev.of}`, ev.restore ? 'Tarafın yenilendi' : 'Yeni düşmanlar', 'B'); await wait(0.5); }
         else if (setup.lead) showBanner('Açılış turu', 'Önce sen oynarsın', 'A'); // yaratıklara karşı ilk hamleler partinindir (battle.js: lead)
@@ -786,6 +789,7 @@ export function runBattle({ setup, env, title, auto = false, timer = 0, onDone, 
         if (coop && !(await coop.putAct(actions.length, c))) c = await coop.getAct(actions.length); // süre doldu ya da çakıştı: sunucunun hamlesi geçerli
       }
       if (token !== world.token) return;
+      if (coop && c === null) { battle.finish('B'); r = { over: 'B' }; break; } // sunucunun kesin nöbet bitişi
       actions.push(c);
       r = battle.advance(c);
       await play(r.events);
@@ -795,8 +799,8 @@ export function runBattle({ setup, env, title, auto = false, timer = 0, onDone, 
     // Bitiş: ayakta kalanlar kutlar; zaferde sahne aydınlanır ve altın ışık iner, yenilgide kararır
     const winners = [...actors.values()].filter(a => !a.gone && a.unit.side === r.over && a.unit.alive).map(a => a.char);
     winners.forEach(c => c.cheer());
-    fx(r.over === 'A' ? EVENT_FX.victory : EVENT_FX.defeat, winners);
-    endCard(r.over === 'A');
+    if (r.over !== 'D') fx(r.over === 'A' ? EVENT_FX.victory : EVENT_FX.defeat, winners);
+    endCard(r.over === 'A', r.over === 'D');
     await wait(1.6);
     if (token !== world.token) return;
     clock.scale = 1;

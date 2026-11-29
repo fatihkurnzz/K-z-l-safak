@@ -16,14 +16,15 @@ const ring = (n, need) => { const p = Math.min(1, n / need); return `<div class=
 // o: { list:[{id,name,need,reward}], prog(q), done(id), claim: işlem adı, go: işlem adı ya da null, icon(q), noGo(q),
 //      allDone, allGot, bonusAct, bonus: [ödül], bonusName, timer: metin, extra: listenin başına eklenecek kartlar (HTML) }
 export function questBoard(o) {
-  const finished = o.list.filter(q => o.done(q.id)).length, total = o.list.length;
-  const steps = o.list.map((_, i) => `<i class="${i < finished ? 'on' : ''}" style="left:${(100 * (i + 1)) / (total + 0.4)}%"></i>`).join('');
-  const ready = o.allDone && !o.allGot;
+  const required = o.list.filter(q => !o.exempt?.(q));
+  const finished = required.filter(q => o.done(q.id)).length, total = required.length;
+  const steps = required.map((_, i) => `<i class="${i < finished ? 'on' : ''}" style="left:${(100 * (i + 1)) / (total + 0.4)}%"></i>`).join('');
+  const ready = total > 0 && o.allDone && !o.allGot;
   const card = q => {
     const n = o.prog(q), ok = o.done(q.id), can = n >= q.need && !ok, st = ok ? 'done' : can ? 'ready' : '';
     return `<div class="qb2-card ${st}">
       <div class="qb2-top">${med(o.icon(q), ok ? 'green' : can ? 'gold' : '')}${ring(n, q.need)}</div>
-      <b class="qb2-name">${esc(q.name)}</b>
+      <b class="qb2-name">${esc(q.name)}</b>${o.exempt?.(q) ? '<small class="mut">Bu dönem bonusu için gerekli değil</small>' : ''}
       <div class="qb2-rw"><small>Ödül</small>${lootChip(q.reward)}</div>
       <div class="qb2-act">${ok ? '<span class="qb2-got">Alındı</span>' : can ? `<button class="btn green" data-a="${o.claim}" data-id="${q.id}">Ödülü al</button>` : o.go && !o.noGo?.(q) ? `<button class="btn blue" data-a="${o.go}" data-id="${q.id}">Git</button>` : `<span class="qb2-wait">${q.need - n} kaldı</span>`}</div>
       ${ok ? '<i class="qb2-stamp">TAMAM</i>' : can ? '<i class="qb2-burst"></i>' : ''}</div>`;

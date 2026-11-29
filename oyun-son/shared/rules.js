@@ -4,7 +4,7 @@
 // Gizli tablo içermez; istemciye sunulur.
 export const RULES = {
   gift:  { akce: lvl => 200 + 30 * lvl, energy: 20, yakut: 5 },            // günlük giriş ödülü
-  well:  { waves: 10, stonePerWave: 1, daily: 2 },                         // Dipsiz Kuyu (daily: günlük hak)
+  well:  { waves: 10, stonePerWave: 1, daily: 2 },                         // Avcı Seferi (daily: günlük hak)
   depth: { floors: 60, energy: 8, bossEvery: 5, bossYakut: 5 },            // Yeraltı Ocağı (aylık tırmanış; kat ödülleri ve kor katları pvp.js: CLIMB, climbRewards)
   rift:  { waves: 3, shards: [3, 5], daily: 3 },                           // Gök Yarığı: zaferde parça sayısı (en az, en çok)
   seal:  { unique: 3 },                                                    // Mühürlü Oda: boss'un eşsiz düşürme çarpanı

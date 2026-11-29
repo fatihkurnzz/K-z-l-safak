@@ -1,3 +1,4 @@
+import { periodBonusReady, periodExempt } from '../shared/meta.js';
 // Vahran Sınırı binalarının ve alt çubuğun ekranları: Örs, Maden, Usta Odası, Pazar ve Tüccar, Şan Divanı,
 // Kader Çarkı, Kervan, Görevler, Posta, Klan, Ansiklopedi.
 import { S, now, devUI, LOCAL } from './api.js';
@@ -65,7 +66,7 @@ function anvilStone() {
   return `<div class="hint">Bileği taşı örste her denemede harcanır. Standart eşya <b>Kaba</b>, Nadir eşya <b>İnce</b>, Eşsiz eşya <b>Usta</b> taş ister; su verme de Usta taş ister. (Elinde ${ri('toz')} ${fmt(S.toz)} toz)</div>
     ${STONES.map((st, g) => { const n = Math.min(Math.floor(S.toz / st.dust), Math.floor(S.akce / st.akce)); return `<div class="row">${resTile('stone' + g)}<div class="grow"><b>${st.name}</b> <span class="chip">Elinde ${S.stones[g]}</span><br><span class="mut">${ri('toz')} ${st.dust} toz + ${ri('akce')} ${fmt(st.akce)} akçe</span></div>
       <button class="btn sm" data-a="craft" data-g="${g}" data-n="1" ${n >= 1 ? '' : 'disabled'}>Üret</button><button class="btn sm" data-a="craft" data-g="${g}" data-n="5" ${n >= 5 ? '' : 'disabled'}>×5</button></div>`; }).join('')}
-    <h3>Örs sarf malzemeleri</h3><div class="row">${resTile('charm')}<div class="grow"><b>Uğur Muskası</b> <span class="chip">Elinde ${S.charms}</span><br><span class="mut">+${SAFE_PLUS + 1} ve üstündeki denemede seviye kaybını ve kırılmayı önler; her denemede bir tane harcanır. Boss'lardan, Kervan'dan ve klan sandığından gelir.</span></div></div>
+    <h3>Örs sarf malzemeleri</h3><div class="row">${resTile('charm')}<div class="grow"><b>Uğur Muskası</b> <span class="chip">Elinde ${S.charms}</span><br><span class="mut">+${SAFE_PLUS + 1} ve üstündeki denemede seviye kaybını önler; her denemede bir tane harcanır. Boss'lardan, Kervan'dan ve klan sandığından gelir.</span></div></div>
     <div class="row">${resTile('ember')}<div class="grow"><b>Tav Közü</b> <span class="chip">Elinde ${S.embers || 0}</span><br><span class="mut">Bir denemede başarı şansını ${String(EMBER_MULT).replace('.', ',')} katına çıkarır. Nadirdir: boss ve kaptanlardan düşer, Akın'da 500 puanı geçene verilir.</span></div></div>`;
 }
 ACT.craft = d => doAct('anvil.craft', { g: +d.g, n: +d.n });
@@ -143,7 +144,7 @@ ACT.market = d => {
 ACT.pazar = () => ACT.market({ tab: 'pazar' });
 // Tüccar penceresi: Silahlar · Zırhlar · Erzak · Tüccara sat. Öğreticideki ilk alım Tüccar Halvor penceresinde (ui-ogretici.js)
 function openShop(k, sub) {
-  TV.shop = k; TV.soz = null; const c = SHOPS[k]; TV.sub = sub && c.tabs.some(t => t[0] === sub) ? sub : c.tabs[0][0];
+  TV.shop = k; TV.soz = null; TV.greet = k === 'halvor' && S.faction === 'ocak' ? soz('merchant', 'selamlama', S.faction) : null; const c = SHOPS[k]; TV.sub = sub && c.tabs.some(t => t[0] === sub) ? sub : c.tabs[0][0];
   if (k === 'taki') { MV.kind = 'jewel'; MV.rar = 'all'; MV.cls = 'all'; MV.q = ''; }
   if (c.face.startsWith('npc_')) p24Img(c.face).then(u => { if (u && TV.shop === k && cur()?.title === shopTitle(k)) redraw(); });
   if (k !== 'halvor') p25bImg();
@@ -212,7 +213,7 @@ function pazarPage() {
 const nextDay = () => (dayKey(now()) + 1) * 86400000 - 3 * 3600000;
 function tuccarPage() {
   const first = tutorialBuy(), SH = merchantShelves(S, now()), C = shopOf(), subs = pzSub(TV.sub, C.tabs, 'tcSub');
-  const head = `<div class="pz-head k-card2"><div class="pz-bigpor">${shopFace(C)}</div><div class="grow"><b>${C.name}</b><p>${TV.soz ? esc(TV.soz) : TV.sub === 'sell' ? C.sellSay : C.say}</p></div>${TV.shop === 'silah' || TV.shop === 'zirh' ? '<i class="dk-ocak" aria-hidden="true"></i>' : ''}</div>`;
+  const head = `<div class="pz-head k-card2"><div class="pz-bigpor">${shopFace(C)}</div><div class="grow"><b>${C.name}</b><p>${TV.soz ? esc(TV.soz) : TV.sub === 'sell' ? C.sellSay : C.say}</p>${!TV.soz && TV.greet ? `<p class="mut">${esc(TV.greet)}</p>` : ''}</div>${TV.shop === 'silah' || TV.shop === 'zirh' ? '<i class="dk-ocak" aria-hidden="true"></i>' : ''}</div>`;
   const ware = x => { const it = { b: x.b, g: 0, p: 0 }, B = itemBase(x.b), left = npcLeft(S, x.id), ok = S.akce >= x.price && left > 0;
     // P25-b: 2'li ızgarada perçinli kart; solda büyük simge kuyusu, sağda ad / nitelik · stok / fiyat + Al
     return `<div class="pz-card dk-card g0"><div class="dk-well">${ico(it, 'lg')}</div><div class="dk-body"><div class="pz-nm">${itemLine(it)}</div><div class="pz-bd">${B.cls ? `<span class="pz-b">${B.cls.map(c => CLASSES[c].name).join(' · ')}</span>` : ''}${B.set ? `<span class="pz-b pz-st">Set: ${esc(B.set)}</span>` : ''}<span class="dk-stok">Stok: ${left}</span></div><div class="pz-bot"><b class="price">${ri('akce')} ${fmt(x.price)} <small>Akçe</small></b><button class="btn sm ${ok ? 'red' : ''}" data-a="${first && CLASSES[x.id] ? 'npcBuy' : 'tcBuy'}" data-id="${x.id}" ${ok ? '' : 'disabled'}>Al</button></div></div></div>`; };
@@ -389,7 +390,7 @@ ACT.premium = () => openWin({ title: 'Premium', render: () => {
   const card = T => {
     const label = cur2 === T.id ? 'Uzat (+30 gün)' : cur2 > T.id ? 'Üst kademedesin' : cur2 ? 'Yükselt' : 'Al';
     return `<div class="tier t${T.id} ${cur2 === T.id ? 'on' : ''}"><h4>${svg('crown')}${T.name}</h4><b class="price">${T.yakut ? `${ri('gem')} ${fmt(T.cost)} yakut` : PREMIUM_SKU[T.id] ? (LOCAL ? `<span>Yakında</span> <small class="mut p33-tl">${tl(storePrice(PREMIUM_SKU[T.id]))}</small>` : tl(storePrice(PREMIUM_SKU[T.id]))) : 'Yakında'}</b> <span class="mut">/ ${T.days} gün</span>
-      <ul><li>Savaşta <b>+%${T.xp * 100}</b> deneyim ve akçe</li><li>Eşya düşme oranı <b>+%${T.drop * 100}</b></li><li>Maden <b>×${String(T.mine).replace('.', ',')}</b> cevher</li><li><b>+${T.slots}</b> pazar ilan yuvası</li><li><b>+${T.tickets}</b> günlük meydan hakkı <span class="mut">(normal ${ARENA.tickets})</span></li></ul>
+      <ul><li>Deneyim <b>+%${Math.round(T.xp * 100)}</b></li><li>Akçe <b>+%${Math.round(T.akce * 100)}</b></li><li>Eşya düşme oranı <b>+%${T.drop * 100}</b></li><li>Maden <b>×${String(T.mine).replace('.', ',')}</b> cevher</li><li><b>+${T.slots}</b> pazar ilan yuvası</li><li><b>+${T.tickets}</b> günlük meydan hakkı <span class="mut">(normal ${ARENA.tickets})</span></li></ul>
       ${T.yakut ? `<button class="btn ${cur2 > T.id ? '' : 'red'}" data-a="premBuy" data-t="${T.id}" ${cur2 > T.id || S.yakut < T.cost ? 'disabled' : ''}>${label}</button>${cur2 <= T.id && S.yakut < T.cost ? `<br><span class="warn" style="font-size:11px">${fmt(T.cost - S.yakut)} yakut eksik</span>` : ''}`
         : `<button class="btn ${cur2 > T.id ? '' : 'red'}" data-a="shop" data-tab="money" ${cur2 > T.id ? 'disabled' : ''}>${cur2 > T.id ? label : LOCAL ? 'Yakında' : 'Kervan\'da gör'}</button>`}</div>`;
   };
@@ -412,7 +413,7 @@ export const dailyQuestsHtml = () => {
     <b class="qb2-name">Günlük giriş ödülü</b><div class="qb2-rw"><small>Ödül</small><span class="chips"><span class="chip rw">${ri('akce')}${fmt(RULES.gift.akce(S.lvl))}</span><span class="chip rw">${ri('energy')}${RULES.gift.energy}</span><span class="chip rw">${ri('gem')}${RULES.gift.yakut}</span></span></div>
     <div class="qb2-act">${S.daily.gift ? '<span class="qb2-got">Alındı</span>' : '<button class="btn green" data-a="gift">Ödülü al</button>'}</div>${S.daily.gift ? '<i class="qb2-stamp">TAMAM</i>' : '<i class="qb2-burst"></i>'}</div>`;
   return questBoard({ list: QUESTS, prog: q => questProgress(S, q), done: id => !!S.daily.qdone[id], claim: 'questClaim', go: 'questGo', icon: q => QUEST_ICON[q.id] || 'quest',
-    allDone: QUESTS.every(q => S.daily.qdone[q.id]), allGot: !!S.daily.qdone.all, bonusAct: 'questBonus', bonus: [QUEST_ALL], bonusName: 'Altı görevi de bitir', timer: toMidnight(), extra: gift });
+    exempt: q => periodExempt(S, 'daily', q), allDone: periodBonusReady(S, 'daily'), allGot: !!S.daily.qdone.all, bonusAct: 'questBonus', bonus: [QUEST_ALL], bonusName: 'Bu dönem gerekli görevleri bitir', timer: toMidnight(), extra: gift });
 };
 ACT.quests = () => openWin({ title: 'Günlük Görevler', render: dailyQuestsHtml }); // ui-kalicilik.js bunu sekmeli (Günlük / Haftalık) pencereyle değiştirir
 // Görev satırının ikonu (görev kimliğine göre)

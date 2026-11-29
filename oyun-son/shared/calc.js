@@ -11,6 +11,7 @@ import { ZONES } from './zones.js';
 const HOUR = 3600000;
 // tier: zorluk kademesi (pvp.js). Üst kademenin ilk aşaması, önceki kademenin son boss'u geçilince açılır.
 export const stageOpen = (p, id, tier = 0) => {
+  if (tier > 0 && p.lvl < 65 && !p.p35TierLegacy?.[tier - 1]) return false;
   const [z, n] = id.split('-').map(Number), st = starsOf(p, tier);
   if (n > 1) return !!st[stageId(z, n - 1)];
   if (z > 1) return !!st[stageId(z - 1, STAGES_PER_ZONE)];

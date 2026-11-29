@@ -4,11 +4,10 @@
 //   META_WORLD     paylaşılan belgeleri okuyan işlemler (world.js WORLD'e eklenir; ikisi de salt-okurdur)
 //   afterAction    başarıyla biten her yazma işleminden sonra dispatch'in çağırdığı kanca: gerçek olaylardan başarım
 //                  sayaçlarını işler, yeni kademeleri kazandırır, bildirim kayıtlarını üretir
-import { fixLoadout } from './hero.js';
-import { MASTERY, masteryOf, masteryOpen, heroMastery, masteryFree, masterySpent } from './mastery.js';
+import { fixLoadout, statTotals } from './hero.js';
 import { blessDrops } from './nufus.js'; // nüfus Bereketi: görev ödülünün akçesi
 import { ENERGY, IDLE, BAG_LIMIT, dayKey, weekKey } from './content.js';
-import { pickGear, tierForLevel } from './items.js';
+import { pickGear, tierForLevel, itemBase, equipSlots, meetsRq } from './items.js';
 import { fail, int, grantAll, count } from './util.js';
 import { idleStock } from './calc.js';
 import { farmStock } from './pvpcalc.js';
@@ -19,7 +18,7 @@ import { heroIds, mainId } from './roster.js';
 import { UPKEEP } from './sinks.js';
 import { PATH, pathOf } from './paths.js';
 import {
-  WEEKLY, WEEKLY_ALL, weeklyProgress, MONTHLY, MONTHLY_ALL, monthlyProgress, CAL7, CAL28, monthCycle, monthDay, cal7Ready, cal28Ready, calReady, dayStart, weekStart, DAY, HOUR,
+  WEEKLY, WEEKLY_ALL, weeklyProgress, MONTHLY, MONTHLY_ALL, monthlyProgress, periodBonusReady, CAL7, CAL28, monthCycle, monthDay, cal7Ready, cal28Ready, calReady, dayStart, weekStart, DAY, HOUR,
   ACH, achOf, achTier, achHeld, TUT_STEPS, TUT_NEED, tutItem, TUT_GIFT, NOTIF_CATS, NOTIF_KIND, NOTIF_KEEP, hypeLine, energyFullAt, mineFullAt,
   ONLINE, onlineOf, onlineNext,
 } from './meta.js';
@@ -29,6 +28,11 @@ const INBOX_MAX = 20, FEED_MAX = 40;
 const achState = p => { const A = p.ach || (p.ach = {}); A.c ||= {}; A.t ||= {}; if (A.title === undefined) A.title = null; return A; };
 const weekState = p => { const W = p.weekly; W.q ||= {}; W.done ||= {}; return W; };
 const monthState = p => { const M = p.monthly; M.q ||= {}; M.done ||= {}; return M; };
+// Tam haftalık başarım için uygun bonus yetmez: 7 ödül ve 5 tam günlük şartı korunur.
+function fullWeekly(p) {
+  const W = weekState(p);
+  if (W.done.all && !W.fullCounted && WEEKLY.every(q => W.done[q.id]) && (W.q.dailyAll || 0) >= 5) { W.fullCounted = true; count(p, 'weeklyAll'); }
+}
 const notifState = p => { const N = p.notif || (p.notif = {}); N.off ||= {}; N.list ||= []; if (!Number.isFinite(N.readAt)) N.readAt = 0; return N; };
 const tutState = p => { const T = p.tut || (p.tut = { s: 0, end: 'old' }); T.f ||= {}; return T; };
 const calState = p => { const K = p.cal || (p.cal = {}); K.n7 ||= { n: 0, day: 0 }; K.m ||= { c: 0, got: [] }; return K; };
@@ -43,26 +47,8 @@ function tutLevel(p) { if (p.lvl < TUT_LEVEL) { p.lvl = TUT_LEVEL; p.xp = 0; for
 
 export const META_HANDLERS = {
   // ---- Ustalık (mastery.js): kahramanın ağacına puan ver / puanları geri al ----
-  'mastery.up'(p, { hero, k }) {
-    hero ??= mainId(p); const h = Object.hasOwn(p.heroes || {}, hero) ? p.heroes[hero] : null;
-    if (!h || h.copy) fail('bad-hero', 'Böyle bir kahraman yok.');
-    if (!masteryOpen(p)) fail('locked', `Ustalık ${MASTERY.unlock}. seviyede açılır.`);
-    if (!Object.hasOwn(MASTERY.nodes, k)) fail('bad-node');
-    const r = h.mst = { ...heroMastery(h) };
-    if ((r[k] || 0) >= MASTERY.nodes[k].max) fail('max', 'Bu ustalık en yüksek kademede.');
-    if (masteryFree(p, h) < 1) fail('no-points', 'Ustalık puanın yok. Savaş kazandıkça ustalık seviyen yükselir.');
-    r[k] = (r[k] || 0) + 1; fixLoadout(p, hero); // usta yetenekleri ustalık puanıyla açılır
-    return { hero, k, rank: r[k] };
-  },
-  'mastery.reset'(p, { hero }) {
-    hero ??= mainId(p); const h = Object.hasOwn(p.heroes || {}, hero) ? p.heroes[hero] : null;
-    if (!h || h.copy) fail('bad-hero', 'Böyle bir kahraman yok.');
-    const spent = masterySpent(h); if (!spent) fail('empty', 'Geri alınacak ustalık puanı yok.');
-    const cost = MASTERY.resetCost * masteryOf(p).lvl;
-    if (p.akce < cost) fail('no-akce', `${cost} akçe gerekli.`);
-    p.akce -= cost; h.mst = {}; fixLoadout(p, hero);
-    return { hero, refunded: spent, cost };
-  },
+  'mastery.up'() { fail('removed', 'Ustalık kaldırıldı.'); },
+  'mastery.reset'() { fail('removed', 'Ustalık kaldırıldı.'); },
   // ---- Çevrimiçi ödülleri (meta.js: ONLINE) ----
   'online.tick'(p, _, env) {
     const o = p.online = onlineOf(p, env.now);
@@ -86,14 +72,15 @@ export const META_HANDLERS = {
     if (W.done[q.id]) fail('claimed', 'Bu ödül alındı.');
     if (weeklyProgress(p, q) < q.need) fail('not-done', 'Görev henüz tamamlanmadı.');
     W.done[q.id] = true;
+    fullWeekly(p);
     return { loot: grantAll(p, blessDrops(p, [q.reward]), { nt: 1 }) };
   },
   'weekly.bonus'(p) {
     const W = weekState(p);
     if (W.done.all) fail('claimed', 'Bu ödül alındı.');
-    if (!WEEKLY.every(q => W.done[q.id])) fail('not-done', `Önce ${WEEKLY.length} haftalık görevin ödülünü al.`);
+    if (!periodBonusReady(p,'weekly')) fail('not-done', 'Önce bu dönem için gerekli görevlerin ödülünü al.');
     W.done.all = true;
-    count(p, 'weeklyAll');
+    fullWeekly(p);
     return { loot: grantAll(p, blessDrops(p, WEEKLY_ALL), { nt: 1 }) };
   },
 
@@ -108,7 +95,7 @@ export const META_HANDLERS = {
   'monthly.bonus'(p) {
     const M = monthState(p);
     if (M.done.all) fail('claimed', 'Bu ödül alındı.');
-    if (!MONTHLY.every(q => M.done[q.id])) fail('not-done', `Önce ${MONTHLY.length} aylık görevin ödülünü al.`);
+    if (!periodBonusReady(p,'monthly')) fail('not-done', 'Önce bu dönem için gerekli görevlerin ödülünü al.');
     M.done.all = true;
     return { loot: grantAll(p, blessDrops(p, MONTHLY_ALL), { nt: 1 }) };
   },
@@ -163,7 +150,22 @@ export const META_HANDLERS = {
     const T = tutState(p);
     if (T.end) fail('tut-ended', 'Öğretici bitti.');
     T.end = 'skip'; tutLevel(p);
-    return { loot: grantAll(p, [tutItem(p), ...TUT_GIFT], { nt: 1 }) }; // atlayan da hediyeyi alır (karakterin sınıfının miğferi)
+    const loot = grantAll(p, [tutItem(p), ...TUT_GIFT], { nt: 1 });
+    const id = mainId(p), h = p.heroes[id];
+    let starter = null;
+    if (h?.cls === 'warrior') {
+      const usable = it => it && itemBase(it.b)?.kind === 'weapon' && equipSlots(it, 'warrior', p.lvl).includes('wr') && meetsRq(it, statTotals(p, id));
+      const current = p.items.find(it => it.id === h.eq.wr);
+      if (!usable(current)) {
+        const existing = p.items.find(usable);
+        if (existing) starter = { action: 'equip-owned', id: existing.id };
+        else if (p.items.length < BAG_LIMIT) {
+          const weapon = grantAll(p, [{ t: 'item', b: 'w:sword:0', g: 0 }], { nt: 1 });
+          loot.push(...weapon); starter = { action: 'equip-gift', id: weapon[0].id };
+        } else starter = { action: 'free-bag-buy' };
+      }
+    }
+    return { loot, ...(starter ? { starter } : {}) };
   },
 
   // ---- Bildirim merkezi ----
@@ -232,7 +234,7 @@ async function feed(ctx, p, prune) {
   for (const r of await ctx.store.query('notif', { k1: me, order: '-n1', limit: 10 })) {
     const d = r.doc;
     if (now - d.at >= NOTIF_KEEP) { if (prune) ctx.ops.push({ t: 'del', coll: 'notif', id: r.id, ver: r.ver }); continue; }
-    out.push({ id: `arena:${r.id}:${d.n}`, k: 'arena', at: d.at, text: `${d.by}${d.n > 1 ? ` ve ${d.n - 1} oyuncu daha` : ''} meydanda savunmana saldırdı. Son dövüş: ${d.win ? 'savunman düştü' : 'savunman tuttu'}.` });
+    out.push({ id: `arena:${r.id}:${d.n}`, k: 'arena', at: d.at, text: `${d.by}${d.n > 1 ? ` ve ${d.n - 1} oyuncu daha` : ''} meydanda savunmana saldırdı. Son dövüş: ${d.draw ? 'berabere' : d.win ? 'savunman düştü' : 'savunman tuttu'}.` });
   }
   // Arkadaşlık istekleri (social.js: 'friends' belgesinin gelen listesi) ve klan davetleri (clanrules.js: 'cinv')
   for (const x of (await ctx.store.get('friends', me))?.doc.in || [])
@@ -295,6 +297,7 @@ function syncPath(p, now) {
 export async function afterAction(ctx, p, action, result) {
   const t = action.type, A = achState(p), c = A.c, T = tutState(p), N = notifState(p), now = ctx.now;
   calState(p); weekState(p);
+  if (t === 'quest.claim' || t === 'quest.bonus') fullWeekly(p);
   // ---- Başarım sayaçları: sunucunun kendi sonucundan (result) okunur, istemcinin gönderdiği değerden değil ----
   if (t === 'anvil.upgrade') { if (result.ok && result.plus > (c.plus || 0)) c.plus = result.plus; }
   else if (t === 'anvil.reforge') add(c, 'reforge');
@@ -305,7 +308,6 @@ export async function afterAction(ctx, p, action, result) {
   else if (t === 'item.equip') add(c, 'equip'); // ana görev (anagorev.js)
   else if (t === 'quest.claim') add(c, 'qclaim');
   else if (t === 'market.buy') add(c, 'bought');
-  else if (t === 'quest.bonus') count(p, 'dailyAll');
   else if (t === 'battle.finish') {
     const m = result.mode;
     if (m === 'seal' && result.win) add(c, 'seal');
@@ -316,7 +318,7 @@ export async function afterAction(ctx, p, action, result) {
     // Meydanda saldırıya uğrayan gerçek oyuncuya haber: kişi başına günde tek belge (sayaçlı); yazma sürümsüzdür
     if ((m === 'arena' || m === 'live') && /^\d{1,15}$/.test(String(result.vs ?? '')) && !isBot(result.vs)) {
       const to = String(result.vs), id = `${to}:${dayKey(now)}`, old = await ctx.store.get('notif', id);
-      ctx.ops.push({ t: 'put', coll: 'notif', id, doc: { to, k: 'arena', by: p.name, n: (old?.doc.n || 0) + 1, win: !!result.win, at: now }, k1: to, n1: now });
+      ctx.ops.push({ t: 'put', coll: 'notif', id, doc: { to, k: 'arena', by: p.name, n: (old?.doc.n || 0) + 1, win: !!result.win, draw: !!result.draw, at: now }, k1: to, n1: now });
     }
   }
   if (p.arena.wins + p.arena.losses > 0 && p.arena.rating > (c.rating || 0)) c.rating = p.arena.rating;

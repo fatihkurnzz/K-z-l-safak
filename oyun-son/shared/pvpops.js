@@ -33,15 +33,15 @@ export function botInBand(rand, lvl, il, band, foe = null) {
     const L = lvl + dl;
     if (L < 1 || L > 80) continue;
     for (const q of qs) {
-      const b = botParty(Math.floor(rand() * 4294967296), L, q), d = Math.abs(b.il - il);
+      const b = botParty(Math.floor(rand() * 4294967296), L, q, undefined, 'pvpSolo'), d = Math.abs(b.il - il);
       if (foe && b.faction !== foe) continue;
       if (inBand(b.il, band)) return b;
       if (!best || d < best.d) best = { b, d };
     }
   }
   if (best) return best.b;
-  for (let i = 0; i < 64; i++) { const b = botParty(Math.floor(rand() * 4294967296), lvl, 0.5); if (!foe || b.faction === foe) return b; }
-  return botParty(Math.floor(rand() * 4294967296), lvl, 0.5);
+  for (let i = 0; i < 64; i++) { const b = botParty(Math.floor(rand() * 4294967296), lvl, 0.5, undefined, 'pvpSolo'); if (!foe || b.faction === foe) return b; }
+  return botParty(Math.floor(rand() * 4294967296), lvl, 0.5, undefined, 'pvpSolo');
 }
 
 export function pvpWorld({ put, del, mail, dressBot }) {
@@ -130,7 +130,7 @@ export function pvpWorld({ put, del, mail, dressBot }) {
     if (!Number.isFinite(A.defAt)) { A.defAt = ctx.now; return 0; } // bu sürümden önceki kayıt: geçmiş savunmalar sayılmaz
     const rows = await ctx.store.query('brep', { k1: 'd:' + String(ctx.pid), n1min: A.defAt + 1, order: '-n1', limit: 40 });
     let n = 0, at = A.defAt;
-    for (const r of rows) { if (r.doc.win || (r.doc.mode !== 'arena' && r.doc.mode !== 'live')) { at = Math.max(at, r.doc.at || 0); continue; } n++; at = Math.max(at, r.doc.at || 0); }
+    for (const r of rows) { if (r.doc.draw || r.doc.win || (r.doc.mode !== 'arena' && r.doc.mode !== 'live')) { at = Math.max(at, r.doc.at || 0); continue; } n++; at = Math.max(at, r.doc.at || 0); }
     A.defAt = at;
     if (n) { A.rating += n * ARENA_PTS.def; A.peak = Math.max(A.peak || 0, A.rating); A.dw = (A.dw || 0) + n; }
     return n * ARENA_PTS.def;
@@ -181,7 +181,7 @@ export function pvpWorld({ put, del, mail, dressBot }) {
     if (fought) {
       const add = {}, vs = result.vs, defReal = vs != null && !isBot(vs) && String(vs) !== String(ctx.pid);
       if (result.win && result.rating > 0) add[p.faction] = result.rating;
-      if (!result.win && result.defFac && (defReal || (ctx.bots && isBot(vs)))) add[result.defFac] = (add[result.defFac] || 0) + ARENA_PTS.def;
+      if (!result.draw && !result.win && result.defFac && (defReal || (ctx.bots && isBot(vs)))) add[result.defFac] = (add[result.defFac] || 0) + ARENA_PTS.def;
       await raceAdd(ctx, add);
     }
     // Meydan savaşından sonra yayınlanmış kaydın puanı tazelenir (sıralama ve sezon dökümü güncel kalsın)

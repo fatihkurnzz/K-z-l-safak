@@ -196,6 +196,7 @@ export function describe(rep, view = 'A') {
       lines.push({ n: e[1], s: side[me] || '', k: 'skill', ...(isPet(e[3]) ? { pet: 1 } : {}), x: parts.length ? `${head} → ${parts.join('; ')}` : `${head} → etkisiz`, crit, kill, heal: !dmg && T.some(t => t.healed || t.revive) });
     } else if (e[0] === 'e') {
       const won = e[1] === view;
+      if (e[1] === 'D') { lines.push({ n: 0, s: '', k: 'end', x: `Berabere · ${e[2]} tur`, draw: true, win: false }); continue; }
       lines.push({ n: 0, s: '', k: 'end', x: `${view === 'B' ? (won ? 'Savunman tuttu' : 'Savunman düştü') : won ? 'Zafer' : 'Savaş bitti'} · ${e[2]} tur`, win: won });
     }
   }

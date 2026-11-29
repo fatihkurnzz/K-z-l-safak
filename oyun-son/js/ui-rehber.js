@@ -8,7 +8,6 @@ import { GAME, FACTIONS, FACTION_BONUS, CAPITALS, CLASSES, CLASS_KEYS, STATS, ST
   xpNeed, ENERGY, BAG_LIMIT, RESET_COST, STATUS, TURN_CAP, UNLOCK, QUESTS, QUEST_ALL, SHOP, ARENA, ARENA_SHOP, LEAGUES, HALL, MINE, WHEEL, SHARDS, CLAN, PREMIUM, CHAT, WAR_BONUS, bonusLines } from '../shared/content.js';
 import { SLOTS, GRADES, TIERS, MAX_PLUS, SAFE_PLUS, UP_CHANCE, UP_BREAK, UP_STONES, PLUS_MULT, EMBER_MULT, FOG_UP, STONES, REFORGE, SUBS, SUB_N, SUB_UP, COEF, IL, ARMOR_SETS, SET_PIECES,
   WEAPONS, WEAPON_NAMES, JEWELS, JEWEL_NAMES, setBonus, fmtSetFx, fmtPct, upFee } from '../shared/items.js';
-import { MASTERY } from '../shared/mastery.js';
 import { HISAR } from '../shared/content.js';
 import { RANKS as SAN_RANKS } from '../shared/rutbe.js';
 import { CHAR } from '../shared/roster.js';
@@ -45,7 +44,8 @@ export const SECTIONS = [
       '# Ana ekran',
       'Sol üstte oyuncu kartı, altında Menü, Duyuru ve kasaba kısayolu durur. Sağ üstte Enerji, Akçe ve Yakut görünür. Alttaki çubukta Karakter, Çanta, Klan, Sıralama, Görevler, Posta, Ansiklopedi ve Kervan vardır. Binalara (Örs, Maden, Pazar…) dokunarak girersin.',
       '# Enerji',
-      `Aşamalara girmek enerji harcar. En çok ${ENERGY.max} enerji birikir, her ${ENERGY.regenMs / 60000} dakikada 1 yenilenir, seviye atlamak ${ENERGY.levelUpBonus} enerji verir. Her gün bir giriş ödülü alırsın: ${RULES.gift.energy} enerji, ${RULES.gift.yakut} Yakut ve seviyene göre akçe.`,
+      `Aşamalara girmek enerji harcar. En çok ${ENERGY.max} enerji birikir, yaklaşık 3 dakika 26 saniyede 1 yenilenir, seviye atlamak ${ENERGY.levelUpBonus} enerji verir. Her gün bir giriş ödülü alırsın: ${RULES.gift.energy} enerji, ${RULES.gift.yakut} Yakut ve seviyene göre akçe.`,
+      `Bölge, Yeraltı Ocağı ve Kül Kulesi için ortak günlük ${ENERGY.dailyBattleCap} giriş sınırı vardır. Seri savaşın her denemesi sayılır; diğer etkinliklerin kendi hakları ayrıdır.`,
       '# Kaynaklar', 'Akçe (temel para), Yakut (premium para), Şan (Meydan puanı), Örs Tozu ve bileği taşları (örs için), Oba Nişanı (klan dükkânı).'],
     tip: 'Önce Vahran Ovası’ndaki aşamaları geç; seviye atladıkça yeni binalar ve oyun kipleri açılır (Seviye ve Statlar bölümündeki tablo).' },
 
@@ -83,19 +83,18 @@ export const SECTIONS = [
     items: () => ['# Deneyim', `Bir sonraki seviye için gereken deneyim: 50 × seviye + 8 × seviye². Örnek: 10. seviyede ${tr(xpNeed(10))}, 40. seviyede ${tr(xpNeed(40))}, 79. seviyede ${tr(xpNeed(79))}.`,
       '# Nitelik puanları', `Her seviye ${STAT_POINTS_PER_LEVEL} nitelik puanı verir. Dört nitelik vardır:`, tbl(['Nitelik', 'Etkisi'], Object.values(STATS).map(s => [s.name, s.desc])),
       `Puanları sıfırlamak, seviyen × ${RESET_COST(1)} akçedir (65. seviyede ${tr(RESET_COST(65))}).`,
-      '# Seviyeyle açılanlar', tbl(['Özellik', 'Seviye'], [['Örs', UNLOCK.anvil], ['Meydan', UNLOCK.arena], ['Maden', UNLOCK.mine], ['Pazar', UNLOCK.market], ['Klan', UNLOCK.clan], ['Dipsiz Kuyu', UNLOCK.well], ['Şan Divanı', UNLOCK.hall],
+      '# Seviyeyle açılanlar', tbl(['Özellik', 'Seviye'], [['Örs', UNLOCK.anvil], ['Meydan', UNLOCK.arena], ['Maden', UNLOCK.mine], ['Pazar', UNLOCK.market], ['Klan', UNLOCK.clan], ['Avcı Seferi', UNLOCK.well], ['Şan Divanı', UNLOCK.hall],
         ['Kader Çarkı', UNLOCK.wheel], ['Yeraltı Ocağı', UNLOCK.depth], ['Mühürlü Oda', UNLOCK.seal], ['Canlı Meydan', UNLOCK.live], ['Gök Yarığı', UNLOCK.rift], ['Sancak Savaşı', UNLOCK.banner], ['Hisar Kuşatması', UNLOCK.siege], ['Usta Sınavı', UNLOCK.trial]])],
     tip: 'Yeni bir kilit açıldığında ana ekrandaki ilgili bina ya da düğme canlanır.' },
 
-  { id: 'yetenek', icon: 'usta', title: 'Yetenekler ve Ustalık', go: { act: 'party', label: 'Karakter' },
-    intro: `Yetenek ağaçları ${SKILL_POINTS_FROM_LEVEL}. seviyede açılır. Ustalık ise ${MASTERY.unlock}. seviyeden sonraki uzun vadeli güçlenme yoludur.`,
+  { id: 'yetenek', icon: 'usta', title: 'Yetenekler ve Uzmanlık', go: { act: 'party', label: 'Karakter' },
+    intro: `Yetenek ağaçları ${SKILL_POINTS_FROM_LEVEL}. seviyede açılır.`,
     items: () => ['# Temel yetenekler', `Her sınıfın seviyeyle açılan altı temel yeteneği vardır; açılan yetenek savaş çubuğundaki boş yuvaya kendiliğinden girer. Mana bedeli 1. seviyedeki değerdir.`,
       tbl(['Sınıf', 'Sv.', 'Yetenek', 'Mana', 'Ne yapar'], CLASS_KEYS.flatMap(k => baseActives(k).map((S, i) => [i ? '' : CLASSES[k].name, S.lvl, `<b>${S.name}</b>`, mpBase(S), describe(S)]))),
       `Ağaç ve yol yetenekleri açıldıkça Karakter → Yetenek ekranında ${LOADOUT_ACTIVES} yuvaya istediğini koyarsın; bedeli verilmemiş yeteneğin manası bekleme süresinden ve hedef sayısından türer.`,
       '# Yetenek ağaçları', `Her seviye ${SKILL_POINTS_PER_LEVEL} yetenek puanı verir. Her sınıfın üç ağacı vardır; bir ağaçta yetenekler ${TREE_NODES.join(', ')}. puanlarda açılır (ağaç tavanı ${TREE_MAX}).`,
       tbl(['Sınıf', 'Ağaçlar'], CLASS_KEYS.map(k => [CLASSES[k].name, CLASSES[k].trees.map(t => `<b>${TREES[t].name}</b>: ${TREES[t].desc}`).join('<br>')])),
-      '# Ustalık', `${MASTERY.unlock}. seviyeye ulaşınca kazandığın her deneyim ustalığa da yazılır (en çok ${MASTERY.maxLvl} seviye). Her ustalık seviyesi 1 puan verir; puanını ustalık ağacına dağıtırsın. Puanları geri almak ustalık seviyesi başına ${tr(MASTERY.resetCost)} akçedir.`,
-      tbl(['Düğüm', 'Seviye başı', 'En çok'], Object.values(MASTERY.nodes).map(n => [n.name, n.pct ? `+%${(n.per * 100).toFixed(1).replace('.0', '').replace('.', ',')} ${n.note}` : n.note === 'Hız' ? `+${n.per} Hız` : `+%${(n.per * 100).toFixed(1).replace('.', ',')} ${n.note}`, n.max]))],
+      ],
     tip: 'Puanları dağıtmadan önce karakterinin zayıf yanına bak: hız ve can çoğu zaman en güvenli seçimdir.' },
 
   { id: 'esya', icon: 'chest', title: 'Eşyalar ve Nadirlik', go: { act: 'bag', label: 'Çanta' },
@@ -126,8 +125,8 @@ export const SECTIONS = [
   { id: 'ors', icon: 'anvil', title: 'Örs ve Artı Basma', go: { act: 'anvil', label: 'Örs', key: 'anvil' },
     intro: `Örste eşyaya artı basarsın (en çok +${MAX_PLUS}). Her artı eşyanın statlarını büyütür; deneme başına bileği taşı ve akçe harcanır.`,
     items: () => ['# Oranlar', tbl(['Basamak', 'Başarı', 'Taş', 'Başarısızlıkta', 'Ücret (1. kademe, Standart)'], UP_CHANCE.map((c, p) => [`+${p} → +${p + 1}`, pct(c), UP_STONES[p], p <= SAFE_PLUS ? 'Eşya değişmez' : `Bir artı düşer${UP_BREAK[p] ? `, %${UP_BREAK[p] * 100} kırılır (+${SAFE_PLUS}’e döner)` : ''}`, tr(upFee({ b: 'w:sword:0', p, g: 0 }))])),
-      '# Kurallar', `+${SAFE_PLUS} ve altında başarısızlık yalnızca taş ve akçeye mal olur. Hiçbir sonuç eşyayı +${SAFE_PLUS}’in altına düşürmez, eşya yok olmaz.`,
-      `Uğur Muskası, +${SAFE_PLUS + 1} ve üstündeki denemede seviye kaybını ve kırılmayı önler. Tav Közü başarı şansını ×${EMBER_MULT} yapar. Sisli havada başarı şansı ×${1 + FOG_UP.rel} olur (en çok +%${FOG_UP.cap * 100} puan).`,
+      '# Kurallar', `+${SAFE_PLUS} ve altında başarısızlık yalnızca taş ve akçeye mal olur. Başarısızlık +${SAFE_PLUS} üstündeki eşyayı yalnızca bir artı düşürür; ayrı kırılma yoktur, eşya yok olmaz.`,
+      `Uğur Muskası, +${SAFE_PLUS + 1} ve üstündeki denemede seviye kaybını önler. Tav Közü başarı şansını ×${EMBER_MULT} yapar. Sisli havada başarı şansı ×${1 + FOG_UP.rel} olur (en çok +%${FOG_UP.cap * 100} puan).`,
       `Artı çarpanları: ${PLUS_MULT.map((m, i) => `+${i} ×${m}`).join(', ')}.`,
       '# Taşlar', tbl(['Taş', 'Örs Tozu', 'Akçe', 'Hangi eşya için'], STONES.map((s, i) => [s.name, s.dust, tr(s.akce), GRADES[i].name])),
       `Eşyayı parçalamak Örs Tozu verir, tozdan bileği taşı üretilir. Kragmir’in örs ücreti %${-FACTION_BONUS.ocak.anvilFee} azdır.`],
@@ -200,7 +199,7 @@ export const SECTIONS = [
   { id: 'meydan', icon: 'arena', title: 'Meydan', go: { act: 'meydan', label: 'Meydan', key: 'arena' },
     intro: `Meydan, oyuncularla (ve yapay rakiplerle) karakterinle tek başına dövüştüğün PvP alanıdır (${UNLOCK.arena}. seviyede açılır). Günde ${ARENA.tickets} hakkın vardır.`,
     items: () => ['# Karşı ırk', 'Meydan’da yalnızca karşı ırktan rakiplerle dövüşürsün: rakip listesi, Canlı Meydan, Kan Davası ve yapay rakipler hep öbür ırktandır.',
-      '# Puan ve lig', `Her saldırı zaferi +${ARENA_PTS.win} Meydan puanı verir; karakterin savunmada sana saldıranı püskürtürse +${ARENA_PTS.def} puan alırsın (Meydan’ı açınca işlenir). Yenilgide puan düşmez; aynı rakibi tekrar yenmek de tam puan verir. Galibiyet ${RULES.arena.san[0]} Şan, yenilgi ${RULES.arena.san[1]} Şan verir; günün ilk galibiyeti ${RULES.arena.firstWinYakut} Yakut verir. Canlı Meydan’da Şan ${RULES.live.san[0]}/${RULES.live.san[1]}’dir.`,
+      '# Puan ve lig', `Her saldırı zaferi +${ARENA_PTS.win} Meydan puanı verir; karakterin savunmada sana saldıranı püskürtürse +${ARENA_PTS.def} puan alırsın (Meydan’ı açınca işlenir). Yenilgide puan düşmez; aynı rakibi tekrar yenmek de tam puan verir (günde en çok üç savaş). ${ARENA.turnCap} tur sonunda kazanan yoksa beraberlik: katılım sayılır, puan ve doğrudan Şan verilmez. Galibiyet ${RULES.arena.san[0]} Şan, yenilgi ${RULES.arena.san[1]} Şan verir; günün ilk galibiyeti ${RULES.arena.firstWinYakut} Yakut verir. Canlı Meydan’da Şan ${RULES.live.san[0]}/${RULES.live.san[1]}’dir.`,
       tbl(['Lig', 'En düşük puan'], LEAGUES.map(l => [l.name, l.min])),
       `Rakipler eşya seviyene yakın seçilir (önce ±%${MATCH.steps[0] * 100}, gerekirse ±%${MATCH.steps[1] * 100} ve ±%${MATCH.steps[2] * 100}). Sezon ${SEASON.days} gün sürer; sezon sonunda lig ve sıra ödülleri postayla gelir.`,
       '# Günün Üstün Irkı', `Her gün iki ırkın Meydan’da kazandığı puanlar toplanır; gün bitince fazla olan ırk Günün Üstün Irkı olur. O gün en az bir Meydan savaşı yapan herkese ertesi gün postayla katılım ödülü gelir: üstün ırk ${RACE_DAY.top} kat (${RACE_DAY.unit.yakut * RACE_DAY.top} Yakut, ${RACE_DAY.unit.san * RACE_DAY.top} Şan), diğer ırk ${RACE_DAY.low} kat; beraberlikte iki ırk ${RACE_DAY.tie} kat alır.`,
@@ -215,7 +214,7 @@ export const SECTIONS = [
     items: () => ['# Bölgeler', tbl(['Bölge', 'Seviye'], ZONES.map(z => [z.name, `${z.lv[0]}–${z.lv[1]}`])),
       `Her bölgede 25 aşama vardır; bölge son Boss’uyla biter. Tur kademeleri: ${STAGE_TIERS.map(t => t.name).join(', ')}; sonraki tur önceki turun son Boss’u geçilince açılır ve daha zorlu ama daha çok ödüllüdür. Günlük Boss’lar ilk geçişten sonra günde bir kez ödül verir.`,
       '# Zindanlar', tbl(['Zindan', 'Seviye', 'Kural'], [
-        ['Dipsiz Kuyu', UNLOCK.well, `${RULES.well.waves} dalga, günde ${RULES.well.daily} hak`],
+        ['Avcı Seferi', UNLOCK.well, `${RULES.well.waves} dalga, günde ${RULES.well.daily} hak`],
         ['Yeraltı Ocağı', UNLOCK.depth, `${RULES.depth.floors} katlı aylık tırmanış; her ${RULES.depth.bossEvery}. katta boss`],
         ['Gök Yarığı', UNLOCK.rift, `Yalnızca cumartesi ve pazar; günde ${RULES.rift.daily} hak; parça kazandırır`],
         ['Mühürlü Oda', UNLOCK.seal, 'Mühür Taşı ile girilir; Boss’ta eşsiz düşme şansı yüksektir'],
@@ -224,7 +223,7 @@ export const SECTIONS = [
         ['Hisar Kuşatması', UNLOCK.siege, 'Klan gerekir; haftada 3 hak'],
         ['Dünya Baskını', BASKIN.lvl, `Cumartesi ve pazar; günde ${BASKIN.tries} hak; iki ırk ortak havuz`]]),
       '# Dünya Baskını', `Hafta sonu (cumartesi 00:00 – pazar 23:59, sunucu saati) Küllerin Tarikatı’nın ${MOBS[BASKIN.boss].name} Boss’u gelir. ${Object.values(FACTIONS).map(f => f.name).join(' ve ')} aynı havuza hasar yazar; havuz %${BASKIN.bars.join(' / %')} barajlarını geçtikçe kademe açılır. Hafta sonu bitince en az bir kez saldırmış herkes, iki ırktan da, açılan kademelerin ödülünü postayla alır. Hedef sunucunun etkin nüfusuna göre ölçeklenir; savaş ${BASKIN.turns} tur sürer, kazanma/kaybetme yoktur.`,
-      '# Haftalık düzen', 'Her hafta Dipsiz Kuyu, Yeraltı Ocağı, Gök Yarığı ve Mühürlü Oda’nın yaratıklarına sıradaki düzen uygulanır:',
+      '# Haftalık düzen', 'Her hafta Avcı Seferi, Yeraltı Ocağı, Gök Yarığı ve Mühürlü Oda’nın yaratıklarına sıradaki düzen uygulanır:',
       tbl(['Düzen', 'Yaratıklara etkisi'], DUNGEON_MODS.map(m => [m.name, [m.mob.hp && `can ×${m.mob.hp}`, m.mob.atk && `saldırı ×${m.mob.atk}`, m.mob.def && `savunma ×${m.mob.def}`, m.mob.spd && `hız +${m.mob.spd}`, m.mob.crit && `kritik +%${m.mob.crit * 100}`, m.mob.res && 'direnç', m.mob.weak && 'yeni zayıflık'].filter(Boolean).join(', ')]))],
     tip: 'Enerji ve haklar boşa gitmesin: günlük hakları sıfırlanmadan önce kullan.' },
 

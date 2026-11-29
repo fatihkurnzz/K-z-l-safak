@@ -1,7 +1,7 @@
 // Drop tabloları. Yalnızca sunucu (ve çevrimdışı deneme sürümü) içe aktarır; istemci arayüzü oranları
 // buradan değil, Ansiklopedi işlemleriyle (codex.get, codex.item) sunucudan öğrenir.
 import { weighted, pickFrom } from './rng.js';
-import { pickGear, gearShare, tierForLevel, itemBase, G_UNIQUE, UNIQUES, ARMOR_SLOTS, KO_JEWEL_NEW } from './items.js';
+import { pickGear, gearShare, gearDropTier, tierForLevel, itemBase, G_UNIQUE, UNIQUES, ARMOR_SLOTS, KO_JEWEL_NEW } from './items.js';
 import { MOBS, ZONES, zoneStages } from './zones.js';
 import { BOSS_PITY, WHEEL } from './content.js';
 import { CAL7, CAL28 } from './meta.js';
@@ -137,13 +137,13 @@ export function itemSources(b, g) {
     if (rows.length) for (const t of TIERS_UP) rows.push({ t: 'tieru', tier: t, mult: tierDrop(t).unique });
   } else if (B) {
     for (const u of stageUnits()) {
-      if (tierForLevel(u.lvl) !== B.tier) continue;
+      if (tierForLevel(u.lvl) !== gearDropTier(b)) continue;
       const rate = GEAR[u.rank] * gearShare(b) * share(GEAR_GRADE[u.rank], g), old = rows.find(x => x.mob === u.mob && x.rank === u.rank);
       if (!rate) continue;
       if (old) old.to = u.stage; else rows.push({ t: 'mob', mob: u.mob, rank: u.rank, from: u.stage, to: u.stage, rate });
     }
     // Üst zorluk kademeleri: bütün yaratıklar kademenin seviyesindedir, yani yalnızca o seviyenin kademe eşyası düşer
-    for (const t of TIERS_UP) if (tierForLevel(STAGE_TIERS[t].lvl) === B.tier) for (const rank of ['n', 'e', 'c', 'b']) {
+    for (const t of TIERS_UP) if (tierForLevel(STAGE_TIERS[t].lvl) === gearDropTier(b)) for (const rank of ['n', 'e', 'c', 'b']) {
       const rate = cap1(GEAR[rank] * tierDrop(t).gear) * gearShare(b) * share(gradeTable(rank, tierDrop(t)), g);
       if (rate) rows.push({ t: 'tier', tier: t, rank, rate });
     }

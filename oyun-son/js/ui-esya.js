@@ -64,7 +64,7 @@ export function anvilUp() {
     const cells = Array.from({ length: 9 }, () => '<span class="ors-c nil"></span>');
     if (!max) {
       cells[4] = mat('m1', 'stone' + g, 'Bileği taşı', need + '×', true);
-      cells[3] = mat('m2', 'charm', 'Uğur Muskası', f.charm ? '1×' : S.charms, f.charm, 'charm', !risky || S.charms < 1, !risky ? `+${SAFE_PLUS + 1} ve üstünde gerekir` : S.charms < 1 ? 'Elinde yok' : 'Kayıp ve kırılma yok');
+      cells[3] = mat('m2', 'charm', 'Uğur Muskası', f.charm ? '1×' : S.charms, f.charm, 'charm', !risky || S.charms < 1, !risky ? `+${SAFE_PLUS + 1} ve üstünde gerekir` : S.charms < 1 ? 'Elinde yok' : 'Seviye kaybı yok');
       cells[5] = mat('m3', 'ember', 'Tav Közü', f.ember ? '1×' : (S.embers || 0), f.ember, 'ember', sure || !(S.embers > 0), sure ? 'Başarı zaten kesin' : !(S.embers > 0) ? 'Elinde yok' : `Başarı şansı ×${String(EMBER_MULT).replace('.', ',')}`);
     }
     const okPct = max ? 0 : upOdds(it, { ...f, fog: fogNow(now()) }).ok;
@@ -76,7 +76,7 @@ export function anvilUp() {
       </div>
       <p class="ors-line"><span class="gn g${it.g}${plusCls(it.p)}">${esc(itemName(it))}</span>${max ? ' · <b>En yüksek seviye</b>' : ` → <b class="up">+${it.p + 1}</b> · <b class="orsok">%${Math.round(okPct * 1000) / 10} Başarı</b>`}</p>
       ${max ? '' : `<p class="ors-cost"><span class="nw">${ri('stone' + g)} ${need}× ${STONES[g].name.replace(' Bileği Taşı', ' Taş')} <span class="${S.stones[g] >= need ? 'mut' : 'warn'}">(elinde ${S.stones[g]})</span></span><i> · </i><span class="nw">${ri('akce')} ${fmt(fee)} <span class="${S.akce >= fee ? 'mut' : 'warn'}">akçe</span></span></p>`}
-      ${L ? `<p class="ares ${L.out}">${ri(OUT_ICON[L.out])}<b>${OUT[L.out](L)}</b></p>` : max ? '' : `<p class="mut arisk">${!risky ? 'Başarısız olursa yalnızca taş ve akçe gider.' : f.charm ? 'Uğur Muskası harcanır; başarısız olursa eşya aynı kalır.' : `+${SAFE_PLUS + 1} ve üstünde başarısız deneme bir artı düşürür${it.p >= 8 ? ', kırılma +5\'e döndürür' : ''}. Eşya asla yok olmaz.`}</p>`}
+      ${L ? `<p class="ares ${L.out}">${ri(OUT_ICON[L.out])}<b>${OUT[L.out](L)}</b></p>` : max ? '' : `<p class="mut arisk">${!risky ? 'Başarısız olursa yalnızca taş ve akçe gider.' : f.charm ? 'Uğur Muskası harcanır; başarısız olursa eşya aynı kalır.' : `+${SAFE_PLUS + 1} ve üstünde başarısız deneme bir artı düşürür. Eşya asla yok olmaz.`}</p>`}
       <div class="ors-btns"><button class="btn green abtn" data-a="upgrade" ${ok && !UP.busy ? '' : 'disabled'}>Onayla</button><div class="ors-pair"><button class="btn" data-a="upClear" ${UP.busy ? 'disabled' : ''}>İptal</button><button class="btn" data-a="upPrev" ${max || UP.busy ? 'disabled' : ''}>Önizleme</button></div></div><div class="tens"><i></i></div></div>`;
   }
   return `<div class="forge up ors-wrap"><div class="ors-l">${panel}</div><div class="ivpick ors-r"><h3 class="ors-rt">Çanta / Basılacak Eşyalar</h3>${list}</div></div>`;

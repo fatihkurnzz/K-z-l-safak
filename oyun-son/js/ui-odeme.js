@@ -179,7 +179,7 @@ async function resumePending() {
 // Kervan (dükkân): "Yakut ile" ve "Gerçek para" sayfaları
 // ====================================================================================================================
 const used = k => S.daily[k] || 0;
-const perkList = T => `<li>Savaşta <b>+%${Math.round(T.xp * 100)}</b> deneyim ve akçe</li><li>Eşya düşme oranı <b>+%${Math.round(T.drop * 100)}</b></li><li>Maden <b>×${String(T.mine).replace('.', ',')}</b> cevher</li><li><b>+${T.slots}</b> pazar ilan yuvası</li><li><b>+${T.tickets}</b> günlük meydan hakkı</li>`;
+const perkList = T => `<li>Deneyim <b>+%${Math.round(T.xp * 100)}</b></li><li>Akçe <b>+%${Math.round(T.akce * 100)}</b></li><li>Eşya düşme oranı <b>+%${Math.round(T.drop * 100)}</b></li><li>Maden <b>×${String(T.mine).replace('.', ',')}</b> cevher</li><li><b>+${T.slots}</b> pazar ilan yuvası</li><li><b>+${T.tickets}</b> günlük meydan hakkı</li>`;
 function shopYakut() {
   const T = PREMIUM[1], tier = myTier();
   const bn = new URL('sahneler/banner_kervan.webp', document.baseURI).href; // P29: Kervan afişi düz dosya (p24 ban_kervan kalktı; sayfa açılınca iner)

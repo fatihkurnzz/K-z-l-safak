@@ -1,7 +1,7 @@
 // Kalıcılık katmanının içeriği ve saf hesapları: haftalık görevler, giriş takvimleri, başarımlar ve unvanlar,
 // öğretici adımları, bildirim kategorileri ve kahramanlara seslenen kısa sözler.
 // Gizli tablo içermez; istemciye sunulur (arayüz aynı tabloları ve hesapları okur). Kurallar metaops.js'tedir.
-import { CLASS_KEYS, ENERGY, UNLOCK, MINE, LEAGUES, dayKey, weekKey } from './content.js';
+import { CLASS_KEYS, ENERGY, UNLOCK, MINE, LEAGUES, dayKey, weekKey, QUESTS } from './content.js';
 import { MOBS, STAGES_PER_ZONE, ZONES } from './zones.js';
 import { itemBase } from './items.js';
 import { seasonTitle, starsOf, TIER_MAX } from './pvp.js';
@@ -22,30 +22,68 @@ export const WEEKLY = [
   { id: 'boss',    name: 'Günlük Boss’larla 7 kez savaş',            key: 'boss',     need: 7,  reward: { t: 'yakut', n: 30 } },
   { id: 'arena',   name: 'Meydanda 12 kez dövüş',                    key: 'arena',    need: 12, reward: { t: 'san', n: 250 } },
   { id: 'collect', name: 'Maden kazancını 7 kez topla',  key: 'collect',  need: 7,  reward: { t: 'stone', g: 2, n: 1 } },
-  { id: 'daily',   name: 'Günlük görevlerin hepsini 5 gün bitir',    key: 'dailyAll', need: 5,  reward: { t: 'charm', n: 1 } },
+  { id: 'daily',   name: 'Günlük bonusu 5 gün al',                   key: 'dailyBonus', need: 5,  reward: { t: 'charm', n: 1 } },
 ];
 export const WEEKLY_ALL = [{ t: 'yakut', n: 50 }, { t: 'seal', n: 1 }, { t: 'charm', n: 1 }]; // yedisi de bitince (sürüm 12: kadro jetonu yerine Uğur Muskası)
 export const weeklyProgress = (p, q) => Math.min(q.need, p.weekly?.q?.[q.key] || 0);
 export const weeklyReady = p => WEEKLY.filter(q => weeklyProgress(p, q) >= q.need && !p.weekly?.done?.[q.id]).length
-  + (WEEKLY.every(q => p.weekly?.done?.[q.id]) && !p.weekly?.done?.all ? 1 : 0);
+  + (periodBonusReady(p, 'weekly') && !p.weekly?.done?.all ? 1 : 0);
 
 // ---------- Aylık görevler ----------
 // Takvim ayı UTC'ye göredir (ayın 1'i 00:00 UTC'de sıfırlanır). Sayaçlar günlük/haftalık görevlerle aynı olaylardan beslenir
 // (util.js: count); ay değişince p.monthly ile birlikte sıfırlanır.
-export const monthKey = now => { const d = new Date(now); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
-export const nextMonthAt = now => { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); };
+const MONTH_TZ = 3 * 3600000;
+export const legacyMonthKey = now => { const d = new Date(now); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+export const monthKey = now => legacyMonthKey(now + MONTH_TZ);
+// Mevcut hesap üç saatlik geçiş penceresinde eski dönemini bitirir; sonra UTC+3.
+export const monthKeyFor = (p, now) => p?.p35MonthClock === 1 ? monthKey(now) : legacyMonthKey(now);
+export const nextMonthAt = (now, p) => { const offset = p?.p35MonthClock === 1 || !p ? MONTH_TZ : 0; const d = new Date(now + offset); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - offset; };
 export const MONTHLY = [
   { id: 'win',     name: '150 savaş kazan',                          key: 'win',      need: 150, reward: { t: 'energy', n: 150 } },
   { id: 'up',      name: 'Örste 80 deneme yap',                      key: 'up',       need: 80,  reward: { t: 'stone', g: 2, n: 3 } },
   { id: 'break',   name: '120 eşya parçala ya da sat',               key: 'break',    need: 120, reward: { t: 'akce', n: 10000 } },
   { id: 'arena',   name: 'Meydanda 50 kez dövüş',                    key: 'arena',    need: 50,  reward: { t: 'san', n: 800 } },
   { id: 'collect', name: 'Maden kazancını 25 kez topla', key: 'collect',  need: 25,  reward: { t: 'yakut', n: 60 } },
-  { id: 'daily',   name: 'Günlük görevlerin hepsini 20 gün bitir',   key: 'dailyAll', need: 20,  reward: { t: 'charm', n: 2 } },
+  { id: 'daily',   name: 'Günlük bonusu 20 gün al',                  key: 'dailyBonus', need: 20,  reward: { t: 'charm', n: 2 } },
 ];
 export const MONTHLY_ALL = [{ t: 'yakut', n: 150 }, { t: 'seal', n: 2 }, { t: 'ember', n: 2 }]; // altısı da bitince
 export const monthlyProgress = (p, q) => Math.min(q.need, p.monthly?.q?.[q.key] || 0);
 export const monthlyReady = p => MONTHLY.filter(q => monthlyProgress(p, q) >= q.need && !p.monthly?.done?.[q.id]).length
-  + (MONTHLY.every(q => p.monthly?.done?.[q.id]) && !p.monthly?.done?.all ? 1 : 0);
+  + (periodBonusReady(p, 'monthly') && !p.monthly?.done?.all ? 1 : 0);
+
+// P35: Dönem başındaki erişim sabitlenir. Eski kayıt, ilk yenilenmeye kadar tam listeyi kullanır.
+const periodDefs = { daily: QUESTS, weekly: WEEKLY, monthly: MONTHLY };
+export function periodRequired(p, k) {
+  const defs = periodDefs[k];
+  const ids = p[k]?.bonusRequired;
+  return Array.isArray(ids) ? defs.filter(q => ids.includes(q.id)) : defs;
+}
+export function periodDone(p, k) { return (k === 'daily' ? p.daily?.qdone : p[k]?.done) || {}; }
+export function periodBonusReady(p, k) {
+  const req = periodRequired(p, k), done = periodDone(p, k);
+  return req.length > 0 && req.every(q => done[q.id]);
+}
+export function snapshotPeriod(p, k) {
+  const bossOpen = ZONES.some((_, i) => !!p.stages?.[`${i + 1}-${STAGES_PER_ZONE - 1}`]);
+  p[k].bonusRequired = periodDefs[k].filter(q => q.id === 'arena' ? p.lvl >= UNLOCK.arena : q.id === 'boss' ? bossOpen : q.id === 'up' ? p.lvl >= UNLOCK.anvil : q.id === 'collect' ? p.lvl >= UNLOCK.mine : true).map(q => q.id);
+}
+export function migratePeriodPolicy(p) {
+  if (p.p35PeriodPolicy === 1) return;
+  for (const k of ['weekly', 'monthly']) {
+    const q = p[k].q ||= {};
+    q.dailyBonus = Math.max(q.dailyBonus || 0, q.dailyAll || 0);
+  }
+  const c = (p.ach ||= {}).c ||= {};
+  c.dailyBonus = Math.max(c.dailyBonus || 0, c.dailyAll || 0);
+  // Legacy all flags already paid and counted; never retroactively pay or count again.
+  for (const k of ['daily','weekly','monthly']) {
+    p[k].bonusRequired = periodDefs[k].map(q => q.id);
+    if (periodDone(p,k).all) p[k].fullCounted = true;
+  }
+  p.p35PeriodPolicy = 1;
+}
+export const dailyBonusReady = p => periodBonusReady(p, 'daily') && !p.daily?.qdone?.all;
+export const periodExempt = (p,k,q) => !periodRequired(p,k).some(x => x.id === q.id);
 
 // ---------- Hoş geldin postası ----------
 export const WELCOME_MAIL = { id: 'welcome', text: 'Hoş geldin, kahraman! Korant Online’a adım attığın için küçük bir armağan.', give: [{ t: 'energy', n: 30 }, { t: 'akce', n: 500 }, { t: 'stone', g: 0, n: 2 }] };
@@ -144,7 +182,7 @@ export const ACH = [
   { id: 'stars',   cat: 'battle', name: 'Yıldız Toplayan', title: 'Yıldızlı',       stat: 'hp',  tiers: [30, 150, ZONES.length * STAGES_PER_ZONE * 3], text: n => `Aşamalardan ${nf(n)} yıldız topla`, v: p => sumOf(p.stages) },
   { id: 'zones',   cat: 'battle', name: 'Diyar Diyar',     title: 'Diyar Fatihi',   stat: 'atk', tiers: ZONES.map((_, i) => i + 1), text: n => `${n} bölgenin son Boss’unu yen`,               v: p => ZONES.filter(z => p.stages[`${z.id}-${STAGES_PER_ZONE}`]).length },
   { id: 'level',   cat: 'battle', name: 'Yol Görmüş',      title: 'Yol Görmüş',     stat: 'hp',  tiers: [10, 30, 50, 65],        text: n => `Seviye ${n} ol`,                         v: p => p.lvl },
-  { id: 'well',    cat: 'battle', name: 'Dipsiz Yürek',    title: 'Kuyu Bekçisi',   stat: 'def', tiers: [5, 10],                 text: n => `Dipsiz Kuyu’da ${n} dalga temizle`,              v: p => p.wellBest },
+  { id: 'well',    cat: 'battle', name: 'Dipsiz Yürek',    title: 'Kuyu Bekçisi',   stat: 'def', tiers: [5, 10],                 text: n => `Avcı Seferi’nde ${n} dalga temizle`,              v: p => p.wellBest },
   { id: 'depth',   cat: 'battle', name: 'Yerin Dibi',      title: 'Derin Yürüyen',  stat: 'hp',  tiers: [10, 25, 50],            text: n => `Yeraltı Ocağı’nda ${n}. kata in`,                v: p => Math.max(p.depth, p.depthBest || 0) },
   { id: 'tiers',   cat: 'battle', name: 'Zorun Zoru',      title: 'Çetin Ceviz',    stat: 'def', tiers: [1, ZONES.length, ZONES.length * TIER_MAX], text: n => `Çetin ve Yaman kademelerde ${n} bölgenin son Boss’unu yen`, v: p => { let a = 0; for (let t = 1; t <= TIER_MAX; t++) a += ZONES.filter(z => starsOf(p, t)[`${z.id}-${STAGES_PER_ZONE}`]).length; return a; } },
   // Boss

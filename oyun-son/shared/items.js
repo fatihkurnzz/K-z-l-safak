@@ -379,15 +379,15 @@ const gi = it => gradeOf(it.b, it.g);
 
 // ---- Artı basma (örs) ----
 // Karar: eşya hiçbir koşulda YOK OLMAZ. +5'e kadar başarısızlıkta yalnızca bileği taşı ve akçe gider.
-// +6 ve üstündeki eşyada başarısız deneme eşyayı bir artı düşürür (+5'in altına inmez); +8 ve üstünde küçük bir
-// olasılıkla "kırılma" olur ve eşya +5'e döner. Uğur Muskası o denemede seviye kaybını ve kırılmayı önler;
+// +6 ve üstündeki eşyada başarısız deneme eşyayı yalnız bir artı düşürür (+5'in altına inmez).
+// Ayrı kırılma yoktur. Uğur Muskası o denemede seviye kaybını önler;
 // Tav Közü o denemenin başarı şansını artırır. Bütün olasılıklar upOdds'tan okunur: sunucu ve arayüz aynı tabloyu kullanır.
 export const MAX_PLUS = 10;
 // Eşyanın en yüksek artısı: KO takıları +3 (SPECIAL maxP), öbürleri MAX_PLUS
 export const maxPlusOf = it => SPECIAL[it?.b]?.maxP ?? MAX_PLUS;
 export const SAFE_PLUS = 5;                                                           // hiçbir sonuç eşyayı bunun altına düşürmez
 export const UP_CHANCE = [1, 1, 1, 0.9, 0.85, 0.6, 0.45, 0.35, 0.25, 0.15];          // +n → +n+1 başarı
-export const UP_BREAK  = [0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0.15];                        // +n'deki denemede kırılma (→ +5)
+export const UP_BREAK  = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];                            // uyumluluk: ayrı kırılma kaldırıldı
 export const UP_STONES = [1, 1, 1, 1, 1, 2, 3, 5, 8, 12];                            // deneme başına taş
 export const PLUS_MULT = [1, 1.06, 1.12, 1.18, 1.26, 1.34, 1.44, 1.58, 1.78, 2.05, 2.4];
 export const EMBER_MULT = 1.2;                                                        // Tav Közü: başarı şansı çarpanı
@@ -400,15 +400,14 @@ export const STONES = [
 const G_VALUE = [1, 4, 40], G_FEE = [1, 2, 6];
 // Taş: Standart → Kaba, Nadir → İnce, Eşsiz → Usta
 export const stoneGrade = it => gi(it);
-// Bir denemenin olasılıkları: ok başarı · stay eşya aynı kalır · drop bir artı düşer · brk kırılma (+5'e döner).
+// Bir denemenin olasılıkları: ok başarı · stay eşya aynı kalır · drop bir artı düşer · brk eski kayıt uyumluluğu (daima 0).
 // safe: Uğur Muskası bu denemede gerçekten bir şeyi önlüyor mu. Dört olasılığın toplamı her zaman 1'dir.
 export function upOdds(it, { charm = false, ember = false, fog = false } = {}) {
   if (it.p >= maxPlusOf(it)) return { ok: 0, stay: 1, drop: 0, brk: 0, safe: false };
   const dry = Math.min(1, UP_CHANCE[it.p] * (ember ? EMBER_MULT : 1)); // fog: sisli hava (sunucu saatinden; istemci seçemez)
   const ok = fog ? Math.min(1, dry + Math.min(FOG_UP.cap, dry * FOG_UP.rel)) : dry, fail = 1 - ok, risky = it.p > SAFE_PLUS;
   if (!risky || charm) return { ok, stay: fail, drop: 0, brk: 0, safe: risky && charm };
-  const brk = Math.min(fail, UP_BREAK[it.p]);
-  return { ok, stay: 0, drop: fail - brk, brk, safe: false };
+  return { ok, stay: 0, drop: fail, brk: 0, safe: false };
 }
 export const upChance = (it, ember = false) => upOdds(it, { ember }).ok;
 // p (oyuncu) verilirse tarafının örs bonusu uygulanır: sunucu ve arayüz ücreti hep oyuncuyla hesaplar
@@ -756,10 +755,14 @@ export function gearGroups(tier) {
 }
 export const pickGear = (rand, tier) => pickFrom(rand, variantIds(pickFrom(rand, pickFrom(rand, gearGroups(tier)))));
 // Bir kademe eşyası düştüğünde tam olarak bu tabanın çıkma olasılığı (Ansiklopedi oranları)
+// Drop havuzu kademesi kimlikten gelir; SPECIAL.vt yalnız değer kademesidir.
+export const gearDropTier = b => {
+  const B = itemBase(b); return B && !B.unique ? Number(b.split(':')[2]) : null;
+};
 export function gearShare(b) {
   const B = itemBase(b);
   if (!B || B.unique) return 0;
-  const main = B.v ? b.slice(0, b.lastIndexOf(':')) : b, G = gearGroups(B.tier), g = G.find(x => x.includes(main));
+  const main = B.v ? b.slice(0, b.lastIndexOf(':')) : b, G = gearGroups(gearDropTier(b)), g = G.find(x => x.includes(main));
   return g ? 1 / G.length / g.length / variantIds(main).length : 0;
 }
 

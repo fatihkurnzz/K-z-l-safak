@@ -21,8 +21,8 @@ export const BOLGE = {
 };
 export const ZINDAN = {
  "well": {
-  "ad": "Dipsiz Kuyu",
-  "metin": "Kuyunun derinliğinde yankılar birbirine karışır. Aşağıya inenler karanlığa karşı hazırlıklı olmalıdır."
+  "ad": "Avcı Seferi",
+  "metin": "İzleri takip et; seçtiğin rota karşılaşacağın yaratıkları belirler."
  },
  "depth": {
   "ad": "Yeraltı Ocağı",

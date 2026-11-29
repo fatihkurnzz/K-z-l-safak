@@ -19,24 +19,18 @@ export const MASTERY = {
 export const MASTERY_KEYS = Object.keys(MASTERY.nodes);
 // Partinin ustalık kaydı (yoksa sıfırdan)
 export const masteryOf = p => (p.mastery && typeof p.mastery === 'object' ? p.mastery : { lvl: 0, xp: 0 });
-export const masteryOpen = p => p.lvl >= MASTERY.unlock;
+export const masteryOpen = _p => false; // P35: sistem devre dışı
 // Kahramanın düğümlere dağıttığı puanlar ve kalan puanı
 export const heroMastery = h => (h && h.mst && typeof h.mst === 'object' ? h.mst : {});
 export const masterySpent = h => MASTERY_KEYS.reduce((a, k) => a + (heroMastery(h)[k] || 0), 0);
-export const masteryFree = (p, h) => Math.max(0, masteryOf(p).lvl - masterySpent(h));
+export const masteryFree = (_p, _h) => 0;
 // Deneyim ekle (modes.js addXp çağırır): kazanılan ustalık seviyesi sayısını döndürür
 export function addMasteryXp(p, xp) {
-  if (!masteryOpen(p) || !(xp > 0)) return 0;
-  const M = p.mastery = masteryOf(p);
-  M.xp += xp; let n = 0;
-  while (M.lvl < MASTERY.maxLvl && M.xp >= MASTERY.need(M.lvl)) { M.xp -= MASTERY.need(M.lvl); M.lvl++; n++; }
-  if (M.lvl >= MASTERY.maxLvl) M.xp = Math.min(M.xp, MASTERY.need(M.lvl));
-  return n;
+  return 0; // eski kayıt okunabilir, yeni XP birikmez
 }
 // heroStats için çarpanlar ve düz eklemeler
 export function masteryMods(h) {
-  const r = heroMastery(h), N = MASTERY.nodes, pc = k => 1 + (r[k] || 0) * N[k].per;
-  return { atk: pc('atk'), mag: pc('mag'), hp: pc('hp'), def: pc('def'), spd: (r.spd || 0) * N.spd.per, crit: (r.crit || 0) * N.crit.per };
+  return { atk: 1, mag: 1, hp: 1, def: 1, spd: 0, crit: 0 };
 }
 // Düğümün o kademedeki toplam etkisinin metni
 export const nodeText = (k, rank) => { const N = MASTERY.nodes[k], v = rank * N.per; return N.pct ? `+%${(v * 100).toFixed(1).replace('.0', '')} ${N.note}` : k === 'crit' ? `+%${(v * 100).toFixed(1).replace('.0', '')} ${N.note}` : `+${v} ${N.note}`; };

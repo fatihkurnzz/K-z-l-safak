@@ -1,6 +1,8 @@
+import { ensureCollection } from './collection.js';
 // Oyuncu kaydının biçimi: yeni hesap, eski kayıtları güncelleme, enerji ve günlük/haftalık sıfırlamalar.
-import { FACTIONS, CLASSES, CLASS_KEYS, ENERGY, PREMIUM, dayKey, weekKey } from './content.js';
+import { FACTIONS, CLASSES, CLASS_KEYS, ENERGY, PREMIUM, dayKey, weekKey, xpNeed, legacyXpNeed, r7XpNeed, r16XpNeed } from './content.js';
 import { fixLoadout } from './hero.js';
+import { SKILLS } from './skills.js';
 import { gradeOf, minPlus } from './items.js';
 import { fail, addItem } from './util.js';
 import { newPay } from './pay.js';
@@ -9,7 +11,7 @@ import { MAIN, mainId, defaultLook } from './roster.js';
 import { power, heroUnit } from './hero.js';
 import { pvpTick } from './pvp.js';
 import { newSettings } from './settings.js';
-import { monthKey, TUT_SV } from './meta.js';
+import { monthKey, legacyMonthKey, monthKeyFor, TUT_SV, snapshotPeriod, migratePeriodPolicy } from './meta.js';
 import { POT } from './mana.js';
 
 export const STATE_VERSION = 6;
@@ -24,7 +26,7 @@ const DEFAULTS = now => ({
   freeReset: { stat: 3, skill: 3 }, // ücretsiz sıfırlama hakkı (19 Kas): her hesap (yeni ve eski) 3 nitelik + 3 yetenek sıfırlamasıyla başlar
   ore: 0, san: 0, seals: 0, embers: 0, shards: {}, depth: 0, kule: 0, wellBest: 0, trials: {}, premium: { tier: 0, until: 0 }, avatar: 'h:warrior', lastStage: '1-1',
   mine: { lvl: 1, at: now }, idle: { at: now },
-  daily: { day: dayKey(now), q: {}, qdone: {}, boss: {} }, weekly: { week: weekKey(now) }, monthly: { month: monthKey(now), q: {}, done: {} },
+  daily: { day: dayKey(now), q: {}, qdone: {}, boss: {} }, weekly: { week: weekKey(now) }, monthly: { month: legacyMonthKey(now), q: {}, done: {} },
   welcome: 0, rseen: now, // hoş geldin postası alındı mı; raporlar sekmesinde en son bakılan an (okunmamış rozeti)
   arena: { rating: 1000, wins: 0, losses: 0, opp: [], oppAt: 0 }, hall: { hp: 0, atk: 0, def: 0 },
   market: { ids: [] }, clan: null, pend: { clan: 0, war: 0, siege: 0 }, war: { week: 0, pts: 0, buffUntil: 0 },
@@ -73,8 +75,27 @@ export function upgradeState(p, now) {
   // MP niteliği (19 Kas): Büyücüde büyüyü artık INT değil MP verir; eski kayıtta Büyücünün INT puanı MP'ye taşınır (bir kez)
   for (const h of Object.values(p.heroes || {})) if (h.pts && h.pts.mp === undefined) { h.pts.mp = 0; if ((h.cls || 'warrior') === 'mage' && h.pts.int) { h.pts.mp = h.pts.int; h.pts.int = 0; } }
   for (const it of p.items || []) { const m = minPlus(it.b); if ((it.p || 0) < m) it.p = m; } // takı dışı eşya en az +1 (19 Kas; yinelenebilir)
+  // P35/F012: preserve level and percentage of current XP bar, once only.
+  if (p.xpCurve == null || p.xpCurve === 'p35-r7' || p.xpCurve === 'p35-r16') {
+    const previousNeed = p.xpCurve === 'p35-r16' ? r16XpNeed : p.xpCurve === 'p35-r7' ? r7XpNeed : legacyXpNeed;
+    if (Number.isInteger(p.lvl) && p.lvl >= 1 && p.lvl <= 65 && Number.isFinite(p.xp) && p.xp >= 0 && p.xp <= previousNeed(p.lvl)) {
+      const oldNeed = previousNeed(p.lvl), newNeed = xpNeed(p.lvl);
+      p.xp = p.lvl < 65 ? Math.min(newNeed - 1, Math.floor(p.xp * newNeed / oldNeed)) : Math.min(newNeed, p.xp);
+      p.xpCurve = 'p35-r20';
+    }
+    // Invalid legacy XP is deliberately not migrated; recovery/validation must handle it.
+  }
   if (p.v < STATE_VERSION) p.v = STATE_VERSION;
   if (p.premiumUntil !== undefined) { if (p.premiumUntil > now) p.premium = { tier: 2, until: p.premiumUntil }; delete p.premiumUntil; } // eski tek kademeli üyelik
+  // P35: eski üst kademe erişimini ve ustalık kayıtlarını geri dönüş için koru.
+  if (p.p35TierPolicy !== 1) {
+    p.p35TierLegacy = [!!p.stages?.['4-25'], !!p.tstages?.[1]?.['4-25']];
+    p.p35TierPolicy = 1;
+  }
+  // Eski usta becerileri artık loadout'a giremez. Normal düzeni gereksiz değiştirme.
+  for (const [id, h] of Object.entries(p.heroes || {})) {
+    if (Array.isArray(h.act) && h.act.some(k => SKILLS[k]?.master || SKILLS[k]?.pm)) fixLoadout(p, id);
+  }
   return p;
 }
 
@@ -89,7 +110,7 @@ export function newPlayer({ name, faction, cls = 'warrior', look }, now) {
   if (!Object.hasOwn(FACTIONS, faction)) fail('bad-faction', 'Taraf seçilmedi.');
   if (!Object.hasOwn(CLASSES, cls)) fail('bad-class', 'Sınıf seçilmedi.');
   const p = {
-    v: STATE_VERSION, name: name.trim(), faction, createdAt: now,
+    v: STATE_VERSION, xpCurve: 'p35-r20', p35TierPolicy: 1, p35TierLegacy: [false, false], p35MonthClock: 1, name: name.trim(), faction, createdAt: now,
     lvl: 1, xp: 0, akce: 500, toz: 0, yakut: 0, stones: [3, 0, 0], charms: 0,
     energy: ENERGY.max, energyAt: now,
     heroes: {}, items: [], nextItem: 1, nextBattle: 1,
@@ -97,12 +118,16 @@ export function newPlayer({ name, faction, cls = 'warrior', look }, now) {
     stats: { battles: 0, wins: 0, upOk: 0, upFail: 0, rejected: 0 },
     ...DEFAULTS(now),
   };
+  p.monthly.month = monthKey(now);
+  p.p35PeriodPolicy = 1;
+  for (const k of ['daily', 'weekly', 'monthly']) snapshotPeriod(p, k);
   p.tut.end = null; // yeni hesap öğreticiyle başlar
   p.avatar = 'h:' + cls;
   p.char = { ...(look || defaultLook(faction, cls)), race: faction, cls, name: p.name, createdAt: now };
   const h = p.heroes[MAIN] = { cls, name: p.name, pts: { str: 0, vit: 0, dex: 0, int: 0, mp: 0 }, tree: {}, act: [], pas: null, eq: {}, path: null, pn: 0, ppas: null };
   STARTER_GEAR[cls].forEach((b, i) => { const it = addItem(p, b, 0, { nt: 1, ...(STARTER_PLUS[b] ? { p: STARTER_PLUS[b] } : {}) }); h.eq[i ? 'wl' : 'wr'] = it.id; });
   fixLoadout(p, MAIN);
+  ensureCollection(p);
   return p;
 }
 
@@ -141,11 +166,14 @@ export function regen(p, now) {
 export function tick(p, now) {
   upgradeState(p, now);
   regen(p, now);
+  migratePeriodPolicy(p);
+  ensureCollection(p);
   const d = dayKey(now), w = weekKey(now);
-  if (p.daily.day !== d) p.daily = { day: d, q: {}, qdone: {}, boss: {} };
-  if (p.weekly.week !== w) p.weekly = { week: w };
-  const mk = monthKey(now);
-  if (!p.monthly || p.monthly.month !== mk) p.monthly = { month: mk, q: {}, done: {} };
+  if (p.daily.day !== d) { p.daily = { day: d, q: {}, qdone: {}, boss: {} }; snapshotPeriod(p, 'daily'); }
+  if (p.weekly.week !== w) { p.weekly = { week: w }; snapshotPeriod(p, 'weekly'); }
+  if (p.p35MonthClock !== 1 && (legacyMonthKey(now) === monthKey(now) || p.monthly?.month === monthKey(now))) p.p35MonthClock = 1;
+  const mk = monthKeyFor(p, now);
+  if (!p.monthly || p.monthly.month !== mk) { p.monthly = { month: mk, q: {}, done: {} }; snapshotPeriod(p, 'monthly'); }
   pvpTick(p, now); // meydan sezonu ve haftalık yumuşak sıfırlama, sezon unvanı, Yeraltı Ocağı dönemi
 }
 // Etkin üyelik kademesi (0 = yok) ve o kademenin ayrıcalıkları

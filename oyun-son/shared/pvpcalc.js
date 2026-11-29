@@ -46,7 +46,7 @@ const UNLOCK_INFO = {
   market: ['build', 'market',  'Pazar ve Tüccar','Oyuncudan oyuncuya eşya alım satımı'],
   clan:   ['build', 'clan',    'Klan Karargâhı',  'Klan kur ya da katıl; Oba Avı'],
   hall:   ['build', 'san',     'CZ - PK',         'Şan Divanı, Meydan ve Meydan Marketi'],
-  well:   ['mode',  'well',    'Dipsiz Kuyu',     '10 dalga; her dalga bir bileği taşı'],
+  well:   ['mode',  'well',    'Avcı Seferi',     '10 dalga; her dalga bir bileği taşı'],
   wheel:  ['build', 'crystal', 'Kader Çarkı',     'Parçaları kır: taş, Nadir ve Eşsiz eşya'],
   depth:  ['mode',  'depth',   'Yeraltı Ocağı',   `${CLIMB.floors} kat; her sezon sıfırlanır, her kat ödül verir`],
   seal:   ['mode',  'sealroom', 'Mühürlü Oda',    'Mühür Taşı ile boss; eşsiz şansı 3 kat'],

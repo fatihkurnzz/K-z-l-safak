@@ -190,7 +190,7 @@ export function climbRewards(f) {
 }
 
 // ---------- 3c. Haftalık zindan düzeni ----------
-// Her hafta (pazartesi 00:00) sıradaki düzen geçerli olur ve Dipsiz Kuyu, Yeraltı Ocağı, Gök Yarığı ile Mühürlü Oda'nın
+// Her hafta (pazartesi 00:00) sıradaki düzen geçerli olur ve Avcı Seferi, Yeraltı Ocağı, Gök Yarığı ile Mühürlü Oda'nın
 // yaratıklarına uygulanır. mob: çarpanlar (hp/atk/def), eklemeler (spd, crit), direnç eklemesi (res) ve yeni zayıflık (weak).
 // Zaferde verilen karşılık: xp / akce (yüzde) ve loot (ek ganimet).
 export const MOD_MODES = ['well', 'depth', 'rift', 'seal'];

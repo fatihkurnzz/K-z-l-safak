@@ -101,8 +101,18 @@ export const HERO_LOOKS = {
 };
 
 // ---- Seviye, enerji ----
-export const xpNeed = lvl => 50 * lvl + 8 * lvl * lvl;
-export const ENERGY = { max: 120, regenMs: 5 * 60 * 1000, levelUpBonus: 30 };
+export const legacyXpNeed = lvl => 50 * lvl + 8 * lvl * lvl;
+// P35/F012: preserve early pace; smooth late-game curve. Candidate, not production.
+export const r7XpScale = lvl => lvl <= 20 ? 1 : lvl <= 40 ? 1 + (lvl - 20) * (1.3 / 20) : lvl <= 55 ? 2.3 + (lvl - 40) * (0.95 / 15) : lvl < 65 ? 3.25 + (lvl - 55) * (0.25 / 9) : 1;
+export const r7XpNeed = lvl => Math.round(legacyXpNeed(lvl) * r7XpScale(lvl));
+// R16: R13 70 entries / 80% wins / two full chests sensitivity candidate. Not final economy calibration.
+export const XP_CURVE_R16 = [0, 58, 132, 222, 328, 450, 588, 742, 912, 1098, 1300, 1518, 1752, 2002, 2268, 2550, 2848, 3162, 3492, 3838, 4200, 5335, 6681, 8263, 10109, 12244, 14700, 17508, 20698, 24308, 28371, 32925, 38013, 43671, 49945, 56878, 64519, 72910, 82110, 92166, 103130, 110967, 119189, 127809, 136829, 146263, 156121, 166410, 177139, 188318, 199958, 212064, 224650, 237720, 251289, 265359, 276945, 288845, 301067, 313619, 326498, 339710, 353262, 367159, 381398, 37050];
+// R20: mixed 70-entry / 80% conditional calibration; production acceptance still requires gameplay validation.
+export const r16XpNeed = lvl => XP_CURVE_R16[lvl] ?? legacyXpNeed(lvl);
+export const XP_CURVE_R20 = [0, 58, 132, 222, 328, 450, 588, 742, 912, 1098, 1300, 1518, 1752, 2002, 2268, 2550, 2848, 3162, 3492, 3838, 4200, 5365, 6755, 8401, 10333, 12584, 15190, 18188, 21617, 25522, 29946, 34935, 40545, 46822, 53826, 61613, 70248, 79789, 90313, 101885, 114577, 123284, 132419, 141996, 152017, 162498, 173450, 184882, 196801, 209221, 222153, 235603, 249586, 264107, 279182, 294814, 307686, 320907, 334485, 348431, 362739, 377418, 392474, 407914, 423733, 37050];
+export const xpNeed = lvl => XP_CURVE_R20[lvl] ?? legacyXpNeed(lvl);
+export const xpScale = lvl => xpNeed(lvl) / legacyXpNeed(lvl);
+export const ENERGY = { max: 120, regenMs: 205714, levelUpBonus: 30, dailyBattleCap: 100 };
 export const BAG_LIMIT = 120;
 export const RESET_COST = lvl => 200 * lvl; // nitelik ya da yetenek sıfırlama (akçe)
 
@@ -164,7 +174,7 @@ export const QUEST_ALL = { t: 'yakut', n: 15 }; // altısı da bitince
 export const SHOP = [
   { id: 'energy', name: 'Enerji Erzağı', desc: '+60 enerji', cost: 30, max: 3, give: { t: 'energy', n: 60 } },
   { id: 'ticket', name: 'Meydan Bileti', desc: '+5 meydan hakkı', cost: 20, max: 2, give: null },
-  { id: 'charm',  name: 'Uğur Muskası', desc: 'Örste +6 ve üstünde seviye kaybını ve kırılmayı önler', cost: 40, max: 2, give: { t: 'charm', n: 1 } },
+  { id: 'charm',  name: 'Uğur Muskası', desc: 'Örste +6 ve üstünde seviye kaybını önler', cost: 40, max: 2, give: { t: 'charm', n: 1 } },
   { id: 'stone2', name: 'Usta Bileği Taşı', desc: 'Eşsiz eşyayı basmak ve su vermek için', cost: 60, max: 2, give: { t: 'stone', g: 2, n: 1 } },
   { id: 'seal',   name: 'Mühür Taşı', desc: 'Mühürlü Oda anahtarı', cost: 50, max: 2, give: { t: 'seal', n: 1 } },
 ];
@@ -172,13 +182,13 @@ export const SHOP = [
 export const ARENA_SHOP = [
   { id: 'a_stone1', name: 'Usta İşi Bileği Taşı', desc: 'Nadir eşya basmak için', cost: 120, max: 3, give: { t: 'stone', g: 1, n: 1 } },
   { id: 'a_stone2', name: 'Usta Bileği Taşı', desc: 'Eşsiz eşyayı basmak ve su vermek için', cost: 400, max: 1, give: { t: 'stone', g: 2, n: 1 } },
-  { id: 'a_charm',  name: 'Uğur Muskası', desc: '+6 ve üstünde kırılmayı önler', cost: 300, max: 1, give: { t: 'charm', n: 1 } },
+  { id: 'a_charm',  name: 'Uğur Muskası', desc: '+6 ve üstünde seviye kaybını önler', cost: 300, max: 1, give: { t: 'charm', n: 1 } },
   { id: 'a_dust',   name: 'Örs Tozu Kesesi', desc: '+150 Örs Tozu', cost: 90, max: 3, give: { t: 'dust', n: 150 } },
   { id: 'a_energy', name: 'Savaşçı Erzağı', desc: '+30 enerji', cost: 80, max: 2, give: { t: 'energy', n: 30 } },
   { id: 'a_seal',   name: 'Mühür Taşı', desc: 'Mühürlü Oda anahtarı', cost: 350, max: 1, give: { t: 'seal', n: 1 } },
   { id: 'a_ticket', name: 'Meydan Bileti', desc: '+2 meydan hakkı', cost: 150, max: 1, give: null, tickets: 2 },
 ];
-export const ARENA = { tickets: 10, refreshMs: 15 * 60 * 1000, refreshCost: 100, turnCap: 150 };
+export const ARENA = { tickets: 10, refreshMs: 15 * 60 * 1000, refreshCost: 100, turnCap: 45 };
 // Eşikler zafer başına +3 puan ölçeğine göredir (pvp.js: ARENA_PTS; eski Elo ölçeğinde 1100/1300/1500 idi)
 export const LEAGUES = [{ name: 'Bronz', min: 0 }, { name: 'Gümüş', min: 1050 }, { name: 'Altın', min: 1150 }, { name: 'Şampiyon', min: 1300 }];
 export const leagueOf = r => LEAGUES.findLast(l => r >= l.min);
@@ -202,9 +212,9 @@ export const CLAN = { cost: 5000, max: 30, tiers: [50000, 150000, 400000, 100000
 // slots: ek pazar ilan yuvası · tickets: ek günlük meydan hakkı
 export const PREMIUM = [
   { id: 0, name: 'Üyelik yok', color: '#8a8f96', cost: 0, yakut: false, days: 0, xp: 0, akce: 0, drop: 0, idleHours: 8, mine: 1, slots: 0, tickets: 0 },
-  { id: 1, name: 'Bronz',  color: '#cd8a4a', cost: 500, yakut: true, days: 30, xp: 0.10, akce: 0.10, drop: 0.05, idleHours: 10, mine: 1.25, slots: 2, tickets: 2 },
-  { id: 2, name: 'Gümüş',  color: '#cfd8e2', cost: 1200, yakut: false, days: 30, xp: 0.20, akce: 0.20, drop: 0.10, idleHours: 12, mine: 1.5,  slots: 4, tickets: 4 },
-  { id: 3, name: 'Platin', color: '#8fe3ff', cost: 2500, yakut: false, days: 30, xp: 0.30, akce: 0.30, drop: 0.20, idleHours: 16, mine: 2,    slots: 6, tickets: 6 },
+  { id: 1, name: 'Bronz',  color: '#cd8a4a', cost: 500, yakut: true, days: 30, xp: 0.10, akce: 0.10, drop: 0.05, idleHours: 10, mine: 1.05, slots: 2, tickets: 2 },
+  { id: 2, name: 'Gümüş',  color: '#cfd8e2', cost: 1200, yakut: false, days: 30, xp: 0.27, akce: 0.20, drop: 0.10, idleHours: 12, mine: 1.10,  slots: 4, tickets: 4 },
+  { id: 3, name: 'Platin', color: '#8fe3ff', cost: 2500, yakut: false, days: 30, xp: 0.47, akce: 0.30, drop: 0.20, idleHours: 16, mine: 1.15, slots: 6, tickets: 6 },
 ];
 
 // Sohbet: mesaj uzunluğu, iki mesaj arası en az süre, kanal başına saklanan mesaj sayısı

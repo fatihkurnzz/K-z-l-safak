@@ -1,5 +1,5 @@
 // Zindanlar (Kapı → Zindanlar): her zindan küçük bir sahne çizimi ve ilerleme yoluyla gösterilir.
-//  Dipsiz Kuyu: dalga yolu (en iyi dalgaya kadar yanar) · Yeraltı Ocağı: inen kat şaftı (beşte bir boss) ·
+//  Avcı Seferi: dalga yolu (en iyi dalgaya kadar yanar) · Yeraltı Ocağı: inen kat şaftı (beşte bir boss) ·
 //  Gök Yarığı: haftanın günleri ve günlük haklar · Mühürlü Oda: elindeki mühür taşları.
 // Kural yok: haklar ve kilitler S ve RULES tablolarından okunur; girişler eski "mode" akışını kullanır.
 import { S, now, DEV } from './api.js';
@@ -66,8 +66,8 @@ hooks.dungeons = () => {
   const weekend = weekDay(now()) >= 5 || DEV, W = RULES.well, dDone = S.depth >= CLIMB.floors, canSweep = !locked('depth') && S.depth < (S.depthPrev || 0);
   return `${modBanner()}<div class="hint">Zindanlar enerji yerine günlük hak ya da anahtar ister. Düşmanlar seviyene göre kurulur. Yolu ilerlettikçe ödüller büyür.</div>
   <div class="zgrid">
-    ${card('well', 'Dipsiz Kuyu', `${W.waves} dalga dayan; geçtiğin her dalga bir bileği taşı verir.`, SCENE.well,
-      pips(W.waves, S.wellBest || 0, 'waves', i => (i === W.waves - 1 ? 'boss' : '')), [`Bugün ${used('well')}/${W.daily}`, `En iyi ${S.wellBest || 0}/${W.waves}`],
+    ${card('well', 'Avcı Seferi', `${W.waves} dalga dayan; geçtiğin her dalga bir bileği taşı verir.`, SCENE.well,
+      pips(W.waves, S.wellBest || 0, 'waves'), [`Bugün ${used('well')}/${W.daily}`, `En iyi ${S.wellBest || 0}/${W.waves}`],
       enter('well', !locked('well') && used('well') < W.daily), 'well')}
     ${card('depth', 'Yeraltı Ocağı', 'Kat kat in; her kat ilk geçişte taş ve Nadir eşya verir. Beş katta bir boss.', SCENE.depth, depthTrack(),
       [dDone ? `Dönem tamam ${CLIMB.floors}/${CLIMB.floors}` : `Sıradaki kat ${S.depth + 1}/${CLIMB.floors}`, `${CLIMB.energy} enerji`, `Sıfırlanma ${left(seasonEndAt(now()) - now())}`],

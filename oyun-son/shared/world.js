@@ -92,9 +92,12 @@ const PVP = pvpWorld({ put, del, mail, dressBot: (ctx, b) => dressBot(ctx, b) })
 // Dünya Baskını (baskin.js): hafta sonu iki ırkın ortak hasar havuzu, barajlar, ödül postası
 const BASKIN_W = baskinWorld({ put, mail });
 // Kristal Nöbeti (nobet.js): iki ırkın ortak dalga savunması, kayıt, sandık
-const NOBET_W = nobetWorld({ put });
+const NOBET_W = nobetWorld({ put, closeDeadline: (...args) => COOP_W.closeDeadline(...args) });
 // Ortak savaş (coop.js): aynı partideki oyuncular aynı savaşta, eş zamanlı
 const COOP_W = coopWorld({ put });
+// Sunucu zamanlayıcısı: istemci isteği olmadan vadesi gelen ortak odaları ilerletir.
+export const reindexCoopRooms = (store, ids) => COOP_W.reindex(store, ids);
+export const sweepCoop = (store, env, limit) => COOP_W.sweep(store, env, limit, (pid, id) => dispatch(store, pid, { type: 'coop.done', id }, { now: env.now, rand: env.rand, bots: env.bots, dev: env.dev, internalCoopClaim: true }));
 
 export const WORLD = {
   // ---------- Posta ----------
@@ -262,7 +265,7 @@ export const WORLD = {
     if (typeof id !== 'string' || id.length > 40) fail('bad-id', 'Böyle bir rakip yok.');
     if (used(p, 'arena') >= ARENA.tickets + (p.daily.arenaBonus || 0) + perks(p, ctx.now).tickets) fail('no-ticket', 'Bugünkü meydan hakkın bitti.');
     let o = null;
-    if (isBot(id)) { const b = botFromId(id); if (b) o = { ...b, units: soloUnits(dressBot(ctx, b)), rating: 1000 }; }
+    if (isBot(id)) { const b = botFromId(id, 'pvpSolo'); if (b) o = { ...b, units: soloUnits(dressBot(ctx, b)), rating: 1000 }; }
     else { const A = await ctx.store.get('arena', id); if (A && id !== String(ctx.pid)) o = { id: A.id, ...A.doc, rating: docRating(A.doc, ctx.now) }; }
     if (!o) fail('gone', 'Bu rakibin meydan kaydı artık yok.');
     if (o.faction && o.faction === p.faction) fail('same-race', 'Meydan’da yalnızca karşı ırktan rakiple dövüşülür.');
@@ -308,11 +311,7 @@ export const WORLD = {
 
   // ---------- Büyük Sefer: haftalık taraf savaşı; her zafer tarafına puan yazar ----------
   async 'war.view'(ctx, p) {
-    const week = weekKey(ctx.now), fresh = p.war.week !== week;
-    if (fresh) p.war = { week, pts: 0, buffUntil: 0 };
-    const W = await warStandings(ctx, p.pend.war > 0 ? { [p.faction]: p.pend.war } : null);
-    if (p.pend.war > 0) { put(ctx, 'war', String(week), W.doc, W.ver); p.war.pts += p.pend.war; p.pend.war = 0; }
-    if (fresh && W.winner === p.faction) p.war.buffUntil = W.buffUntil; // galip tarafa hafta başından 3 gün drop bonusu
+    const W = await flushWar(ctx, p);
     return { now: W.now, last: W.last, winner: W.winner, holder: W.holder, buffUntil: W.buffUntil, mine: p.war.pts, buff: p.war.buffUntil > ctx.now, terr: await terrBrief(ctx) };
   },
 
@@ -468,6 +467,15 @@ async function cardFor(ctx, p, sid, champ) {
 }
 // Büyük Sefer'in durumu: bu haftanın ve geçen haftanın puanları, galip ("üstün ırk"), bonusun bitişi ve şu an kimde
 // olduğu. add: bu istekte tarafa yazılacak bekleyen puan ({ taraf: puan })
+// P35: Katkıyı ekran açılışına bırakma; savaş sonucu ve haftalık puan aynı atomik işlemde yazılır.
+async function flushWar(ctx, p) {
+  const week = weekKey(ctx.now), fresh = p.war.week !== week;
+  if (fresh) p.war = { week, pts: 0, buffUntil: 0 };
+  const W = await warStandings(ctx, p.pend.war > 0 ? { [p.faction]: p.pend.war } : null);
+  if (p.pend.war > 0) { put(ctx, 'war', String(week), W.doc, W.ver); p.war.pts += p.pend.war; p.pend.war = 0; }
+  if (fresh && W.winner === p.faction) p.war.buffUntil = W.buffUntil;
+  return W;
+}
 async function warStandings(ctx, add) {
   const week = weekKey(ctx.now), cur = await ctx.store.get('war', String(week)), prev = await ctx.store.get('war', String(week - 1));
   const doc = cur ? cur.doc : { ocak: 0, sancak: 0 };
@@ -566,9 +574,12 @@ export async function dispatch(store, pid, action, env, first) {
       if (W) { tick(p, env.now); result = (await W({ ...env, store, pid, ops }, p, action)) || {}; }
       else {
         await realmBefore({ ...env, store, pid, ops }, p, action); // giriş ve savaş başı: hafta dönümü (Başbuğ, bölge hâkimiyeti) oyuncu kaydına alınır
+        // Doğrudan tekli nöbet başlangıcı da ortak belgedeki güncel boss/dalga durumunu kullanır.
+        if (action.type === 'battle.start' && action.mode === 'nobet') await NOBET_W.HANDLERS['nobet.sync']({ ...env, store, pid, ops }, p);
         result = apply(p, action, env); await CLAN_RULES.after({ ...env, store, pid, ops }, p, action, result); // giriş: klan eşitlemesi · savaş sonu: av hasarı klana yazılır
         await realmAfter({ ...env, store, pid, ops }, p, action, result); // savaş sonu: bölge puanı ırkın haftalık belgesine yazılır
         await hisarAfter({ ...env, store, pid, ops }, p, action); // savaş sonu: Büyük Sefer katılımcı listesi (hisarops.js)
+        if (['battle.finish', 'battle.sweep'].includes(action.type) && p.pend.war > 0) await flushWar({ ...env, store, pid, ops }, p);
         await afterBattle({ ...env, store, pid, ops }, p, action, result); // savaş sonu: rapor deposu (reportops.js)
         await afterAnn({ ...env, store, pid, ops }, p, action, result); // sunucu duyurusu: +8 ve üstü basma, eşsiz eşya (duyuru.js)
         await NOBET_W.after({ ...env, store, pid, ops }, p, action, result); // Kristal Nöbeti: dalga sayımı, kristal, muhafız güçlendirmesi
@@ -584,7 +595,7 @@ export async function dispatch(store, pid, action, env, first) {
       throw e;
     }
     if (env.guard && action.type === 'ping') { const b = banOf(p, env.now); if (b) result = { ...result, ban: { ...b, message: banText(b) }, block: banView(p, env.now, pid) }; } // istemci yasağı girişte öğrenir (block: yasak ekranının içeriği)
-    if (!READ_ONLY.has(action.type)) touchSeen(p, pid, env.now, ops, { ...faceOf(p, env.now), il: itemLevel(p), cb: p.clan && p.clanTag ? p.clanTag.b : null }); // arkadaş listesindeki "son görülme" ve görünüm (en çok 5 dakikada bir yazılır)
+    if (!READ_ONLY.has(action.type) && !env.internalCoopClaim) touchSeen(p, pid, env.now, ops, { ...faceOf(p, env.now), il: itemLevel(p), cb: p.clan && p.clanTag ? p.clanTag.b : null }); // arkadaş listesindeki "son görülme" ve görünüm (en çok 5 dakikada bir yazılır)
     // Salt-okur işlemler (sohbet, tablolar) oyuncu kaydını yazmaz; yalnızca varsa paylaşılan belgeleri yazar
     const writes = READ_ONLY.has(action.type) ? ops : [{ t: 'player', id: pid, state: p, ver: rec.ver }, ...ops];
     if (!writes.length || await store.commit(writes)) return { result, state: p };

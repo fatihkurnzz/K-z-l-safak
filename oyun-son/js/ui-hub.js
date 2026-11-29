@@ -1,3 +1,4 @@
+import { dailyBonusReady } from '../shared/meta.js';
 // Hesap açılışı ve Vahran Sınırı (ana üs). Yerleşim yataydır:
 //  - meydanın ortasında Kapı (portal), çevresinde dokunulabilir binalar
 //  - sol üstte oyuncu kartı, altında üyelik şeridi, onun altında Menü ve Kapı kısayolu
@@ -39,7 +40,7 @@ import { weeklyReady, monthlyReady } from '../shared/meta.js';
 import { supportBadge } from './ui-destek.js'; // okunmamış duyuru / yanıt rozeti
 import { starterBtn } from './ui-odeme.js'; // İlk Alım Paketi simgesi
 import { achTitle, tutActive, WEEKLY, MONTHLY, weeklyProgress, monthlyProgress } from '../shared/meta.js';
-import { mqReady, mqNext, mqState, mqProg } from '../shared/anagorev.js'; // ana görev ağacı: dock rozeti ve izleyici
+import { mqReady, mqNextMain, mqState, mqProg } from '../shared/anagorev.js'; // ana görev ağacı: dock rozeti ve izleyici
 
 // Binalar (açılış seviyeleri content.js UNLOCK tablosunda). Kapı meydanın ortasındadır.
 // Sürüm 13: Kapı'nın yanında Yemin Pazarı'na götüren ışıklı geçit (Çarşı; eski sol sütun düğmesinin yerine). Pazar ve Tüccar Yemin Pazarı'na
@@ -213,7 +214,7 @@ export function showHub() {
   if (hooks.orman?.()) return; // açılış ormanı (orman.js): öğreticinin ilk görevi bitene dek ana üs yerine orman kurulur
   closeWin(true); hideBattleUI(); closeModal();
   clearScene(); if (!hub2dOn()) ensureEnv('hub', S.faction); setMood(S.faction); // 2B başkentte 3B ortam kurulmaz
-  if (S.battle) run('battle.abandon'); // sonucu gönderilemeyen savaş kaydı açık kalmasın
+  if (S.battle) run('battle.abandon', { id: S.battle.id }); // sonucu gönderilemeyen savaş kaydı açık kalmasın
   if (PLACE.cur === 'klan' && !S.clan) { PLACE.cur = 'capital'; document.documentElement.dataset.place = 'capital'; } // klandan çıkınca
   const carsi = PLACE.cur === 'carsi', klan = PLACE.cur === 'klan';
   if (hub2dOn()) { // 22 Kas: klan toprağı da 2B (GPT Klan Otağı haritası) // 20 Kas Aşama 3: 2B başkent (21 Kas: Yemin Pazarı da 2B) — şehir resmi + dokunma alanları; 3B sahne çizilmez (pil)
@@ -284,7 +285,7 @@ function renderEnergy() {
   if (P23() || SEHIR2) p23Tick();
 }
 const freePoints = () => partyIds(S).reduce((a, c) => a + statPointsFree(S, c) + skillPointsFree(S, c), 0); // karakterin dağıtılmamış puanı
-const questReady = () => QUESTS.filter(q => questProgress(S, q) >= q.need && !S.daily.qdone[q.id]).length + (S.daily.gift ? 0 : 1) + mqReady(S);
+const questReady = () => QUESTS.filter(q => questProgress(S, q) >= q.need && !S.daily.qdone[q.id]).length + (S.daily.gift ? 0 : 1) + (dailyBonusReady(S) ? 1 : 0) + mqReady(S);
 function buildingBadge(id) {
   if (id === 'mine' && !locked('mine')) return mineStock(S, now()) >= mineRate(S, now()) * 2;
   return false;
@@ -326,7 +327,7 @@ document.addEventListener('click', e => { if (hvOpen && !e.composedPath().some(n
 function premBar() {
   const t = myTier(), days = t ? Math.max(1, Math.ceil((S.premium.until - now()) / 86400000)) : 0;
   if (P23()) return `<div class="premrow p23prem"><button class="prem t${t}" data-a="premium"><i style="background-image:var(--p23-premium-simge)"></i><b>PREMİUM</b><small>${t ? `${days} gün kaldı` : 'Avantajları gör'}</small></button></div>`; // ödeme ilk sürümde kapalı ("Yakında"): Premium penceresi karşılar
-  return `<div class="premrow"><button class="prem t${t}" data-a="premium"><i>${svg(t ? 'san' : 'gem')}</i><b>${t ? PREMIUM[t].name + ' Premium' : 'Premium'}</b><small>${t ? `${days} gün kaldı` : `+%${Math.round(PREMIUM.at(-1).xp * 100)} kazanç`}</small></button></div>`; // yanındaki bayraklı çip (.wterr, ui-dunya.js) bölge hâkimiyetidir: Diyar Haritası'nı açar. Premium'un geniş dokunma alanı (::after) çipin üstüne taşmasın diye v13-hub.css .prem'i konumlu yapar
+  return `<div class="premrow"><button class="prem t${t}" data-a="premium"><i>${svg(t ? 'san' : 'gem')}</i><b>${t ? PREMIUM[t].name + ' Premium' : 'Premium'}</b><small>${t ? `${days} gün kaldı` : `+%${Math.round(PREMIUM.at(-1).xp * 100)} EXP`}</small></button></div>`; // yanındaki bayraklı çip (.wterr, ui-dunya.js) bölge hâkimiyetidir: Diyar Haritası'nı açar. Premium'un geniş dokunma alanı (::after) çipin üstüne taşmasın diye v13-hub.css .prem'i konumlu yapar
 }
 // Görev izleyici (19 Kas, 2. sürüm): sol üstte, Premium şeridinin altında. Kapalıyken (varsayılan) yalnız ana görev satırı;
 // açıkken geniş ve alçak bir pano: ana görev + iki sütunda günlük görevler + Tümünü gör. Durum dd_qtrk'ta saklanır.
@@ -336,10 +337,10 @@ const mqAsk = n => String(n.acik || n.ad).split(/[;.]/)[0].trim();
 const qRow = (a, id, label, cur, need, rd, cls = '') => `<button class="qt-row ${cls} ${rd ? 'rdy' : ''}" data-a="${a}" data-id="${id}"><b>${esc(label)}</b><em>${rd ? 'Al' : `${cur}/${need}`}</em><i style="width:${Math.min(100, 100 * cur / need)}%"></i></button>`;
 function questBox() {
   if (!S.tut?.end) return '';
-  const n = mqNext(S);
+  const n = mqNextMain(S);
   const dq = QUESTS.filter(q => !S.daily.qdone?.[q.id]).map(q => ({ q, c: questProgress(S, q) })).sort((a, b) => (b.c >= b.q.need) - (a.c >= a.q.need) || b.c / b.q.need - a.c / a.q.need);
   const ready = dq.filter(x => x.c >= x.q.need).length;
-  const main = n ? qRow('mqTrack', n.id, mqAsk(n), mqProg(S, n), n.need, mqState(S, n) === 'ready', 'main') : `<span class="qt-none">Ana görevler tamam</span>`;
+  const main = n ? qRow('mqTrack', n.id, mqAsk(n), mqProg(S, n), n.need, mqState(S, n) === 'ready', 'main') : `<span class="qt-none">Ana sefer tamam</span>`;
   const tog = `<button class="qt-tog" data-a="qboxToggle" title="${qOpen ? 'Küçült' : 'Görevleri aç'}">${qOpen ? '−' : '+'}${!qOpen && ready ? `<span class="badge">${cap9(ready)}</span>` : ''}</button>`;
   return `<div class="qtrk ${qOpen ? 'open' : ''}"><div class="qt-hd" data-a="questLog">Görevler</div><div class="qt-top"><span class="qt-k"><i>${svg('quest')}</i>Ana görev</span>${main}${tog}</div>${qOpen ? `<div class="qt-grid">${dq.slice(0, 4).map(({ q, c }) => qRow(c >= q.need ? 'quests' : 'questGo', q.id, q.name, c, q.need, c >= q.need)).join('')}</div><button class="qt-all" data-a="questLog">Tümünü gör</button>` : ''}</div>`;
 }
@@ -368,7 +369,7 @@ ACT.questLog = () => openWin({ title: 'Görev Defteri', render: questLogHtml });
 function questLogHtml() {
   const sec = (t, sub, rows) => rows.length ? `<section class="ql-sec"><h3>${t}<small>${sub}</small></h3>${rows.join('')}</section>` : '';
   const row = (a, tab, id, name, cur, need, done, ask = '') => `<button class="ql-row ${done ? 'done' : cur >= need ? 'rdy' : ''}" data-a="${a}" data-tab="${tab}" data-id="${id}"><b>${esc(name)}${ask ? `<small>${esc(ask)}</small>` : ''}</b><span class="ql-bar"><i style="width:${Math.min(100, 100 * cur / need)}%"></i></span><em>${done ? 'Alındı' : cur >= need ? 'Ödül hazır' : `${fmt(cur)}/${fmt(need)}`}</em></button>`;
-  const n = mqNext(S);
+  const n = mqNextMain(S);
   const wd = S.weekly?.done || {}, md = S.monthly?.done || {};
   return `<div class="qlog">${[
     sec('Ana görev', 'Hikâye sırasıyla', n ? [row('mqTrack', 'main', n.id, n.ad, mqProg(S, n), n.need, false, n.acik)] : []),
@@ -573,7 +574,7 @@ ACT.profile = () => {
       ${tile('bag', 'Çanta', `${S.items.length}/${BAG_LIMIT}`)}
     </div>
     ${S.rk?.fr?.length ? '<div class="mbtns pf-acts"><button class="btn sm" data-a="frameSel">Çerçeve</button></div>' : ''}
-    ${devUI() ? `<div class="hint"><b>Test araçları</b><div class="mbtns"><button class="btn sm" data-a="devEnergy">Enerji doldur</button><button class="btn sm" data-a="devLevel">Seviye +5</button><button class="btn sm" data-a="devMastery">Ustalık +10</button><button class="btn sm" data-a="devGive">Kaynak ver</button><button class="btn sm" data-a="devGear">Eşya ver</button><button class="btn sm" data-a="devUnlock">Tüm aşamaları aç</button>${LOCAL ? '<button class="btn sm red tehlike" data-a="devReset">Kaydı sıfırla</button>' : ''}</div></div>` : ''}
+    ${devUI() ? `<div class="hint"><b>Test araçları</b><div class="mbtns"><button class="btn sm" data-a="devEnergy">Enerji doldur</button><button class="btn sm" data-a="devLevel">Seviye +5</button><button class="btn sm" data-a="devGive">Kaynak ver</button><button class="btn sm" data-a="devGear">Eşya ver</button><button class="btn sm" data-a="devUnlock">Tüm aşamaları aç</button>${LOCAL ? '<button class="btn sm red tehlike" data-a="devReset">Kaydı sıfırla</button>' : ''}</div></div>` : ''}
   `, `prof pf-${S.faction}`);
 };
 // 23 Kas (P23 K10b): Gemini N8 düzeni + GPT A8 arka planı (tembel yüklenir); Test araçları bölümü K10a bayrağına (devUI) bağlıdır
@@ -584,7 +585,7 @@ function p23Profile() {
   const winRate = st.battles ? Math.round(100 * st.wins / st.battles) : 0, upRate = st.upOk + st.upFail ? Math.round(100 * st.upOk / (st.upOk + st.upFail)) : 0;
   const nr = nextRank(S), rk = `${rankName(rankIdx(S))}${nr ? ` · ${rankName(nr.i)} için ${fmt(nr.need)} Şan` : ''}`;
   const tile = (label, val, sub = '') => `<div class="pp-tile"><small>${label}</small><b>${val}${sub ? `<em>${sub}</em>` : ''}</b></div>`;
-  const tools = devUI() ? `<div class="pp-dev"><div class="pp-dh"><b>TEST ARAÇLARI · ${LOCAL ? 'DENEME SÜRÜMÜ' : 'TEST SUNUCUSU'}</b><small>Mağaza derlemesinde gizlenir</small></div><div class="mbtns"><button class="btn sm" data-a="devEnergy">Enerji doldur</button><button class="btn sm" data-a="devLevel">Seviye +5</button><button class="btn sm" data-a="devMastery">Ustalık +10</button><button class="btn sm" data-a="devGive">Kaynak ver</button><button class="btn sm" data-a="devGear">Eşya ver</button><button class="btn sm" data-a="devUnlock">Tüm aşamaları aç</button>${LOCAL ? '<button class="btn sm red tehlike" data-a="devReset">Kaydı sıfırla</button>' : ''}</div></div>` : '';
+  const tools = devUI() ? `<div class="pp-dev"><div class="pp-dh"><b>TEST ARAÇLARI · ${LOCAL ? 'DENEME SÜRÜMÜ' : 'TEST SUNUCUSU'}</b><small>Mağaza derlemesinde gizlenir</small></div><div class="mbtns"><button class="btn sm" data-a="devEnergy">Enerji doldur</button><button class="btn sm" data-a="devLevel">Seviye +5</button><button class="btn sm" data-a="devGive">Kaynak ver</button><button class="btn sm" data-a="devGear">Eşya ver</button><button class="btn sm" data-a="devUnlock">Tüm aşamaları aç</button>${LOCAL ? '<button class="btn sm red tehlike" data-a="devReset">Kaydı sıfırla</button>' : ''}</div></div>` : '';
   showModal(`<button class="pp-gear" data-a="settings" title="Ayarlar" aria-label="Ayarlar"><i style="--g:var(--p23-glif-ayarlar)"></i></button>
     <div class="pp-id">
       <button class="pp-ava" data-a="avatarPick" title="Fotoğrafı değiştir" aria-label="Fotoğrafı değiştir">${avatarImg('lg')}<span class="pp-lv">Sv. ${S.lvl}</span></button>
@@ -618,7 +619,6 @@ ACT.avatarPick = () => {
 ACT.avatarSet = async d => { if (await run('profile.avatar', { id: d.id })) { renderHud(); ACT.profile(); } };
 ACT.devEnergy = async () => { if (await run('dev.energy')) { renderHud(); } };
 ACT.devLevel = async () => { if (await run('dev.level', { lvl: Math.min(GAME.maxLevel, S.lvl + 5) })) { showHub(); } };
-ACT.devMastery = async () => { if (await run('dev.mastery')) { renderHud(); toast('Ustalık +10 seviye.'); } };
 ACT.devGive = async () => { if (await run('dev.give')) { renderHud(); toast('Test kaynakları eklendi.'); } };
 ACT.devGear = async () => { if (await run('dev.gear')) { renderHud(); toast('Test eşyaları çantaya eklendi (artılı Nadirler ve bir Eşsiz).'); } };
 ACT.devUnlock = async () => { if (await run('dev.unlock')) { renderHud(); toast('Bütün aşamalar 3 yıldızla açıldı.'); } };

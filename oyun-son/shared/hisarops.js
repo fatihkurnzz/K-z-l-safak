@@ -137,7 +137,7 @@ export async function hisarCollect(ctx, C) {
 
 // Büyük Sefer'e katılım (dispatch: savaş sonu): o hafta sefer puanı kazanan oyuncu katılımcı listesine bir kez yazılır
 export async function hisarAfter(ctx, p, action) {
-  if (action?.type !== 'battle.finish' || !(p.pend?.war > 0) || !isF(p.faction)) return;
+  if (!['battle.finish', 'battle.sweep'].includes(action?.type) || !(p.pend?.war > 0) || !isF(p.faction)) return;
   const W = weekKey(ctx.now);
   if (p.warJoin === W) return;
   p.warJoin = W;

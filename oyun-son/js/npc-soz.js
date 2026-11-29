@@ -259,6 +259,23 @@ export const SOZ = {
    "Bu işlem tamamlanamadı.",
    "Şartları karşılayınca yeniden gel."
   ]
+ },
+ "merchant:ocak": {
+   "kimlik": "gpt-npc-16",
+   "ad": "Tüccar Halvor",
+   "selamlama": [
+     "Tezgâh hazır, ihtiyacını söyle.",
+     "Yolun uzun, hazırlığını eksik bırakma.",
+     "Sağlam mal, sağlam pazarlık."
+   ],
+   "basari": [
+     "Alışveriş tamam.",
+     "Emeğinin karşılığını aldın."
+   ],
+   "basarisizlik": [
+     "İşlem tamamlanmadı.",
+     "Şartları karşılayınca yeniden gel."
+   ]
  }
 };
 /** Rastgele tek satır ya da null (TR dışı dilde, rol yoksa ya da tür boşsa). eylem: han|ahir|otag|karaborsa|clanhq|anvil|c_silah|c_zirh|c_taki|merchant */

@@ -24,7 +24,7 @@ const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' 
 export const adsizName = f => { const k = f / KULE.bossEvery - 1; return `Adsız · ${ADSIZ[k % ADSIZ.length]}${ROMAN[Math.floor(k / ADSIZ.length)] || ` ${Math.floor(k / ADSIZ.length) + 1}`}`; };
 export const isBossFloor = f => f % KULE.bossEvery === 0;
 export const kuleScale = f => ({ hp: KULE.hp0 * (1 + KULE.hpStep * (f - 1)), atk: KULE.atk0 * (1 + KULE.atkStep * (f - 1)) });
-export const kuleRewards = f => [{ t: 'akce', n: KULE.akce[0] + KULE.akce[1] * f }, { t: 'stone', n: KULE.stone[0] + Math.floor(f / KULE.stone[1]) }, ...(isBossFloor(f) ? [{ t: 'yakut', n: KULE.bossYakut }, { t: 'gear' }] : [])];
+export const kuleRewards = f => [{ t: 'akce', n: KULE.akce[0] + KULE.akce[1] * f }, { t: 'stone', g: 0, n: KULE.stone[0] + Math.floor(f / KULE.stone[1]) }, ...(isBossFloor(f) ? [{ t: 'yakut', n: KULE.bossYakut }, { t: 'gear' }] : [])];
 
 const CULT = () => Object.entries(MOBS).filter(([, m]) => m.cult && !m.boss && !m.event).map(([id]) => id);
 const sc = (u, hp, atk) => ({ ...u, maxHp: Math.round(u.maxHp * hp), atk: Math.round(u.atk * atk), mag: Math.round(u.mag * atk) });

@@ -43,7 +43,7 @@ function detail(ctx) {
   if (!S2) return '<div class="yt-det"><p class="mut">Bir yeteneğe dokun: bilgisi burada açılır.</p></div>';
   const on = ctx.own && ctx.open.includes(S2.id), inL = ctx.own && ctx.h.act.includes(S2.id), T = S2.tree ? treeOf(ctx.cls).find(t => t.key === S2.tree) : null;
   const pts = ctx.own && S2.tree ? (ctx.h.tree[S2.tree] || 0) : 0, mp = S2.type === 'active' ? mpCost(mpBase(S2), S.lvl) : 0;
-  const need = S2.tree ? `${T ? esc(T.name) + ' ağacına' : 'Ağaca'} ${S2.req} puan${ctx.own ? ` (şu an ${pts})` : ''}` : S2.lvl ? `${S2.lvl}. seviye` : S2.mreq != null ? `Ustalık puanı ${S2.mreq}` : '—';
+  const need = S2.tree ? `${T ? esc(T.name) + ' ağacına' : 'Ağaca'} ${S2.req} puan${ctx.own ? ` (şu an ${pts})` : ''}` : S2.lvl ? `${S2.lvl}. seviye` : S2.mreq != null ? 'Kullanım dışı' : '—';
   const rows = [['Tür', S2.type === 'passive' ? 'Pasif' : S2.type === 'basic' ? 'Temel saldırı' : 'Aktif'], ...(S2.target && S2.type !== 'passive' ? [['Hedef', TGT[S2.target] || S2.target]] : []), ...(mp ? [['Mana Bedeli', mp]] : []), ...(S2.cd ? [['Bekleme Süresi', `${S2.cd} tur`]] : []), ['Açılış', need]];
   const btn = !ctx.own ? '<p class="mut yt-prev">Önizleme: bu sınıfın yetenekleri.</p>'
     : S2.type === 'passive' ? `<p class="mut">${on ? 'Açık pasifler her zaman etkindir; düzene alınmaz.' : 'Açılınca kendiliğinden etkin olur.'}</p>`

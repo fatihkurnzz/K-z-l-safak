@@ -70,7 +70,7 @@ export const CLAN_SHOP = [
   { id: 'tas0',  name: '3 Kaba Bileği Taşı', lvl: 1, cost: 30,  max: 10, give: { t: 'stone', g: 0, n: 3 } },
   { id: 'erzak', name: 'Oba Erzağı',         lvl: 1, cost: 50,  max: 7,  give: { t: 'energy', n: 30 }, desc: '+30 enerji' },
   { id: 'tas1',  name: 'İnce Bileği Taşı',   lvl: 3, cost: 60,  max: 6,  give: { t: 'stone', g: 1, n: 1 } },
-  { id: 'muska', name: 'Uğur Muskası',       lvl: 5, cost: 120, max: 3,  give: { t: 'charm', n: 1 }, desc: 'Örste seviye kaybını ve kırılmayı önler' },
+  { id: 'muska', name: 'Uğur Muskası',       lvl: 5, cost: 120, max: 3,  give: { t: 'charm', n: 1 }, desc: 'Örste seviye kaybını önler' },
   { id: 'muhur', name: 'Mühür Taşı',         lvl: 7, cost: 150, max: 2,  give: { t: 'seal', n: 1 }, desc: 'Mühürlü Oda anahtarı' },
   { id: 'tas2',  name: 'Usta Bileği Taşı',   lvl: 9, cost: 250, max: 2,  give: { t: 'stone', g: 2, n: 1 } },
 ];

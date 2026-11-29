@@ -2,7 +2,7 @@
 // Sunucu her isteği bu modülden geçirir; çevrimdışı deneme sürümü aynı modülü tarayıcıda çalıştırır.
 // env: { now: ms, rand: () => [0,1) güvenli üreteç, dev: test komutları açık mı }
 // Başka oyuncularla paylaşılan işlemler (pazar, meydan listesi, klan, sefer) world.js'tedir.
-import { CLASSES, CLASS_KEYS, TREES, STAT_KEYS, TREE_MAX, BAG_LIMIT, RESET_COST, UNLOCK, dayKey, BOSS_PITY, TURN_CAP } from './content.js';
+import { CLASSES, CLASS_KEYS, TREES, STAT_KEYS, TREE_MAX, BAG_LIMIT, RESET_COST, UNLOCK, ENERGY, dayKey, BOSS_PITY, TURN_CAP } from './content.js';
 import { SKILLS } from './skills.js';
 import { starterBases, itemBase, equipSlots, rqOf, meetsRq, RQ_LABEL, MAX_PLUS, maxPlusOf, SAFE_PLUS, UP_CHANCE, UP_STONES, STONES, GRADES, G_UNIQUE, stoneGrade, upOdds, upFee, dustYield, sellPrice, gradeOf, allBases } from './items.js';
 import { stageDef, MOBS, TUT_FIGHT, tutWaves } from './zones.js';
@@ -14,7 +14,7 @@ import { dropRows, itemSources, wheelUniqueRate } from './drops.js';
 import { SETTINGS_HANDLERS } from './settings.js';
 import { GameError, fail, int, addItem, removeItems, busy, bump } from './util.js';
 import { newPlayer, validName, regen, tick, STATE_VERSION } from './state.js';
-import { MODES, startBattle, setupOf, stageOpen, parTurns, bagFull, needBagRoom } from './modes.js';
+import { MODES, startBattle, setupOf, stageOpen, parTurns, bagFull, needBagRoom, farmRuns } from './modes.js';
 import { validTier, starsOf, CLIMB } from './pvp.js';
 import { DAILY_HANDLERS } from './daily.js';
 import { AD_HANDLERS } from './reklam.js';
@@ -180,9 +180,9 @@ const HANDLERS = {
     return { g, n };
   },
   // Eşya asla yok olmaz. +5'e kadar başarısızlık zararsızdır; +6 ve üstünde başarısız deneme bir artı düşürür (+5'in altına
-  // inmez), +8 ve üstünde kırılma eşyayı +5'e döndürür. Olasılıklar items.js: upOdds (arayüz aynı tabloyu gösterir).
-  // charm: Uğur Muskası (o denemede seviye kaybını ve kırılmayı önler) · ember: Tav Közü (o denemede başarı şansı ×1,2).
-  // Sonuç (out): 'ok' başarı · 'fail' zararsız başarısızlık · 'drop' bir artı kaybı · 'break' kırılma · 'safe' muska korudu.
+  // inmez). Ayrı kırılma yoktur. Olasılıklar items.js: upOdds (arayüz aynı tabloyu gösterir).
+  // charm: Uğur Muskası (o denemede seviye kaybını önler) · ember: Tav Közü (o denemede başarı şansı ×1,2).
+  // Sonuç (out): 'ok' başarı · 'fail' zararsız başarısızlık · 'drop' bir artı kaybı · 'safe' muska korudu.
   'anvil.upgrade'(p, { id, charm = false, ember = false }, env) {
     busy(p);
     if (p.lvl < UNLOCK.anvil) fail('locked', `Örs ${UNLOCK.anvil}. seviyede açılır.`);
@@ -199,13 +199,12 @@ const HANDLERS = {
     const fog = fogNow(env.now); // sisli hava: başarı şansı biraz artar (realm.js; sunucu saatinden okunur)
     const odds = upOdds(it, { charm, ember, fog }), from = it.p;
     p.stones[g] -= need; p.akce -= fee; if (charm) p.charms--; if (ember) p.embers--;
-    const r = env.rand(); // tek zar: [0, ok) başarı · [ok, ok+brk) kırılma · kalanı seviye kaybı (ya da zararsız başarısızlık)
+    const r = env.rand(); // tek zar: [0, ok) başarı · kalanı seviye kaybı (ya da zararsız başarısızlık)
     let out;
     if (r < odds.ok) { it.p++; out = 'ok'; p.stats.upOk++; }
     else {
       p.stats.upFail++;
-      if (r < odds.ok + odds.brk) { it.p = SAFE_PLUS; out = 'break'; }
-      else if (odds.drop > 0) { it.p = Math.max(SAFE_PLUS, it.p - 1); out = 'drop'; }
+      if (odds.drop > 0) { it.p = Math.max(SAFE_PLUS, it.p - 1); out = 'drop'; }
       else out = odds.safe ? 'safe' : 'fail';
     }
     bump(p, 'up');
@@ -242,7 +241,11 @@ const HANDLERS = {
     p.fin = { id: b.id, at: env.now, r: out }; // son savaşın sonucu (raporsuz): yinelenen bildirime aynı yanıt verilir
     return { ...out, report: rec.done() };
   },
-  'battle.abandon'(p) { p.battle = null; },
+  'battle.abandon'(p, { id }) {
+    // Eski veya gecikmiş terk isteği başka bir savaşın kaydını silemez.
+    if (!Number.isSafeInteger(id) || !p.battle || p.battle.id !== id) fail('no-battle', 'Geçerli bir savaş yok.');
+    p.battle = null;
+  },
   // Seri savaş: 3 yıldızla geçilmiş aşaması sunucu n kez kendi oynatır (yapay zekâ), ödüller toplanır
   'battle.sweep'(p, { stage, tier = 0, n = 1 }, env) {
     busy(p);
@@ -253,6 +256,7 @@ const HANDLERS = {
     if (!int(n, 1, 10)) fail('bad-count');
     const total = { runs: 0, wins: 0, xp: 0, akce: 0, levels: 0, loot: [] };
     for (let i = 0; i < n; i++) {
+      if (farmRuns(p) >= ENERGY.dailyBattleCap) { if (!i) fail('farm-daily-cap', `Bugünkü ${ENERGY.dailyBattleCap} sefer giriş hakkın bitti.`); total.dailyCap = true; break; }
       if (p.energy < def.energy) { if (!i) fail('no-energy', 'Yeterli enerji yok.'); break; }
       if (bagFull(p)) { if (!i) needBagRoom(p); total.bagFull = true; break; } // çanta seri sırasında dolduysa kalan savaşlar yapılmaz
       const b = startBattle(p, { mode: 'stage', stage, tier }, env);
@@ -272,6 +276,7 @@ const HANDLERS = {
     if (p.depth >= (p.depthPrev || 0)) fail('no-sweep', 'Seri iniş yalnızca önceki dönemde indiğin katlara kadar yapılır.');
     const total = { runs: 0, wins: 0, xp: 0, akce: 0, levels: 0, loot: [], from: p.depth };
     for (let i = 0; i < n && p.depth < p.depthPrev; i++) {
+      if (farmRuns(p) >= ENERGY.dailyBattleCap) { if (!i) fail('farm-daily-cap', `Bugünkü ${ENERGY.dailyBattleCap} sefer giriş hakkın bitti.`); total.dailyCap = true; break; }
       if (p.energy < CLIMB.energy) { if (!i) fail('no-energy', 'Yeterli enerji yok.'); break; }
       if (bagFull(p)) { if (!i) needBagRoom(p); total.bagFull = true; break; }
       const b = startBattle(p, { mode: 'depth' }, env);

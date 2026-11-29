@@ -29,4 +29,4 @@ export function yeminWaves(rand, lvl) {
   return [[m('e'), m(), m(), m()], [m('e'), m('e'), m(), m()], [m('e'), boss, m('e')]];
 }
 export const yeminDone = (p, wk) => p.yemin?.w === wk;
-export const yeminRewards = lvl => [{ t: 'akce', n: YEMIN.akce[0] + YEMIN.akce[1] * lvl }, { t: 'stone', n: YEMIN.stone }];
+export const yeminRewards = lvl => [{ t: 'akce', n: YEMIN.akce[0] + YEMIN.akce[1] * lvl }, { t: 'stone', g: 0, n: YEMIN.stone }];

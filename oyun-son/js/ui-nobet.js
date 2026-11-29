@@ -75,13 +75,14 @@ ACT.nbGo = async () => {
     v = await run('coop.view', { id: v.id, from: 0 }); if (!v) return;
   }
   closeModal();
-  if (v.status === 'over' && !v.setup) return toast('Bu savaş bitti.');
+  if (v.status === 'over' && v.claimed) { toast('Savaş sonucu hesabına işlendi.'); return ACT.hub(); }
+  if (v.status === 'over' && !v.setup) { if (!v.claimed) await run('coop.done', { id: v.id }); return toast('Nöbet süresi doldu.'); }
   const id = v.id, acts = [...(v.acts || [])];
-  const getAct = async i => { while (acts.length <= i) { await sleep(800); const r = await act('coop.view', { id, from: acts.length }).catch(() => null); if (r?.acts?.length && r.from === acts.length) acts.push(...r.acts); } return acts[i]; };
+  const getAct = async i => { while (acts.length <= i) { await sleep(800); const r = await act('coop.view', { id, from: acts.length }).catch(() => null); if (r?.acts?.length && r.from === acts.length) acts.push(...r.acts); if (r?.over?.reason === 'deadline' && acts.length <= i) return null; } return acts[i]; };
   const putAct = async (i, c) => { try { await act('coop.act', { id, i, c }); if (acts.length === i) acts.push(c); return true; } catch { return false; } };
   hud.hidden = true; hideTown(); hideChatBar();
   runBattle({ setup: v.setup, env: 'shrine', mode: 'nobet', faction: S.faction, title: v.title, timer: 25, coop: { me: v.me, getAct, putAct },
-    onDone: async () => { let res = null; for (let k = 0; k < 6 && !res; k++) { res = await act('coop.done', { id }).catch(e => (e.code === 'done' ? null : (k === 5 ? toast(e.message) : null))); if (!res) await sleep(700); } if (!res) return ACT.hub(); showResult({ id: 0, title: res.title }, res, { mode: 'nobet' }, false); },
+    onDone: async () => { let res = null; for (let k = 0; k < 6 && !res; k++) { try { res = await act('coop.done', { id }); } catch (e) { if (e.code === 'done') { toast('Savaş sonucu hesabına işlendi.'); return ACT.hub(); } if (k === 5) toast(e.message); } if (!res) await sleep(700); } if (!res) return ACT.hub(); showResult({ id: 0, title: res.title }, res, { mode: 'nobet' }, false); },
     onExit: () => confirmBox('Parti savaşından çık', 'Kahramanın savaşta kalır; sıran gelince yapay zekâ oynar.', () => { closeModal(); ACT.hub(); }, 'Çık') });
 };
 ACT.nbClaim = async () => { const r = await run('nobet.claim'); if (r) { toast(`${r.name}: ${r.loot.map(gName).join(', ')}`); reload(); } };

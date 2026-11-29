@@ -70,18 +70,18 @@ ACT.tierInfo = d => {
 };
 export function tierBar() {
   // üst kademeler son bölgeye gelene kadar hiç gösterilmez (yeni oyuncunun bölge ekranı sade kalsın)
-  if (!tierOpen(S, 1) && !PV.tier) return !stageOpen(S, `${ZONES.length}-1`) ? '' : `<div class="pv-tiers one"><span class="mut">${ri('lock')} <b>${STAGE_TIERS[1].name}</b> ve <b>${STAGE_TIERS[2].name}</b> kademeler: ${ZONES.at(-1).name} son Boss’u geçilince bütün bölgeler daha sert yaratıklar ve daha iyi ganimetle yeniden açılır.</span></div>`;
-  return `<div class="pv-tiers">${STAGE_TIERS.map(T => { const open = tierOpen(S, T.id); return `<button data-a="tier" data-t="${T.id}" class="t${T.id} ${T.id === PV.tier ? 'on' : ''} ${open ? '' : 'lock'}">${open ? '' : ri('lock')}<b>${T.name}</b><small>${open ? `${tierStars(T.id)}/${ZONES.length * STAGES_PER_ZONE * 3} ★` : `${STAGE_TIERS[T.id - 1].name} bitince`}</small></button>`; }).join('')}</div>`;
+  if (!tierOpen(S, 1) && !PV.tier) return !stageOpen(S, `${ZONES.length}-1`) ? '' : `<div class="pv-tiers one"><span class="mut">${ri('lock')} <b>${STAGE_TIERS[1].name}</b> ve <b>${STAGE_TIERS[2].name}</b> kademeler: ${ZONES.at(-1).name} son Boss’u geçip 65. seviyeye ulaşınca bütün bölgeler daha sert yaratıklar ve daha iyi ganimetle yeniden açılır.</span></div>`;
+  return `<div class="pv-tiers">${STAGE_TIERS.map(T => { const open = tierOpen(S, T.id); return `<button data-a="tier" data-t="${T.id}" class="t${T.id} ${T.id === PV.tier ? 'on' : ''} ${open ? '' : 'lock'}">${open ? '' : ri('lock')}<b>${T.name}</b><small>${open ? `${tierStars(T.id)}/${ZONES.length * STAGES_PER_ZONE * 3} ★` : `${STAGE_TIERS[T.id - 1].name} + Sv.65`}</small></button>`; }).join('')}</div>`;
 }
 ACT.tier = d => {
   const t = +d.t;
   if (!STAGE_TIERS[t]) return;
-  if (!tierOpen(S, t)) return toast(`${STAGE_TIERS[t].name} kademe, ${STAGE_TIERS[t - 1].name} kademede ${ZONES.at(-1).name} son Boss’u (${lastStage}) geçilince açılır.`);
+  if (!tierOpen(S, t)) return toast(`${STAGE_TIERS[t].name} kademe, ${STAGE_TIERS[t - 1].name} kademede ${ZONES.at(-1).name} son Boss’u (${lastStage}) ve 65. seviye şartlarıyla açılır.`);
   PV.tier = t; redraw();
 };
 
 // ======================= Haftalık zindan düzeni =======================
-const MODE_NAME = { well: 'Dipsiz Kuyu', depth: 'Yeraltı Ocağı', rift: 'Gök Yarığı', seal: 'Mühürlü Oda' };
+const MODE_NAME = { well: 'Avcı Seferi', depth: 'Yeraltı Ocağı', rift: 'Gök Yarığı', seal: 'Mühürlü Oda' };
 const modGain = M => [...modBonusLines(M).filter(l => !/ek ganimet/.test(l)), ...(M.loot ? [`Zaferde ek ganimet: ${lootChip(M.loot)}`] : [])];
 export function modBanner() {
   const M = modNow(now());

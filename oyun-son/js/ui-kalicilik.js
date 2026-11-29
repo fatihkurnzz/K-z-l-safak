@@ -1,3 +1,7 @@
+import { collectionView } from '../shared/collection.js';
+import { DESTAN } from '../shared/destan.js';
+import { MOBS } from '../shared/zones.js';
+import { periodBonusReady, periodExempt, dailyBonusReady } from '../shared/meta.js';
 // Kalıcılık katmanının arayüzü: ana üsteki sağ sütun (zil, takvim, başarım), bildirim merkezi ve ayarları, giriş
 // takvimleri, haftalık görevler, başarımlar ve unvanlar, öğretici ve cihaz bildirimleri.
 // Kural hesaplamaz: içerik ve saf hesaplar shared/meta.js'ten okunur, her değişiklik sunucuya sorulur.
@@ -196,7 +200,7 @@ function eventList(t) {
     { id: 'season', icon: 'arena', name: 'Meydan sezonu', desc: 'Sezon sonunda ligine göre ödül ve unvan alırsın.', open: true, at: seasonEndAt(t), every: `${28} günde bir`, go: () => ACT.gate({ tab: 'pvp' }), lock: 'arena' },
     { id: 'daily', icon: 'quest', name: 'Günlük görevler', desc: 'Günlük görevler ve giriş ödülü yenilenir.', open: true, at: dayEnd, every: 'Her gün 00:00', go: () => ACT.quests() },
     { id: 'weekly', icon: 'quest', name: 'Haftalık görevler', desc: 'Haftalık görevler yenilenir.', open: true, at: wk, every: 'Pazartesi 00:00', go: () => ACT.quests({ tab: 'weekly' }) },
-    { id: 'monthly', icon: 'quest', name: 'Aylık görevler', desc: 'Aylık görevler yenilenir.', open: true, at: nextMonthAt(t), every: 'Ayın 1\'i', go: () => ACT.quests({ tab: 'monthly' }) },
+    { id: 'monthly', icon: 'quest', name: 'Aylık görevler', desc: 'Aylık görevler yenilenir.', open: true, at: nextMonthAt(t, S), every: 'Ayın 1\'i', go: () => ACT.quests({ tab: 'monthly' }) },
   ];
 }
 const evOpenCount = () => eventList(now()).filter(e => e.open && !['daily', 'weekly', 'monthly'].includes(e.id) && !(e.lock && locked(e.lock))).length;
@@ -231,17 +235,17 @@ ACT.calClaim = async d => { const r = await run('cal.claim', { k: d.k }); if (r)
 
 // ---------- Görevler: Günlük (ui-town.js) + Haftalık ----------
 const QUEST_ICON = { win: 'battle', up: 'forge', break: 'shatter', boss: 'boss', arena: 'arena', collect: 'wagon', daily: 'quest' };
-const questTabs = () => { const d = QUESTS.filter(q => Math.min(q.need, S.daily.q[q.key] || 0) >= q.need && !S.daily.qdone[q.id]).length + (S.daily.gift ? 0 : 1), w = weeklyReady(S), m = monthlyReady(S); return [{ id: 'daily', label: 'Günlük', small: d ? `${d} ödül hazır` : '00:00’da yenilenir', icon: 'quest' }, { id: 'weekly', label: 'Haftalık', small: w ? `${w} ödül hazır` : 'Pazartesi yenilenir', icon: 'trophy' }, { id: 'monthly', label: 'Aylık', small: m ? `${m} ödül hazır` : 'Ayın 1’inde yenilenir', icon: 'trophy' }]; };
+const questTabs = () => { const d = QUESTS.filter(q => Math.min(q.need, S.daily.q[q.key] || 0) >= q.need && !S.daily.qdone[q.id]).length + (S.daily.gift ? 0 : 1) + (dailyBonusReady(S) ? 1 : 0), w = weeklyReady(S), m = monthlyReady(S); return [{ id: 'daily', label: 'Günlük', small: d ? `${d} ödül hazır` : '00:00’da yenilenir', icon: 'quest' }, { id: 'weekly', label: 'Haftalık', small: w ? `${w} ödül hazır` : 'Pazartesi yenilenir', icon: 'trophy' }, { id: 'monthly', label: 'Aylık', small: m ? `${m} ödül hazır` : 'Ayın 1’inde yenilenir', icon: 'trophy' }]; };
 ACT.quests = d => openWin({ title: 'Görevler', tab: d?.tab === 'weekly' || d?.tab === 'monthly' ? d.tab : 'daily', tabs: questTabs(), render: t => (t === 'weekly' ? weeklyHtml() : t === 'monthly' ? monthlyHtml() : dailyQuestsHtml()) });
 function weeklyHtml() {
   const done = S.weekly.done || {};
   return questBoard({ list: WEEKLY, prog: q => weeklyProgress(S, q), done: id => !!done[id], claim: 'weeklyClaim', go: 'questGo', noGo: q => q.id === 'daily', icon: q => QUEST_ICON[q.id] || 'quest',
-    allDone: WEEKLY.every(q => done[q.id]), allGot: !!done.all, bonusAct: 'weeklyBonus', bonus: WEEKLY_ALL, bonusName: 'Yedi haftalık görevi de bitir', timer: `Pazartesi 00:00 · ${untilText(nextWeekAt(now()) - now())}` });
+    exempt: q => periodExempt(S, 'weekly', q), allDone: periodBonusReady(S, 'weekly'), allGot: !!done.all, bonusAct: 'weeklyBonus', bonus: WEEKLY_ALL, bonusName: 'Bu dönem gerekli görevleri bitir', timer: `Pazartesi 00:00 · ${untilText(nextWeekAt(now()) - now())}` });
 }
 function monthlyHtml() {
   const done = S.monthly?.done || {};
   return questBoard({ list: MONTHLY, prog: q => monthlyProgress(S, q), done: id => !!done[id], claim: 'monthlyClaim', go: 'questGo', noGo: q => q.id === 'daily', icon: q => QUEST_ICON[q.id] || 'quest',
-    allDone: MONTHLY.every(q => done[q.id]), allGot: !!done.all, bonusAct: 'monthlyBonus', bonus: MONTHLY_ALL, bonusName: 'Altı aylık görevi de bitir', timer: `Ayın 1'i · ${untilText(nextMonthAt(now()) - now())}` });
+    exempt: q => periodExempt(S, 'monthly', q), allDone: periodBonusReady(S, 'monthly'), allGot: !!done.all, bonusAct: 'monthlyBonus', bonus: MONTHLY_ALL, bonusName: 'Bu dönem gerekli görevleri bitir', timer: `Ayın 1'i · ${untilText(nextMonthAt(now(), S) - now())}` });
 }
 ACT.monthlyClaim = async d => { const r = await run('monthly.claim', { id: d.id }); if (r) { lootToast(r.loot); redraw(); } };
 ACT.monthlyBonus = async () => { const r = await run('monthly.bonus'); if (r) { lootToast(r.loot); redraw(); } };
@@ -253,10 +257,22 @@ const AC = { cat: 'all' };
 const ACH_ICON = { anvil: 'forge', mine: 'mine', battle: 'battle', boss: 'boss', arena: 'arena', clan: 'clan', market: 'market', coll: 'book', loyal: 'quest' };
 const bonusLine = () => { const b = achBonus(S); return Object.keys(ACH_STAT).map(k => `${ACH_STAT[k]} +${stepPct(Math.min(ACH_CAP_STEPS, b.steps[k]))}`).join(' · '); };
 ACT.achs = d => openWin({
-  title: 'Başarımlar', top: true, tab: d?.tab === 'titles' ? 'titles' : 'list',
-  tabs: [{ id: 'list', label: 'Başarımlar', small: `${ACH.reduce((a, A) => a + achHeld(S, A.id), 0)}/${ACH.reduce((a, A) => a + A.tiers.length, 0)} kademe`, icon: 'trophy' }, { id: 'titles', label: 'Unvan ve Bonus', small: 'Kalıcı güç', icon: 'crown' }],
-  render: t => (t === 'titles' ? titlesHtml() : achListHtml()),
+  title: 'Başarımlar', top: true, tab: ['titles','collection'].includes(d?.tab) ? d.tab : 'list',
+  tabs: [{ id: 'list', label: 'Başarımlar', small: `${ACH.reduce((a, A) => a + achHeld(S, A.id), 0)}/${ACH.reduce((a, A) => a + A.tiers.length, 0)} kademe`, icon: 'trophy' }, { id: 'titles', label: 'Unvan ve Bonus', small: 'Kalıcı güç', icon: 'crown' }, { id: 'collection', label: 'Koleksiyon', small: `${collectionView(S).collected}/698 eşya`, icon: 'book' }],
+  render: t => (t === 'titles' ? titlesHtml() : t === 'collection' ? collectionHtml() : achListHtml()),
 });
+const VC = {cat:'all', page:0, missing:false};
+const VC_CATS = {all:'Tüm eşyalar',weapon:'Silahlar',armor:'Zırhlar',shield:'Kalkanlar',jewel:'Takılar',mob:'Yaratıklar',boss:'Bosslar',story:'Destan'};
+function collectionHtml(){
+  const V=collectionView(S), mobs=Object.entries(MOBS).filter(([,m])=>!m.tut), seen=mobs.filter(([id])=>(S.codex?.[id]?.k||0)>0).length, chapters=DESTAN.filter(c=>S.destan?.done?.[c.id]).length;
+  let rows=VC.cat==='story'?DESTAN.map(c=>({owned:!!S.destan?.done?.[c.id],html:`<b>${esc(c.title||c.name||('Bölüm '+c.id))}</b>`})):['mob','boss'].includes(VC.cat)?mobs.filter(([,m])=>VC.cat==='boss'?m.boss:!m.boss).map(([id,m])=>({owned:(S.codex?.[id]?.k||0)>0,html:`<b>${esc(m.name)}</b><button class="btn sm" data-a="mob" data-id="${esc(id)}">Bilgi</button>`})):V.items.filter(x=>VC.cat==='all'||x.kind===VC.cat).map(x=>({owned:x.owned,html:`<b>${esc(x.name)}</b><span class="mut">${x.badges.map(g=>esc(GRADES[g].name)).join(' · ')||'—'}</span>${(x.unique?[2]:[0,1]).map(g=>`<button class="btn sm" data-a="cxItem" data-b="${esc(x.b)}" data-g="${g}">${esc(GRADES[g].name)} kaynağı</button>`).join('')}`}));
+  if(VC.missing)rows=rows.filter(x=>!x.owned);
+  const pages=Math.max(1,Math.ceil(rows.length/24));VC.page=Math.max(0,Math.min(VC.page,pages-1));
+  return `<p class="pa-bonus"><b>${V.collected}/${V.total} eşya</b> · ${seen}/${mobs.length} yaratık · ${chapters}/${DESTAN.length} Destan bölümü</p><p class="mut">Nadirlik rozetleri tek eşya kaydına aittir. Koleksiyon kalıcı güç vermez.</p><div class="pa-cats">${Object.entries(VC_CATS).map(([k,n])=>`<button class="${VC.cat===k?'on':''}" data-a="collectionCat" data-k="${k}">${n}</button>`).join('')}<button class="${VC.missing?'on':''}" data-a="collectionMissing">Sadece eksikler</button></div><div class="pa-achs">${rows.slice(VC.page*24,VC.page*24+24).map(x=>`<div class="pa-ach"><div class="pa-ab">${x.html}<small>${x.owned?'Tamamlandı':'Eksik'}</small></div></div>`).join('')||'<p>Bu filtrede kayıt yok.</p>'}</div><div class="mbtns"><button class="btn sm" data-a="collectionPage" data-d="-1" ${VC.page===0?'disabled':''}>Önceki</button><span>${VC.page+1}/${pages}</span><button class="btn sm" data-a="collectionPage" data-d="1" ${VC.page===pages-1?'disabled':''}>Sonraki</button></div><p class="mut">Savaş ve klan ilerlemesi mevcut Başarımlar sekmesinde korunur.</p>`;
+}
+ACT.collectionCat=d=>{if(Object.hasOwn(VC_CATS,d.k)){VC.cat=d.k;VC.page=0;redraw();}};
+ACT.collectionMissing=()=>{VC.missing=!VC.missing;VC.page=0;redraw();};
+ACT.collectionPage=d=>{VC.page+=Number(d.d)===1?1:-1;redraw();};
 ACT.titles = () => ACT.achs({ tab: 'titles' });
 // P25-a (referans 02_basarimlar): satır = dairesel madalyon (boyalı örs/maden ya da boş altın halka + simge) · ad · unvan ·
 // ilerleme çubuğu (sayı çubuğun içinde) · sağda kurdeleli kademe rozeti (held/max). Rozet madalyona binmez (css/p25-a.css .pa-ach).

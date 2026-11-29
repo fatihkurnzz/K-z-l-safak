@@ -7,11 +7,11 @@ import { svg } from './icons.js';
 import { QUESTS } from '../shared/content.js';
 import { questProgress } from '../shared/calc.js';
 import { weeklyReady, monthlyReady } from '../shared/meta.js';
-import { MQ, MQ_CHAPTERS, MQ_BY, mqState, mqProg, mqDone, mqReady, mqNext } from '../shared/anagorev.js';
+import { MQ, MQ_CHAPTERS, MQ_BY, mqState, mqProg, mqDone, mqReady, mqNext, mqCanGo, mqMinLevel } from '../shared/anagorev.js';
 
-const ICON = { gate: 'battle', party: 'party', anvil: 'forge', mine: 'mine', quests: 'quest', market: 'market', wheel: 'gift', hall: 'crown', meydan: 'arena', clan: 'clan', partyPath: 'trophy', dungeons: 'dungeon' };
+const ICON = { destan: 'quest', gate: 'battle', party: 'party', anvil: 'forge', mine: 'mine', quests: 'quest', market: 'market', wheel: 'gift', hall: 'crown', meydan: 'arena', clan: 'clan', partyPath: 'trophy', dungeons: 'dungeon' };
 const GO = {
-  gate: () => ACT.gate({ tab: 'zones' }), dungeons: () => ACT.gate({ tab: 'dungeons' }), party: () => ACT.party(), anvil: () => ACT.anvil(), mine: () => ACT.mine(),
+  gate: n => ACT.gate({ tab: 'zones', zone: ({m04:1,m12:1,m24:2,m25:2,m28:2,m33:3,m36:3,m40:3,m41:3,m45:4,m48:4,m50:4,m52:4,m56:4})[n?.id] }), destan: () => ACT.destan(), dungeons: () => ACT.gate({ tab: 'dungeons' }), party: () => ACT.party(), anvil: () => ACT.anvil(), mine: () => ACT.mine(),
   quests: () => ACT.quests({ tab: 'daily' }), market: () => ACT.market(), wheel: () => ACT.wheel(), hall: () => ACT.hall(), meydan: () => ACT.meydan({ tab: 'fight' }),
   clan: () => ACT.clan(), partyPath: () => ACT.partyPath(),
 };
@@ -54,7 +54,7 @@ function detail() {
   return `<aside class="mq-det ${st}"><small class="mq-ch">${n.ch}. Bölüm · ${esc(ch.name)}</small><h3>${esc(n.ad)}</h3><p>${esc(n.acik)}</p>
     <div class="mq-pr"><div class="pbar"><i style="width:${100 * pr / n.need}%"></i></div><b>${pr}/${n.need}</b></div>
     <div class="mq-rw"><small>Ödül</small>${n.reward.map(lootChip).join(' ')}</div>
-    <div class="mq-btns">${st === 'locked' || st === 'done' ? '' : `<button class="btn blue" data-a="mqGo" data-id="${n.id}">Git</button>`}${act}</div></aside>`;
+    <div class="mq-btns">${st === 'locked' || st === 'done' ? '' : `<button class="btn blue" data-a="mqGo" data-id="${n.id}" ${mqCanGo(S,n) ? '' : 'disabled'}>Git</button>${!mqCanGo(S,n) && st !== 'ready' ? `<small>${S.lvl < mqMinLevel(n) ? mqMinLevel(n) + '. seviyede açılır' : 'Önceki Destan bölümü gerekli'}</small>` : ''}`}${act}</div></aside>`;
 }
 function mainHtml() {
   if (!V.sel || !MQ_BY[V.sel]) V.sel = mqNext(S)?.id || MQ.at(-1).id;
@@ -93,5 +93,5 @@ ACT.mqClaim = async d => {
   const r = await doAct('mq.claim', { id: d.id });
   if (r) { lootToast(r.loot); V.sel = mqNext(S)?.id || d.id; const sc = document.querySelector('.mq-tree')?.scrollLeft || 0; redrawNow(); const tr = document.querySelector('.mq-tree'); if (tr) tr.scrollLeft = sc; nav(); }
 };
-ACT.mqGo = d => { const n = MQ_BY[d.id]; if (!n) return; closeWin(); GO[n.go]?.(); };
-ACT.mqTrack = d => { const n = MQ_BY[d.id]; if (!n) return; if (mqState(S, n) === 'ready') ACT.quests({ tab: 'main', id: n.id }); else { GO[n.go]?.(); } };
+ACT.mqGo = d => { const n = MQ_BY[d.id]; if (!n || !mqCanGo(S,n) || !['open','ready'].includes(mqState(S,n))) return; closeWin(); GO[n.go]?.(n); };
+ACT.mqTrack = d => { const n = MQ_BY[d.id]; if (!n) return; if (mqState(S, n) !== 'open' || !mqCanGo(S,n)) ACT.quests({ tab: 'main', id: n.id }); else { GO[n.go]?.(n); } };

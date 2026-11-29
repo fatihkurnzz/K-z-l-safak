@@ -4,7 +4,6 @@
 // Savaşın kendisi hep aynı motordur (battle.js); modlar yalnızca kimin kiminle, ne için dövüştüğünü belirler.
 import { TUT_STEPS } from './meta.js';
 import { blessXp, blessAkcePct } from './nufus.js';
-import { addMasteryXp } from './mastery.js';
 import { GAME, ENERGY, UNLOCK, ARENA, CLAN, CLASS_KEYS, CLASSES, TURN_CAP, WAR_BONUS, xpNeed, weekDay, hourOf, factionBonus, withPct } from './content.js';
 import { stageDef, stageId, mobUnit, mobXp, mobAkce, MOBS, ZONES, zoneForLevel, zoneNormals, allBosses, STAGES_PER_ZONE } from './zones.js';
 import { partyUnits, heroUnit, fixLoadout, soloUnits } from './hero.js';
@@ -29,7 +28,8 @@ import { mainId, clsOf, heroIds } from './roster.js';
 import { soloWaves, soloHero, SOLO } from './solo.js';
 import { upkeepDrop } from './sinks.js';
 import { RULES } from './rules.js';
-import { hisarOpen } from './hisar.js';
+import { AVCI_VERSION, avciRoute, avciPlan, avciFinalCaptain } from './avci.js';
+import { hisarOpen, hisarWin } from './hisar.js';
 import { HISAR } from './content.js';
 import { BASKIN, raidOpen } from './baskin.js';
 import { NOBET, nobetLocked, minuteOf } from './nobet.js';
@@ -90,7 +90,6 @@ function modBonus(p, b, out) {
 export function addXp(p, xp, out) {
   if (P28?.xpPct) xp = Math.round(xp * (100 + P28.xpPct) / 100); // P28: Han Baharatlı Dem + Zafer buff'ı (yalnız PvE)
   xp = blessXp(p, xp); // nüfus Bereketi (nufus.js): azınlık ırkın bütün deneyim kazancına, öteki çarpanlardan sonra
-  const ml = addMasteryXp(p, xp); if (ml) out.mastery = (out.mastery || 0) + ml; // 60. seviyeden sonra ustalık deneyimi (mastery.js)
   p.xp += xp; out.xp = (out.xp || 0) + xp;
   let n = 0;
   while (p.lvl < GAME.maxLevel && p.xp >= xpNeed(p.lvl)) { p.xp -= xpNeed(p.lvl); p.lvl++; n++; p.energy += ENERGY.levelUpBonus; }
@@ -132,6 +131,22 @@ const scaled = (u, hp, atk) => ({ ...u, maxHp: Math.round(u.maxHp * hp), atk: Ma
 const botTeam = (env, lvl, q, faction, classes) => classes.map(c => { let s = seedOf(env); s = s - (s % 4) + CLASS_KEYS.indexOf(c); return botParty(s >>> 0, lvl, q, faction).units[0]; });
 const bossFor = (rand, lvl) => { const ok = allBosses().filter(b => ZONES[MOBS[b].zone - 1].lv[0] <= lvl && !MOBS[b].event); return pickFrom(rand, ok.length ? ok : [allBosses()[0]]); };
 
+// R16 candidate: normalize only ordinary repeat stages (first clears and gate/boss rewards unchanged).
+const repeatXpRate = new Map();
+export function repeatStageXp(def) {
+  if (!repeatXpRate.has(def.zone)) {
+    let total = 0, energy = 0;
+    for (let n = 1; n <= STAGES_PER_ZONE; n++) {
+      const d = stageDef(stageId(def.zone, n));
+      if (d.kind !== 'mob' || d.energy <= 0) continue;
+      total += Math.round(soloWaves(d.waves, 'stage').flat().reduce((a, k) => a + mobXp(k.lvl, k.rank) * (k.xr || 1), 0));
+      energy += d.energy;
+    }
+    repeatXpRate.set(def.zone, energy > 0 ? total / energy : 0);
+  }
+  return Math.round(repeatXpRate.get(def.zone) * def.energy);
+}
+
 export const MODES = {
   // ---------- Bölge aşaması ----------
   stage: {
@@ -139,6 +154,7 @@ export const MODES = {
       if (!validTier(tier)) fail('bad-tier');
       const def = typeof stage === 'string' ? stageDef(stage, tier) : null;
       if (!def) fail('bad-stage');
+      if (tier > 0 && p.lvl < 65 && !p.p35TierLegacy?.[tier - 1]) fail('stage-locked', 'Üst kademe 65. seviyede açılır.');
       if (!stageOpen(p, def.id, tier)) fail('stage-locked', tier && def.id === '1-1' ? `${STAGE_TIERS[tier].name} kademe, ${STAGE_TIERS[tier - 1].name} kademenin son Boss’u geçilince açılır.` : 'Önce bir önceki aşama geçilmeli.');
       const key = tierKey(def.id, tier), st = starsOf(p, tier);
       // Günlük boss: ilk geçişe kadar serbest denenir; geçildikten sonra günde 1 hak, hak girişte düşer
@@ -160,6 +176,7 @@ export const MODES = {
       if (tier) out.akce = Math.round(out.akce * T.akce); // üst kademede kesim akçesi çarpanı
       if (zb) out.zone = zb;
       if (zb === 'akce') out.akce = Math.round(out.akce * zoneMult());
+      if (!tier && out.win && def.kind === 'mob' && p.stages[def.id] && !b.opts?.tut) xp = Math.round(repeatStageXp(def) * (1 + perks(p, env.now).xp));
       xp = Math.round(withPct(xp, stageXpPct(env.now))); // poyrazlı havada bölge deneyimi artar, sisli havada azalır
       if (stageAkcePct(env.now)) out.akce = Math.round(withPct(out.akce, stageAkcePct(env.now))); // yağmurlu havada bölge akçesi azalır
       const st = tier ? ((p.tstages ||= {})[tier] ||= {}) : p.stages;
@@ -185,12 +202,15 @@ export const MODES = {
     },
   },
 
-  // ---------- Dipsiz Kuyu: 10 dalga dayan; her dalga taş verir (günde 2) ----------
+  // ---------- Avcı Seferi: 10 dalga dayan; her dalga taş verir (günde 2) ----------
   well: {
-    build(p, _, env) {
-      need(p, 'well'); useDaily(p, 'well', RULES.well.daily);
-      const W = withMod(Array.from({ length: RULES.well.waves }, (_, i) => wave(env.rand, clamp(p.lvl - 3 + i, 1, GAME.maxLevel), 4, i >= 5 ? 2 : 1)), env);
-      return { ref: 'well', waves: W.waves, title: 'Dipsiz Kuyu', env: 'graveyard', opts: { mod: W.mod } };
+    build(p, args, env) {
+      need(p, 'well');
+      if (args.master !== undefined && args.master !== false) fail('avci-master-closed');
+      const route = avciRoute(args.route), seed = seedOf(env);
+      const W = withMod(avciPlan(p.lvl, route, seed), env);
+      useDaily(p, 'well', RULES.well.daily);
+      return { ref: 'well', waves: W.waves, title: 'Avcı Seferi', env: 'graveyard', opts: { mod: W.mod, avci: { v: AVCI_VERSION, route, seed, lvl: p.lvl } } };
     },
     settle(p, b, sum, env) {
       const out = base(sum, { cleared: sum.winner === 'A' ? RULES.well.waves : sum.wave });
@@ -269,15 +289,17 @@ export const MODES = {
     },
     settle(p, b, sum, env) {
       const out = base(sum, {});
-      const xp = killRewards(p, sum.kills, env, out, { xp: out.win, drops: false });
-      if (out.win && !yeminDone(p, +b.ref)) {
+      // Free retries must not create resources or repeatable kill/progression credit.
+      if (!out.win || (Number.isInteger(p.yemin?.w) && p.yemin.w >= +b.ref)) return out;
+      const xp = killRewards(p, sum.kills, env, out, { drops: false });
+      {
         const first = !rkOf(p).fr.includes(YEMIN.frame);
         p.yemin = { w: +b.ref, n: (p.yemin?.n || 0) + 1 };
         for (const d of yeminRewards(yeminLevel(p))) grant(p, out.loot, d);
         if (first) { rkOf(p).fr.push(YEMIN.frame); out.frame = YEMIN.frame; }
         out.stars = sum.deaths ? 2 : 3;
         addXp(p, xp, out);
-      } else if (!out.win) out.akce = Math.round(out.akce * 0.25);
+      }
       return finish(p, out);
     },
   },
@@ -294,9 +316,20 @@ export const MODES = {
     },
     settle(p, b, sum, env) {
       const C = DESTAN_BY[+b.ref], out = base(sum, { chapter: C.id });
-      const xp = killRewards(p, sum.kills, env, out, { xp: out.win, drops: false });
-      if (out.win) { out.first = !chapterDone(p, C.id); finishChapter(p, C, out); out.stars = sum.deaths ? 2 : 3; addXp(p, xp, out); }
-      else out.akce = Math.round(out.akce * 0.25);
+      // P35 R15: replay is free story playback, not a repeatable reward source.
+      // No grants or progress counters for replays or failed attempts.
+      out.first = !chapterDone(p, C.id);
+      if (!out.win) return out;
+      out.stars = sum.deaths ? 2 : 3;
+      if (!out.first) return out;
+      const valid = sum.kills.filter(k => Object.hasOwn(MOBS, k.mob) && ['n', 'e', 'c', 'b'].includes(k.rank) && Number.isInteger(k.lvl) && k.lvl >= 1 && k.lvl <= GAME.maxLevel);
+      // Story soldiers are hero units, not bestiary monsters. Their one-time reward uses the existing normal rank;
+      // do not invent a creature id or create an undefined codex entry.
+      const soldiers = sum.kills.filter(k => k.mob == null && k.rank == null && Number.isInteger(k.lvl) && k.lvl >= 1 && k.lvl <= GAME.maxLevel);
+      const P = perks(p, env.now);
+      const xp = killRewards(p, valid, env, out, { drops: false }) + Math.round(soldiers.reduce((a, k) => a + mobXp(k.lvl, 'n'), 0) * (1 + P.xp));
+      out.akce += Math.round(soldiers.reduce((a, k) => a + mobAkce(k.lvl, 'n'), 0) * (1 + P.akce));
+      finishChapter(p, C, out); addXp(p, xp, out);
       return finish(p, out);
     },
   },
@@ -366,10 +399,11 @@ export const MODES = {
       countVs(p, o); // aynı rakiple günlük savaş sınırı
       p.daily.arena = used(p, 'arena') + 1;
       p.arena.opp.splice(opp, 1);
-      return { ref: { name: o.name, rating: o.rating, faction: o.faction, id: o.id ?? null }, waves: [soloUnits(o.units)], turnCap: ARENA.turnCap, title: `Meydan · ${o.name}`, env: 'arena' };
+      return { ref: { name: o.name, rating: o.rating, faction: o.faction, id: o.id ?? null }, waves: [soloUnits(o.units)], turnCap: ARENA.turnCap, title: `Meydan · ${o.name}`, env: 'arena', opts: { drawOnCap: true } };
     },
     settle(p, b, sum, env) {
       const out = base(sum, { opp: b.ref.name, vs: b.ref.id ?? null, defFac: b.ref.faction || null }), A = p.arena;
+      if (sum.winner === 'D') { out.draw = true; out.rating = 0; A.draws = (A.draws || 0) + 1; raceMark(p, env.now); bump(p, 'arena'); return finish(p, out); }
       const e = 1 / (1 + Math.pow(10, (b.ref.rating - A.rating) / 400));
       out.rating = out.win ? ARENA_PTS.win : Math.round(-ARENA_PTS.kLoss * e); // zafer +3 (pvp.js: ARENA_PTS); yenilgide eski Elo düşüşü
       raceMark(p, env.now); // günlük ırk yarışı: bugün Meydan'da dövüştü (ertesi gün ödül postası, pvpops.js)
@@ -396,11 +430,13 @@ export const MODES = {
       if (sameRace(o.faction, p.faction)) { p.arena.liveOpp = null; fail('same-race', 'Meydan’da yalnızca karşı ırktan rakiple dövüşülür.'); }
       if (ticketsLeft(p, env.now) < 1) fail('no-ticket', 'Bugünkü meydan hakkın bitti.'); // arayüzdeki koşul sunucuda da aranır (hak harcanmaz)
       countVs(p, o);
+      p.daily.arena = used(p, 'arena') + 1;
       p.arena.liveOpp = null;
-      return { ref: { name: o.name, rating: o.rating, faction: o.faction, id: o.id ?? null }, waves: [soloUnits(o.units)], turnCap: ARENA.turnCap, title: `Canlı Meydan · ${o.name}`, env: 'arena', opts: { timer: RULES.live.timer } };
+      return { ref: { name: o.name, rating: o.rating, faction: o.faction, id: o.id ?? null }, waves: [soloUnits(o.units)], turnCap: ARENA.turnCap, title: `Canlı Meydan · ${o.name}`, env: 'arena', opts: { timer: RULES.live.timer, drawOnCap: true } };
     },
     settle(p, b, sum, env) {
       const out = base(sum, { opp: b.ref.name, vs: b.ref.id ?? null, defFac: b.ref.faction || null }), r0 = p.arena.live ?? 1000;
+      if (sum.winner === 'D') { out.draw = true; out.rating = 0; p.arena.liveDraws = (p.arena.liveDraws || 0) + 1; raceMark(p, env.now); bump(p, 'arena'); return finish(p, out); }
       const e = 1 / (1 + Math.pow(10, (b.ref.rating - r0) / 400));
       out.rating = out.win ? ARENA_PTS.win : Math.round(-ARENA_PTS.kLive * e);
       raceMark(p, env.now);
@@ -449,7 +485,7 @@ export const MODES = {
       const m = minuteOf(N.start, now), z = N.br === 'high' ? 4 : 3, i = (N.n = (N.n || 0) + 1);
       const pick = k => { let n = (z === 3 ? 10 : 1) + ((i * 3 + k) % (z === 3 ? 15 : 24)); if (n % 5 === 0) n++; return stageDef(`${z}-${n}`).waves; };
       const lvl = Math.min(65, Math.max(p.lvl, NOBET.brackets[N.br].min));
-      if (N.boss || m >= NOBET.bossAt) return { ref: N.key, waves: [[pick(0)[0][0], mobUnit(NOBET.boss, lvl), pick(1)[0][1]]], title: `${NOBET.name} · ${MOBS[NOBET.boss].name}`, env: 'shrine', party: buffed(p, N.buffs) };
+      if (N.boss) return { ref: N.key, waves: [[pick(0)[0][0], mobUnit(NOBET.boss, lvl), pick(1)[0][1]]], title: `${NOBET.name} · ${MOBS[NOBET.boss].name}`, env: 'shrine', party: buffed(p, N.buffs) };
       const W = pick(0).slice(0, 3);
       const guardDue = NOBET.buffAt.some((at, k) => m >= at && (N.buffs || 0) <= k);
       if (guardDue) W[2] = [W[2][0], mobUnit(NOBET.guard, lvl), W[2][W[2].length - 1]];
@@ -497,10 +533,10 @@ export const MODES = {
       const allies = botTeam(env, p.lvl, 0.5, p.faction, CLASS_KEYS.filter(c => c !== cls)).map(u => ({ ...u, ai: true, name: u.name + ' (müttefik)' }));
       const foe = p.faction === 'ocak' ? 'sancak' : 'ocak';
       const waves = [0, 1, 2].map(i => botTeam(env, p.lvl, 0.35 + 0.1 * i, foe, CLASS_KEYS));
-      return { ref: cls, waves, party: [heroUnit(p, id), ...allies], turnCap: 240, title: 'Sancak Savaşı', env: 'arena', opts: { restoreOnWave: true } };
+      return { ref: cls, waves, party: [heroUnit(p, id), ...allies], turnCap: 240, title: 'Sancak Savaşı', env: 'arena', opts: { restoreOnWave: true, bannerRounds: true } };
     },
     settle(p, b, sum) {
-      const out = base(sum, { points: sum.winner === 'A' ? 3 : sum.wave });
+      const out = base(sum, { points: sum.bannerResults ? sum.bannerResults.filter(x => x === 'A').length : sum.winner === 'A' ? 3 : sum.wave, ...(sum.bannerResults ? { pointResults: sum.bannerResults, draw: sum.winner === 'D' } : {}) });
       grant(p, out.loot, { t: 'san', n: 10 + 20 * out.points });
       p.pend.war += 3 * out.points;
       out.win = out.points >= 2; out.stars = out.points;
@@ -519,12 +555,12 @@ export const MODES = {
       const waves = Array.from({ length: RULES.siege.waves }, (_, i) => i).map(i => botParty(seedOf(env), clamp(p.lvl + i - 1, 1, GAME.maxLevel), 0.3 + 0.15 * i).units.map(u => ({ ...u, name: 'Hisar ' + u.name })));
       return { ref: hw != null ? `hisar:${hw}` : 'siege', waves, turnCap: 300, title: 'Hisar Kuşatması', env: 'castle' };
     },
-    settle(p, b, sum) {
+    settle(p, b, sum, env) {
       const out = base(sum), cleared = sum.winner === 'A' ? RULES.siege.waves : sum.wave;
       out.score = cleared * RULES.siege.perWave + (out.win ? RULES.siege.win + Math.max(0, 200 - sum.turns) : 0);
       p.pend.siege += out.score; p.pend.war += cleared;
       const hw = typeof b.ref === 'string' && b.ref.startsWith('hisar:') ? +b.ref.slice(6) : null;
-      if (hw && out.score > 0) { p.pend.hisar = (p.pend.hw === hw ? p.pend.hisar || 0 : 0) + out.score; p.pend.hw = hw; } // pencerede başlayan savaş: hisar puanı (clanrules.js flush)
+      if (hw != null && env.now < hisarWin(hw).resolveAt && out.score > 0) { p.pend.hisar = (p.pend.hw === hw ? p.pend.hisar || 0 : 0) + out.score; p.pend.hw = hw; } // Pencerede başlayan ve sonuç kesinleşmeden biten savaş: hisar puanı (clanrules.js flush).
       grant(p, out.loot, { t: 'san', n: 15 * cleared });
       out.stars = out.win ? 3 : cleared >= 2 ? 1 : 0;
       return finish(p, out);
@@ -594,14 +630,23 @@ for (const [k, M] of Object.entries(MODES)) if (!PVP.has(k)) {
 const talim = (p, mode, party) => { const k = PVP.has(mode) ? 0 : hqPct(p, 'talim'); return k > 0 ? party.map(u => (u.cls ? { ...u, atk: Math.round(u.atk * (100 + k) / 100), mag: Math.round(u.mag * (100 + k) / 100) } : u)) : party; };
 // Savaşı başlatır (kayıt p.battle'a yazılır) — game.js 'battle.start' buradan geçer.
 // Parti, modun düzeninden okunur (roster.js: MODE_PARTY → p.party); istemci savaşa kahraman listesi gönderemez.
+// Bölge (ücretsiz boss dahil), Ocak ve Kule: günlük ortak giriş bütçesi.
+// Enerji kaynağı, zafer veya seri savaş oluşu bu sınırı değiştirmez.
+export const farmRuns = p => Math.max(0, Number.isSafeInteger(p.daily?.farmRuns) ? p.daily.farmRuns : 0);
+const FARM_MODES = new Set(['stage', 'depth', 'kule']);
 export function startBattle(p, args, env) {
   const mode = args.mode || 'stage', M = typeof mode === 'string' && Object.hasOwn(MODES, mode) ? MODES[mode] : fail('bad-mode');
+  if (p.battle) fail('in-battle', 'Önce devam eden savaşı bitir veya terk et.');
   if (ITEM_MODES.has(mode)) needBagRoom(p); // çanta doluyken eşya veren savaşa girilmez (bedel alınmadan)
   if (mode !== 'nobet' && nobetLocked(p, env.now)) fail('nobet', `${NOBET.name}'ne kayıtlısın: nöbet bitene kadar başka savaşa giremezsin.`); // geri sayım ve nöbet süresince
+  const farm = FARM_MODES.has(mode);
+  if (farm && farmRuns(p) >= ENERGY.dailyBattleCap) fail('farm-daily-cap', `Bugünkü ${ENERGY.dailyBattleCap} sefer giriş hakkın bitti.`);
   const s = M.build(p, args, env);
+  if (farm) p.daily.farmRuns = farmRuns(p) + 1;
   p.stats.battles++;
-  const waves = s.solo === false ? s.waves : soloWaves(s.waves, mode, s.solo); // tek kahramana göre dalga (solo.js)
+  const scaledWaves = s.solo === false ? s.waves : soloWaves(s.waves, mode, s.solo);
+  const waves = mode === 'well' ? avciFinalCaptain(scaledWaves) : scaledWaves; // tek kahramana göre dalga (solo.js)
   p.battle = { id: p.nextBattle++, mode: args.mode || 'stage', ref: s.ref, seed: seedOf(env), party: (PVP.has(mode) ? x => x : x => tavernUnits(p, env.now, x))(talim(p, mode, (s.party || partyUnits(p)).map(u => (u.ai ? u : soloHero(u, mode, p.heroes?.[u.key]?.path))))), lead: PVP.has(mode) ? 0 : 1, eng: ENGINE_V, waves, enrageTurn: s.enrageTurn || 0, turnCap: s.turnCap || TURN_CAP, opts: s.opts || {}, title: s.title, env: s.env, at: env.now };
   return p.battle;
 }
-export const setupOf = b => ({ party: b.party, waves: b.waves, seed: b.seed, enrageTurn: b.enrageTurn, turnCap: b.turnCap, restoreOnWave: !!b.opts.restoreOnWave, lead: !!b.lead, v: b.eng || 1, bdw: b.opts.bdw || null }); // eng: savaşın başladığı motor sürümü (eski kayıt: 1)
+export const setupOf = b => ({ party: b.party, waves: b.waves, seed: b.seed, enrageTurn: b.enrageTurn, turnCap: b.turnCap, restoreOnWave: !!b.opts.restoreOnWave, lead: !!b.lead, v: b.eng || 1, bdw: b.opts.bdw || null, drawOnCap: b.opts.drawOnCap === true, bannerRounds: b.opts.bannerRounds === true }); // eng: savaşın başladığı motor sürümü (eski kayıt: 1)

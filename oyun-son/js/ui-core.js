@@ -256,7 +256,7 @@ const tabsHtml = () => `${W.tabs.map(t => `<button data-a="tab" data-id="${t.id}
 // P27 4.4: Takvim ve Ansiklopedi'de kitap simgesi çerçeve köşesine biniyordu → bu iki pencereden kaldırıldı
 const EMB = [['Örs', 'ors'], ['Görev', 'defter'], ['Günlük Görevler', 'defter'], ['Destan', 'defter'], ['Başarımlar', 'defter'],
   ['Posta', 'mektup'], ['Sorun', 'mektup'], ['Sohbet', 'mektup'], ['Duyurular', 'mektup'], ['Bildirimler', 'mektup'],
-  ['Yeraltı Ocağı', 'fener'], ['Kül Kulesi', 'fener'], ['Maden', 'fener'], ['Dipsiz Kuyu', 'fener'], ['Mühürlü Oda', 'fener'], ['Zindanlar', 'fener'],
+  ['Yeraltı Ocağı', 'fener'], ['Kül Kulesi', 'fener'], ['Maden', 'fener'], ['Avcı Seferi', 'fener'], ['Mühürlü Oda', 'fener'], ['Zindanlar', 'fener'],
   ['Balık', 'makara'], ['Kapı', 'pusula'], ['Sefer', 'pusula'], ['Diyar', 'pusula'],
   ['Klan', 'flama'], ['Hisar', 'flama'], ['Taş Yemini', 'flama'], ['Sancak Savaşı', 'flama'], ['Otağ', 'flama'], ['Meydan', 'flama'], ['Canlı Meydan', 'flama'], ['Şan Divanı', 'flama'], ['Sıralama', 'flama']];
 const embOf = t => { const e = EMB.find(([p]) => String(t).startsWith(p)); const u = e && g5url(e[1] === 'flama' ? 'flama-' + (S?.faction === 'sancak' ? 'sancak' : 'ocak') : e[1]); return u ? `<img class="wemb" src="${u}" alt="" aria-hidden="true">` : ''; };

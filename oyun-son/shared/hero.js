@@ -1,7 +1,7 @@
 // Kahraman kuralları: nitelik/yetenek puanları, açık yetenekler, türetilmiş statlar, savaş birimi.
 // Sürüm 12: karakterin tek kahramanı vardır, kimliği roster.js MAIN ('h0'). 'id' parametreleri bu kimliği alır; parti ve
 // kopya adları (partyUnits, srcId…) tek kahramana indirgenmiş olarak durur. Tek kahraman dengesi savaş kurulurken solo.js'te.
-import { masteryMods, masterySpent, MASTERY } from './mastery.js';
+import { masteryMods } from './mastery.js';
 import { CLASSES, CLASS_KEYS, TREES, STAT_POINTS_PER_LEVEL, SKILL_POINTS_FROM_LEVEL, SKILL_POINTS_PER_LEVEL, HALL } from './content.js';
 import { SKILLS, BASIC, classSkills, mpBase } from './skills.js';
 import { maxMpOf, mpRegenOf, mpCost } from './mana.js';
@@ -25,11 +25,10 @@ export const skillPointsFree = (p, id) => skillPointsTotal(p.lvl) - sum(p.heroes
 // (skills.js MREQ). Öbür uzmanlığın yetenekleri ve ağacı hiçbir koşulda açık sayılmaz.
 export function unlockedSkills(p, id) {
   const h = p.heroes[id], cls = clsOf(p, id), path = p.lvl >= PATH.level ? pathOf(h) : null, trees = specTrees(cls, path);
-  const sp = specPoints(h), mst = p.lvl >= MASTERY.unlock ? masterySpent(h) : -1;
+  const sp = specPoints(h);
   return Object.values(SKILLS).filter(s => {
     if (s.cls !== cls) return false;
-    if (s.pm) return s.path === path && mst >= (s.mreq || 0);
-    if (s.master) return mst >= (s.mreq || 0);
+    if (s.pm || s.master) return false; // P35: ustalık yetenekleri aktif değil
     if (s.path) return s.path === path && sp >= s.plv;
     return s.type === 'basic' || (s.lvl && p.lvl >= s.lvl) || (s.tree && p.lvl >= PATH.level && trees.includes(s.tree) && (h.tree[s.tree] || 0) >= s.req);
   }).map(s => s.id);
@@ -164,7 +163,7 @@ export function heroStats(p, id) {
   const m = gearMods({ ...passiveMods(p, id) }, g, setMods(gearItems(p, id))), hall = p.hall || {}, ab = achBonus(p).pct, hb = k => (1 + (hall[k] || 0) * HALL.pct) * (1 + ab[k]); // Şan Divanı ve başarım (sınırlı) kalıcı bonusları
   const mx = masteryMods(h); // Ustalık (mastery.js)
   const P = {}; for (const k of NIT) P[k] = (h.pts[k] || 0) + (g[k] || 0); // INT yalnız manaya (heroUnit maxMp), MP (Büyü Gücü) yalnız Büyücünün büyüsüne // puan + eşya nitelikleri (taban bs 1. seviye değerlerinde)
-  const hp = (C.base.hp + C.grow.hp * L + P.vit * 15 + g.hp) // 1 HP niteliği = 15 can; 1 STR/DEX (kendi sınıfına) = 3 saldırı (content.js k; 19 Kas) * (1 + (m.hpPct || 0)) * hb('hp') * mx.hp;
+  const hp = (C.base.hp + C.grow.hp * L + P.vit * 15 + g.hp) * (1 + (m.hpPct || 0)) * hb('hp') * mx.hp; // 1 HP niteliği = 15 can
   const dexK = C.k.dex > 0 ? 1 : 0; // Çeviklik yalnız Suikastçıya yarar (kullanıcı kararı 19 Kas): öbür sınıflarda hız/kritik de vermez
   const atk = (C.base.atk + C.grow.atk * L + P.str * C.k.str + P.dex * C.k.dex + g.atk) * (1 + (m.atkPct || 0)) * hb('atk') * mx.atk;
   const mag = (C.base.mag + C.grow.mag * L + P.mp * (C.k.mp || 0) + P.int * (C.k.int || 0) + g.mag) * (1 + (m.magPct || 0)) * hb('atk') * mx.mag;
@@ -206,7 +205,7 @@ export function weaponModel(p, id) {
 // key: kahramanın kimliği · cls: sınıfı · v: görünüm tonu (yalnızca toplanan kahramanlarda; 0 ise alan yazılmaz)
 export function heroUnit(p, id) {
   const h = p.heroes[id], sh = p.heroes[srcId(p, id)], s = heroStats(p, id), cls = clsOf(p, id);
-  const skills = [BASIC[cls], ...sh.act.filter(x => SKILLS[x]).slice(0, LOADOUT_ACTIVES)], gs = gearStats(p, id), maxMp = maxMpOf(cls, p.lvl, (sh.pts?.int || 0) + (gs.int || 0)) + (gs.mana || 0); // mana: eşyanın azami mana bonusu
+  const skills = [BASIC[cls], ...sh.act.filter(x => SKILLS[x] && !SKILLS[x].master && !SKILLS[x].pm).slice(0, LOADOUT_ACTIVES)], gs = gearStats(p, id), maxMp = maxMpOf(cls, p.lvl, (sh.pts?.int || 0) + (gs.int || 0)) + (gs.mana || 0); // mana: eşyanın azami mana bonusu
   // Mana (mana.js): maxMp havuz, mpr tur başı yenilenme, mpc yeteneklerin bu seviyedeki bedeli. Motor bu alanları taşıyan birimde
   // manayı uygular (alanı olmayan eski kayıt ve yaratık bedelsiz oynar).
   const mpc = {}; for (const k of skills) { const c = mpCost(mpBase(SKILLS[k]), p.lvl); if (c) mpc[k] = c; }

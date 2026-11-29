@@ -1,5 +1,5 @@
+import { recordCollection } from './collection.js';
 // Savaş dışı sistemler: Maden, Çırak (çevrimdışı kazanç), günlük görevler, Kervan, Şan Divanı, Kader Çarkı, su verme.
-import { MASTERY, masteryOf } from './mastery.js';
 import { blessDrops } from './nufus.js'; // nüfus Bereketi: görev ödülünün akçesi
 import { UNLOCK, MINE, IDLE, QUESTS, QUEST_ALL, SHOP, ARENA_SHOP, HALL, WHEEL, SHARDS, GAME, BAG_LIMIT, PREMIUM, CLASSES } from './content.js';
 import { MOBS } from './zones.js';
@@ -8,12 +8,17 @@ import { REWARD_GRADE, wheelUniques } from './drops.js';
 import { itemOf } from './hero.js';
 import { clsOf, mainId } from './roster.js';
 import { botPlayer, botClass } from './bots.js'; // dev.kit: test için seviyeye uygun yapay oyuncu kuşamı
-import { fail, int, pay, grant, grantAll, bump, used, busy, addItem } from './util.js';
+import { fail, int, pay, grant, grantAll, bump, count, used, busy, addItem } from './util.js';
 import { premTier } from './state.js';
 import { addXp } from './modes.js';
 import { mineStock, idleStage, idleStock, questProgress } from './calc.js';
 import { pickFrom, weighted } from './rng.js';
 import { RULES } from './rules.js';
+import { periodBonusReady } from './meta.js';
+
+function fullDaily(p) {
+  if (p.daily.qdone.all && !p.daily.fullCounted && QUESTS.every(q => p.daily.qdone[q.id])) { p.daily.fullCounted = true; count(p,'dailyAll'); }
+}
 
 const need = (p, key) => { if (p.lvl < UNLOCK[key]) fail('locked', `${UNLOCK[key]}. seviyede açılır.`); };
 
@@ -46,12 +51,15 @@ export const DAILY_HANDLERS = {
     if (p.daily.qdone[id]) fail('claimed', 'Bu ödül alındı.');
     if (questProgress(p, q) < q.need) fail('not-done', 'Görev henüz tamamlanmadı.');
     p.daily.qdone[id] = true;
+    fullDaily(p);
     return { loot: grantAll(p, blessDrops(p, [q.reward]), { nt: 1 }) };
   },
   'quest.bonus'(p) {
     if (p.daily.qdone.all) fail('claimed', 'Bu ödül alındı.');
-    if (!QUESTS.every(q => p.daily.qdone[q.id])) fail('not-done', 'Önce altı görevin ödülünü al.');
+    if (!periodBonusReady(p,'daily')) fail('not-done', 'Önce bu dönem için gerekli görevlerin ödülünü al.');
     p.daily.qdone.all = true;
+    count(p, 'dailyBonus');
+    fullDaily(p);
     return { loot: grantAll(p, blessDrops(p, [QUEST_ALL]), { nt: 1 }) };
   },
   'daily.gift'(p) {
@@ -135,7 +143,7 @@ export const DAILY_HANDLERS = {
 
   // ---- Yalnızca test sürümü ----
   'dev.energy'(p, _, env) { if (!env.dev) fail('forbidden'); p.energy = 120; },
-  'dev.mastery'(p, _, env) { if (!env.dev) fail('forbidden'); const M = p.mastery = masteryOf(p); M.lvl = Math.min(MASTERY.maxLvl, M.lvl + 10); }, // ustalık +10 seviye
+  'dev.mastery'() { fail('removed', 'Ustalık kaldırıldı.'); },
   'dev.level'(p, { lvl }, env) { if (!env.dev || !int(lvl, 1, GAME.maxLevel)) fail('forbidden'); const out = {}; p.lvl = lvl; p.xp = 0; addXp(p, 0, out); },
   'dev.give'(p, _, env) {
     if (!env.dev) fail('forbidden');
@@ -151,7 +159,7 @@ export const DAILY_HANDLERS = {
     const bh = bp.heroes.h0;
     for (const [slot, iid] of Object.entries(bh.eq || {})) {
       const it = bp.items.find(x => x.id === iid); if (!it || p.items.length >= BAG_LIMIT) continue;
-      const nw = { ...it, id: p.nextItem++ }; p.items.push(nw); h.eq[slot] = nw.id;
+      const nw = { ...it, id: p.nextItem++ }; p.items.push(nw); recordCollection(p,nw); h.eq[slot] = nw.id;
     }
   },
   // Örs, katsayı ve nadirlik ekranlarını denemek için: seviyeye uygun kademeden artılı eşyalar ve bir eşsiz (çanta dolana kadar)

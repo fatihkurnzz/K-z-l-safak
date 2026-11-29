@@ -28,7 +28,7 @@ function rows(rep, side, view) {
 }
 const totals = (rep, side) => { const s = sideStats(rep, side).sum; return `Toplam: <b>${fmt(s.d)}</b> hasar verildi · <b>${fmt(s.t)}</b> alındı · <b>${fmt(s.h)}</b> iyileştirme`; };
 function logHtml(rep, view) {
-  return describe(rep, view).map(l => l.k === 'wave' || l.k === 'end' ? `<div class="rl rhd ${l.k === 'end' ? (l.win ? 'rwon' : 'rend') : ''}">${esc(l.x)}</div>`
+  return describe(rep, view).map(l => l.k === 'wave' || l.k === 'end' ? `<div class="rl rhd ${l.k === 'end' ? (l.draw ? '' : l.win ? 'rwon' : 'rend') : ''}">${esc(l.x)}</div>`
     : `<div class="rl ${l.s === view ? 'rla' : 'rlb'}${l.crit ? ' rcrit' : ''}${l.kill ? ' rkill' : ''}${l.heal ? ' rheal' : ''}">${esc(l.x)}</div>`).join('');
 }
 
@@ -104,9 +104,9 @@ export function reportsTab(D) {
     : `<div class="hint">Oynadığın son ${REPORT_KEEP} savaşın raporu (seri savaşlar raporlanmaz). Meydan savaşlarının raporu da buraya düşer. Kayıtlar ${REPORT_DAYS} gün saklanır.</div>`;
   if (!list.length) return sub + head + `<p class="mut" style="text-align:center;padding:16px">${tab === 'def' ? 'Henüz kimse savunmana saldırmadı.' : 'Henüz kayıtlı bir savaşın yok.'}</p>`;
   return sub + head + list.map(x => {
-    const good = tab === 'def' ? !x.win : x.win, res = tab === 'def' ? (x.win ? 'Savunman düştü' : 'Savunman tuttu') : x.mode === 'clanboss' ? 'Av bitti' : x.win ? 'Zafer' : 'Yenilgi';
+    const good = tab === 'def' ? !x.win : x.win, res = x.draw ? 'Beraberlik' : tab === 'def' ? (x.win ? 'Savunman düştü' : 'Savunman tuttu') : x.mode === 'clanboss' ? 'Av bitti' : x.win ? 'Zafer' : 'Yenilgi';
     const name = tab === 'def' ? `<b style="color:${FACTIONS[x.faction]?.color || 'inherit'}">${esc(x.by)}</b> saldırdı${x.mode === 'live' ? ' <span class="chip">Canlı Meydan</span>' : ''}` : `<b>${esc(x.title)}</b>`;
-    return `<div class="row rrep"><div class="grow">${name}${x.at > (D.rseen || 0) ? ' <span class="chip up">Yeni</span>' : ''}<br><span class="mut"><b class="${good ? 'up' : 'down'}">${res}</b> · ${x.turns} tur · ${ago(x.at)}</span></div><button class="btn" data-a="repOpen" data-id="${esc(x.id)}">Raporu aç</button></div>`;
+    return `<div class="row rrep"><div class="grow">${name}${x.at > (D.rseen || 0) ? ' <span class="chip up">Yeni</span>' : ''}<br><span class="mut"><b class="${x.draw ? 'mut' : good ? 'up' : 'down'}">${res}</b> · ${x.turns} tur · ${ago(x.at)}</span></div><button class="btn" data-a="repOpen" data-id="${esc(x.id)}">Raporu aç</button></div>`;
   }).join('');
 }
 function renderDetail(x) {

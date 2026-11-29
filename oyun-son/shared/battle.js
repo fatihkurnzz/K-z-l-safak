@@ -26,7 +26,7 @@ const TM_FULL = 1000;     // sıra çubuğu dolunca birim oynar
 // Büyücü büyü vuruşunda yok sayılan savunma payı (1 = tamamı; testle ayarlanır)
 export let MAGE_AC_IGNORE = 0.8; // 19 Kas testi: 1 → Büyücü %64–96 (fazla), 0,8 → oyun sonu %50–64
 export const setMageAcIgnore = v => { MAGE_AC_IGNORE = v; };
-export const ENGINE_V = 10; // 10: P28 Ahır yoldaşı destek hamlesi (birimde `pet`; petMove)
+export const ENGINE_V = 11; // 11: Sancak üç bağımsız kontrol noktası; kesin hamle sınırı. v10 ve öncesinin tekrarları korunur.
 // v8 (kullanıcı 20 Kas): element zayıflığı yalnız PvE — yaratığa vuran kahraman vuruşunun elementi, yetenekte `el` yoksa yeteneğin
 // ağacından (Ateş/Alaz → ateş, Yıldırım/Boran → yıldırım, Buz → buz) ya da fiziksel vuruşta silah efektinden (alev/buz/yıldırım) gelir.
 // Hedefin zayıflığına denk gelirse ×WEAK_MULT. Kahramanların zayıflığı yok (weak: null): PvP'de hiç işlemez.
@@ -69,7 +69,7 @@ export class Battle {
   // bdw: Sınır Anıtı savaşı (anit.js; iki ırkın partisi + ortada iki tarafın da vurabildiği anıt). { mon: anıt birimi, respawn,
   //   regenEvery, regenPct, rounds, monPick }. Raunt = sahadaki her canlı kahramanın bir hamlesi; ölen kahraman `respawn` raunt sonra
   //   tam canla döner; anıt her `regenEvery` rauntta azami canının regenPct'i kadar iyileşir; öldürme 1 puan.
-  constructor({ party, waves, seed, enrageTurn = 0, turnCap = 400, restoreOnWave = false, lead = false, v = 1, bdw = null }) {
+  constructor({ party, waves, seed, enrageTurn = 0, turnCap = 400, restoreOnWave = false, lead = false, v = 1, bdw = null, drawOnCap = false, bannerRounds = false }) {
     this.v = v;
     this.rand = rng(seed);
     this.autoRand = rng((seed ^ 0x9e3779b9) >>> 0); // oyuncunun oto seçimi; ana akışı etkilemez
@@ -80,7 +80,12 @@ export class Battle {
     this.turns = 0;
     this.enrageTurn = enrageTurn;
     this.turnCap = turnCap;
+    this.drawOnCap = drawOnCap;
     this.restoreOnWave = restoreOnWave;
+    if (v >= 11 && bannerRounds && restoreOnWave && waves.length === 3) {
+      this.bannerResults = [];
+      this.bannerStart = 0;
+    }
     this.over = null;      // 'A' | 'B'
     this.pending = null;   // hamlesi beklenen oyuncu birimi
     this.kills = [];
@@ -138,6 +143,14 @@ export class Battle {
     this.wave++;
     const restore = this.restoreOnWave && this.wave > 0;
     if (restore) for (const u of this.units) if (u.side === 'A') { u.alive = true; u.hp = u.maxHp; u.st = []; for (const s of u.skills) s.cd = 0; if (u.maxMp > 0) u.mp = u.maxMp; }
+    if (restore && this.bannerResults) {
+      this.bannerStart = this.turns;
+      for (const u of this.units) if (u.side === 'A') {
+        this.syncHp(u); u.hp = u.maxHp; u.tm = Math.floor(this.rand() * 200);
+        u.enrage = 0; u.phase = 0; delete u.pAtk; delete u.pWeak; delete u.pt;
+      }
+      this.calm = {};
+    }
     const ids = this.waves[this.wave].map((t, i) => this.addUnit(t, 'B', i).id);
     this.events.push({ t: 'wave', n: this.wave, of: this.waves.length, ids, restore });
   }
@@ -179,6 +192,13 @@ export class Battle {
       this.endTurn(u);
     }
     while (!this.over && !this.pending) {
+      // Tamamlanan son hamle (DOT/CC dahil) önce sonuçlanır. Eski kayıtların motor davranışı değişmez.
+      if (this.bannerResults) {
+        const budget = Math.floor((this.wave + 1) * this.turnCap / this.waves.length) - Math.floor(this.wave * this.turnCap / this.waves.length);
+        if (this.turns - this.bannerStart >= budget) { this.finishBannerPoint(this.bannerTimeoutWinner()); continue; }
+      } else if (this.turns >= this.turnCap && (this.drawOnCap || this.v >= 11)) {
+        this.finish(this.drawOnCap ? 'D' : 'B'); break;
+      }
       const u = this.nextActor();
       if (!u) break;
       if (!this.startTurn(u)) { if (u.alive) this.endTurn(u); continue; }
@@ -252,7 +272,7 @@ export class Battle {
       }
     }
     if (!u.alive) { this.settle(); return false; }
-    if (this.turns >= this.turnCap) { this.finish('B'); return false; }
+    if (!this.bannerResults && !this.drawOnCap && this.turns >= this.turnCap) { this.finish('B'); return false; }
     // v10 Ahır yoldaşı: sahibinin her `every`. turunda (kendi tur sayısı) destek hamlesi; sersemlemiş olsa da işler
     if (u.pet && this.v >= 10) { u.pt = (u.pt || 0) + 1; if (u.pt % u.pet.every === 0) { this.petMove(u); if (this.over || !u.alive) return false; } }
     if (u.boss && this.enrageTurn && this.turns > this.enrageTurn) { u.enrage++; ev.enrage = u.enrage; }
@@ -393,6 +413,7 @@ export class Battle {
     Object.assign(b, this);
     b.units = this.units.map(x => ({ ...x, st: x.st.map(y => ({ ...y })), skills: x.skills.map(k => ({ ...k })) }));
     b.events = []; b.kills = [...this.kills]; b.rand = () => 0.5; b.pending = null;
+    if (this.bannerResults) b.bannerResults = [...this.bannerResults];
     if (this.bdw) b.bdw = { ...this.bdw, pts: { ...this.bdw.pts }, dmg: { ...this.bdw.dmg } };
     return b;
   }
@@ -416,6 +437,7 @@ export class Battle {
       for (const x of a.st) { const I = STATUS[x.s]; if (!I) continue; if (I.good) v += (x.s === 'shield' ? Math.min(0.6, x.v / a.maxHp) : 0.1) * Math.min(3, x.t); else v -= (I.cc ? 0.4 : 0.12) * Math.min(3, x.t); }
       v += (a.tm / TM_FULL) * 0.2;
     }
+    if (b.bannerResults) v += 50 * (b.bannerResults.filter(x => x === side).length - b.bannerResults.filter(x => x !== side && x !== 'D').length);
     if (b.over === side) v += 50; else if (b.over) v -= 50;
     return v + (low < 0.3 ? -0.5 : 0);
   }
@@ -739,10 +761,37 @@ export class Battle {
     for (const u of this.units) if (u.hpb || u.hpd || u.st.some(y => y.s === 'hpUp' || y.s === 'hpDown')) this.syncHp(u);
     if (this.over) return;
     if (this.bdw) { if (this.bdw.monDown) this.finish(this.bdwWinner(true)); return; } // anıt savaşında taraflar dirilir: yok olma bitirmez
+    if (this.bannerResults) {
+      const a = this.alive('A').length, b = this.alive('B').length;
+      if (!a || !b) this.finishBannerPoint(a ? 'A' : b ? 'B' : 'D');
+      return;
+    }
     if (!this.alive('A').length) return this.finish('B');
     if (!this.alive('B').length) {
       if (this.wave + 1 < this.waves.length) this.spawnWave();
       else this.finish('A');
+    }
+  }
+  bannerTimeoutWinner() {
+    // Süre dolarsa iki takımın ortalama kalan can yüzdesi karşılaştırılır; ölü kahraman 0 sayılır.
+    const score = side => {
+      const team = this.units.filter(u => u.side === side && (side === 'A' || u.wave === this.wave));
+      return team.reduce((n, u) => n + (u.alive ? Math.max(0, u.hp) / Math.max(1, u.maxHp) : 0), 0) / Math.max(1, team.length);
+    };
+    const a = score('A'), b = score('B');
+    return Math.abs(a - b) <= 1e-9 ? 'D' : a > b ? 'A' : 'B';
+  }
+  finishBannerPoint(w) {
+    this.bannerResults = [...this.bannerResults, w];
+    this.events.push({ t: 'bannerPoint', n: this.wave, winner: w });
+    if (this.wave + 1 < this.waves.length) {
+      // Kalan rakipler silinir; zaman aşımı veya mağlubiyet sahte öldürme üretmez.
+      for (const u of this.alive('B')) { u.alive = false; u.hp = 0; u.st = []; }
+      this.spawnWave();
+    } else {
+      const a = this.bannerResults.filter(x => x === 'A').length;
+      const b = this.bannerResults.filter(x => x === 'B').length;
+      this.finish(a >= 2 ? 'A' : b >= 2 ? 'B' : 'D');
     }
   }
   finish(w) { this.over = w; this.pending = null; this.events.push({ t: 'end', winner: w }); }
@@ -756,6 +805,7 @@ export class Battle {
       hpFrac: (() => { const a = this.units.filter(u => u.side === 'A'), mx = a.reduce((s, u) => s + u.maxHp, 0); return mx ? Math.round(1000 * a.reduce((s, u) => s + (u.alive ? Math.max(0, u.hp) : 0), 0) / mx) / 1000 : 0; })(),
       bossDamage: boss ? 1 - boss.hp / boss.maxHp : 0,
       ...(this.bdw ? { bdw: { pts: { ...this.bdw.pts }, dmg: { ...this.bdw.dmg }, round: this.bdw.round, monDown: this.bdw.monDown } } : {}),
+      ...(this.bannerResults ? { bannerResults: [...this.bannerResults] } : {}),
       ...this.potsUsed(),
     };
   }

@@ -9,7 +9,6 @@ import { SKILLS, describe, pathSkills } from '../shared/skills.js';
 import { PATH, PATHS, pathsOf, pathOf, pathFee, specPoints } from '../shared/paths.js';
 import { WEAPON_CLASS } from '../shared/items.js';
 import { unlockedSkills, LOADOUT_ACTIVES } from '../shared/hero.js';
-import { MASTERY } from '../shared/mastery.js';
 import { clsOf, mainId } from '../shared/roster.js';
 import { svg, ri } from './icons.js';
 import { skillIcon } from './skill-icons.js';
@@ -22,7 +21,7 @@ const yico = (S2, cls = '') => `<span class="sico ${S2.type === 'passive' ? 'pas
 const sigil = k => SKILLS[`${k}_m`] || pathSkills(k)[0];
 const kindOf = S2 => (S2.pm ? 'Usta' : S2.type === 'passive' ? 'Pasif' : 'Aktif');
 // Yeteneğin açılma koşulu (tablodan): seviye ya da Usta Sınavı
-const needOf = (S2, cls) => (S2.pm ? `Sv. ${MASTERY.unlock} · ${S2.mreq} ustalık puanı` : `${(S2.req ?? S2.plv)} uzmanlık puanı`);
+const needOf = (S2, cls) => (S2.pm ? 'Kullanım dışı' : `${(S2.req ?? S2.plv)} uzmanlık puanı`);
 // Satır notu: tür ve koşul (usta yeteneğinde koşulun kendisi türü de söyler)
 const noteOf = (S2, cls) => (S2.pm ? needOf(S2, cls) : `${kindOf(S2)} · ${needOf(S2, cls)}`);
 const feeText = fee => (fee > 0 ? `${fmt(fee)} akçe` : 'bedelsiz');
@@ -35,7 +34,7 @@ export function pathLockNote(hid, S2) {
   if (S.lvl < PATH.level) return `Uzmanlık yolu ${PATH.level}. seviyede seçilir.`;
   if (!mine) return 'Önce bir uzmanlık yolu seç.';
   if (S2.path !== mine) return `Bu yetenek ${PATHS[S2.path].name} yolunun. Kahramanın yolu: ${PATHS[mine].name}.`;
-  return S2.pm ? `${MASTERY.unlock}. seviyede, ustalık ağacına ${S2.mreq} puan verince açılır.` : `${TREES[PATHS[mine].tree].name} ağacına ${(S2.req ?? S2.plv)} puan verince açılır (şu an ${specPoints(h)}).`;
+  return S2.pm ? 'Bu yetenek artık kullanılmıyor.' : `${TREES[PATHS[mine].tree].name} ağacına ${(S2.req ?? S2.plv)} puan verince açılır (şu an ${specPoints(h)}).`;
 }
 // Savaş düzenindeki yol pasifi yuvası (ui-party.js düzen satırına ekler)
 export function pathSlot(hid) {

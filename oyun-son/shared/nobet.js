@@ -81,8 +81,8 @@ export function partiesOf(doc, bots) {
 // partisindeki yapaylar payın yarısını taşır (öbür yarısı oyuncunun). Yalnız yapaylardan oluşan son parti 8. dakikada düşer.
 const botFrac = (m, sp) => Math.min(1, m * sp / 12.5);
 export function stateOf(doc, now, bots) {
-  const m = minuteOf(doc.start, now), P = partiesOf(doc, bots), total = NOBET.waves - 1; // son dalga Lav Yürek
-  const base = total * NOBET.share, allBot = P.filter(g => g.members.every(x => x.bot)), doomed = bots && allBot.length > 1 ? allBot.at(-1).id : -1;
+  const m = Math.min(NOBET.runMin, minuteOf(doc.start, doc.end ? Math.min(now, doc.end) : now)), P = partiesOf(doc, bots), total = NOBET.waves - 1; // son dalga Lav Yürek
+  const base = Math.min(total * NOBET.share, total / Math.max(1, P.length)), allBot = P.filter(g => g.members.every(x => x.bot)), doomed = bots && allBot.length > 1 ? allBot.at(-1).id : -1;
   for (const g of P) {
     g.lost = 0; g.hw = 0; g.dmg = 0; g.allBot = g.members.every(x => x.bot);
     g.sp = g.members.filter(x => x.bot).reduce((a, x) => a + x.sp, 0) / Math.max(1, g.members.filter(x => x.bot).length) || 1;
@@ -108,7 +108,7 @@ export function stateOf(doc, now, bots) {
   const buffs = Math.max(doc.buffs, bots ? NOBET.buffAt.filter(t => m >= t + 0.75).length : 0);
   const quotasDone = alive.length > 0 && alive.every(g => g.ok);
   const won = !!doc.boss && quotasDone, lost = !won && (alive.length === 0 || now >= doc.start + RUN);
-  return { m, P, waves, buffs, quotasDone, bossReady: quotasDone || m >= NOBET.bossAt, won, lost, over: won || lost };
+  return { m, P, waves, buffs, quotasDone, bossReady: !doc.boss && (quotasDone || m >= NOBET.bossAt), won, lost, over: won || lost };
 }
 export const partyOf = (S, pid) => S.P.find(g => g.members.some(x => x.id === String(pid))) || null;
 export function view(doc, now, pid, bots, slot) {
@@ -134,21 +134,32 @@ export function chestFor(doc, now, pid, bots) {
 // Bir savaşın sonucunu nöbete yazar: dalga ve kayıp PARTİNİN hanesine (bir kez), hasar katılan oyunculara eşit
 // R: { w, d, lost, guard, boss } · pids: savaşı oynayan gerçek oyuncular
 export function credit(d, ctx, partyId, pids, R) {
+  // Etkinlik sonucu kesinleşmişse veya aynı boss daha önce sayılmışsa tekrar etkinlik puanı yazma.
+  if (d.end || (R.boss && d.boss)) return false;
   d.pw ||= {}; d.pl ||= {};
-  if (partyId != null) { d.pw[partyId] = (d.pw[partyId] || 0) + R.w; if (R.lost) d.pl[partyId] = (d.pl[partyId] || 0) + 1; }
+  if (partyId != null) { d.pw[partyId] = (d.pw[partyId] || 0) + (R.boss ? 0 : R.w); if (R.lost) d.pl[partyId] = (d.pl[partyId] || 0) + 1; }
   for (const k of pids) { const me = d.by[k] || (d.by[k] = { d: 0, w: 0, lost: 0 }); me.d += Math.round(R.d / pids.length); me.w += R.w; if (R.lost) me.lost++; }
-  if (R.guard) d.buffs = Math.min(NOBET.buffAt.length, stateOf(d, ctx.now, ctx.bots).buffs + 1);
+  if (R.guard) d.buffs = Math.max(d.buffs, Math.min(NOBET.buffAt.filter(at => minuteOf(d.start, ctx.now) >= at).length, stateOf(d, ctx.now, ctx.bots).buffs + 1));
   if (R.boss) d.boss = 1;
+  return true;
 }
 // ---------- Dünya işlemleri (world.js'e eklenir) ----------
 export const getNobet = async (ctx, slot) => { const r = await ctx.store.get('nobet', slot.key); return r ? { doc: r.doc, ver: r.ver } : { doc: newDoc(slot.br, slot.start), ver: null }; };
-export function nobetWorld({ put }) {
+export function nobetWorld({ put, closeDeadline }) {
   const get = async (ctx, slot) => { const r = await ctx.store.get('nobet', slot.key); return r ? { doc: r.doc, ver: r.ver } : { doc: newDoc(slot.br, slot.start), ver: null }; };
+  const finalize = async (ctx, key, G) => {
+    if (G.ver == null || G.doc.end) return;
+    if (ctx.now >= G.doc.start + RUN) {
+      if (await closeDeadline(ctx, key, G.doc)) put(ctx, 'nobet', key, G.doc, G.ver);
+    } else if (stateOf(G.doc, ctx.now, ctx.bots).over) {
+      G.doc.end = ctx.now; put(ctx, 'nobet', key, G.doc, G.ver);
+    }
+  };
   const mySlot = (p, now) => { const N = p.nobet; if (N && !N.left && now < N.start + RUN + 6 * HOUR) return slotAt(N.br, N.start, now); return slotOf(brOf(p.lvl), now); };
   async function after(ctx, p, action, result) {
     if (action?.type !== 'battle.finish' || result?.mode !== 'nobet' || !result.nobet || !p.nobet) return;
     const R = result.nobet, G = await get(ctx, { key: p.nobet.key, br: p.nobet.br, start: p.nobet.start }), d = G.doc;
-    if (d.end) return;
+    if (d.end || ctx.now >= d.start + RUN) return;
     const g0 = partyOf(stateOf(d, ctx.now, ctx.bots), ctx.pid);
     credit(d, ctx, g0?.id, [String(ctx.pid)], R);
     const S = stateOf(d, ctx.now, ctx.bots), g = partyOf(S, ctx.pid);
@@ -160,7 +171,7 @@ export function nobetWorld({ put }) {
   const HANDLERS = {
     async 'nobet.view'(ctx, p) {
       const slot = mySlot(p, ctx.now); if (!slot) return { br: null, min: NOBET.brackets.low.min };
-      const G = await get(ctx, slot), V = view(G.doc, ctx.now, ctx.pid, ctx.bots, slot);
+      const G = await get(ctx, slot); await finalize(ctx, slot.key, G); const V = view(G.doc, ctx.now, ctx.pid, ctx.bots, slot);
       return { ...V, fee: NOBET.fee, got: p.nobet?.key === slot.key ? !!p.nobet.got : false, left: p.nobet?.key === slot.key ? !!p.nobet.left : false, chest: V.over && V.joined ? chestFor(G.doc, ctx.now, ctx.pid, ctx.bots) : null };
     },
     // Savaş kurulumu için güncel durum (Lav Yürek hazır mı, güçlendirme): kayda yazılır, savaşı başlatmadan önce çağrılır
@@ -187,7 +198,7 @@ export function nobetWorld({ put }) {
     async 'nobet.claim'(ctx, p) {
       if (!p.nobet) fail('not-joined', 'Bu nöbete katılmadın.');
       if (p.nobet.got) fail('claimed', 'Sandığını aldın.');
-      const G = await get(ctx, { key: p.nobet.key }), C = chestFor(G.doc, ctx.now, ctx.pid, ctx.bots);
+      const G = await get(ctx, { key: p.nobet.key, br: p.nobet.br, start: p.nobet.start }); await finalize(ctx, p.nobet.key, G); const C = chestFor(G.doc, ctx.now, ctx.pid, ctx.bots);
       if (!C.chest) fail('no-chest', C.why);
       p.nobet.got = 1;
       return { chest: C.chest, name: NOBET.chests[C.chest].name, rank: C.rank, of: C.of, loot: grantAll(p, NOBET.chests[C.chest].give) };

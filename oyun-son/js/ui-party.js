@@ -8,7 +8,6 @@ import { SKILLS, describe, treeSkills, classSkills, BASIC, pathSkills } from '..
 import { SLOTS, itemBase, setsOf, SET_PIECES, fmtSetFx } from '../shared/items.js';
 import { heroStats, power, statPointsFree, skillPointsFree, unlockedSkills, equippedIds, ownerOf, itemOf, treeOf, LOADOUT_ACTIVES, heroItemLevel, itemLevel, gearItems, statTotals } from '../shared/hero.js';
 import { clsOf, mainId } from '../shared/roster.js';
-import { MASTERY, MASTERY_KEYS, masteryOf, masteryOpen, masteryFree, masterySpent, heroMastery, nodeText } from '../shared/mastery.js';
 import { svg, ri } from './icons.js';
 import { coefSheet, subSection, setSection, cmpLine, subTotals, fmtSubTot, SUB_TIP } from './esya-parts.js';
 import { skillIcon } from './skill-icons.js';
@@ -20,18 +19,18 @@ import { ytView } from './ui-yetenek.js'; // 19 Kas gece: yetenek ağacı görü
 const PV = { sub: 'eq', slot: null, sk: {} }; // sub: açık bölüm · sk: yetenek görünümü ('tree' ağaçlar · 'path' uzmanlık yolu)
 export const HID = () => mainId(S); // karakterin tek kahramanı
 const nameOf = () => S.name;
-const SUBS = ['eq', 'skill', 'stat', 'mst', 'unvan'];
-const subTabs = hid => { const sp = statPointsFree(S, hid), kp = skillPointsFree(S, hid), mf = masteryOpen(S) ? masteryFree(S, S.heroes[hid]) : 0;
-  return [{ id: 'eq', label: 'Karakter', small: 'Ekipman, nitelik, envanter', icon: 'party', dot: sp > 0 }, { id: 'skill', label: `Yetenek${kp ? ` (${kp})` : ''}`, small: pathPending(hid) ? 'Yol seçilmedi' : 'Ağaç ve yol', icon: 'skills', dot: kp > 0 }, { id: 'mst', label: `Ustalık${mf ? ` (${mf})` : ''}`, small: `${MASTERY.unlock}. seviyeden`, icon: 'trophy' }, { id: 'unvan', label: 'Unvan', small: 'Başarım unvanları', icon: 'crown' }]; }; // Aşama 5: Unvan sekmesi (ui-kalicilik.js titlesHtml) // 19 Kas gece: Nitelik bölümü Karakter görünümüne katıldı (sekme 'stat' de Karakter'i açar) };
+const SUBS = ['eq', 'skill', 'stat', 'unvan'];
+const subTabs = hid => { const sp = statPointsFree(S, hid), kp = skillPointsFree(S, hid);
+  return [{ id: 'eq', label: 'Karakter', small: 'Ekipman, nitelik, envanter', icon: 'party', dot: sp > 0 }, { id: 'skill', label: `Yetenek${kp ? ` (${kp})` : ''}`, small: pathPending(hid) ? 'Yol seçilmedi' : 'Ağaç ve yol', icon: 'skills', dot: kp > 0 }, { id: 'unvan', label: 'Unvan', small: 'Başarım unvanları', icon: 'crown' }]; }; // Aşama 5: Unvan sekmesi (ui-kalicilik.js titlesHtml) // 19 Kas gece: Nitelik bölümü Karakter görünümüne katıldı (sekme 'stat' de Karakter'i açar) };
 // d.tab: açılacak bölüm (eq · skill · stat · mst); verilmezse en son bakılan · d.back: geri düğmesinin işlemi
 ACT.party = d => {
-  const tab = SUBS.includes(d?.tab) ? d.tab : PV.sub;
+  const tab = d?.tab === 'mst' ? 'eq' : SUBS.includes(d?.tab) ? d.tab : SUBS.includes(PV.sub) ? PV.sub : 'eq';
   PV.sub = tab;
   openWin({ title: 'Karakter', tab: tab === 'stat' ? 'eq' : tab, tabs: subTabs(HID()), tabsFn: () => subTabs(HID()), back: (typeof d?.back === 'string' && d.back) || undefined, render: renderParty, onTab: t => { PV.slot = null; PV.sub = t; winTitle(t); } });
   winTitle(tab);
 };
 // Pencere başlığı sekmeye göre: Karakter / Yetenek / Ustalık / Unvan (pencere kimliği ve sekme çubuğu 'Karakter' olarak kalır)
-const SUB_TITLE = { eq: 'Karakter', stat: 'Karakter', skill: 'Yetenek', mst: 'Ustalık', unvan: 'Unvan' };
+const SUB_TITLE = { eq: 'Karakter', stat: 'Karakter', skill: 'Yetenek', unvan: 'Unvan' };
 const winTitle = t => { const h = document.querySelector('#win header h2'); if (h) h.textContent = SUB_TITLE[t] || 'Karakter'; };
 ACT.karakter = ACT.party;
 ACT.sub = d => ACT.party({ tab: d.id });
@@ -52,32 +51,6 @@ function doll(hid) {
     <div class="dmid">${heroArt(hid, 'dimg')}${slot('helm', 'dtop')}<div class="dbot">${slot('legs')}${slot('boots')}</div></div>
     <div class="dcol">${DOLL_R.map(s => slot(s)).join('')}</div></div>`;
 }
-// ---------- Ustalık (mastery.js): 60. seviyeden sonra kahramanın kendi ağacı ----------
-function partyMastery(hid) {
-  const h = S.heroes[hid], M = masteryOf(S), open = masteryOpen(S), free = open ? masteryFree(S, h) : 0, r = heroMastery(h), spent = masterySpent(h);
-  const need = MASTERY.need(M.lvl), maxed = M.lvl >= MASTERY.maxLvl;
-  const top = open ? `<div class="mst-head"><span class="mst-lv"><small>Ustalık</small><b>${M.lvl}</b><small>/ ${MASTERY.maxLvl}</small></span>
-      <div class="grow"><b>${maxed ? 'En yüksek ustalık seviyesi' : `Sonraki seviye: %${Math.floor(100 * M.xp / need)}`}</b><div class="pbar"><i style="width:${maxed ? 100 : Math.min(100, 100 * M.xp / need)}%"></i></div>
-      <span class="mut">Her ustalık seviyesi 1 puan verir. Savaşlardan kazandığın deneyim ustalığa da yazılır.</span></div>
-      <div class="mst-pts"><b>${free}</b><small>puan</small></div></div>`
-    : `<div class="hint">${ri('lock')} <b>Ustalık ${MASTERY.unlock}. seviyede açılır</b> (şu an Sv. ${S.lvl}). O seviyeden sonra kazandığın deneyim ustalık seviyeni yükseltir; her seviye bir puan verir.</div>`;
-  const cards = MASTERY_KEYS.map(k => { const N = MASTERY.nodes[k], n = r[k] || 0, full = n >= N.max, ok = open && free > 0 && !full;
-    return `<div class="mst-c ${n ? 'on' : ''} ${full ? 'full' : ''}">${ri(N.icon)}<div class="grow"><b>${N.name}</b><small>${n ? nodeText(k, n) : `Kademe başına ${nodeText(k, 1).replace('+', '+')}`}</small>
-      <span class="mst-pips">${Array.from({ length: N.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span></div>
-      <button class="btn sm ${ok ? 'green' : ''}" data-a="mstUp" data-k="${k}" ${ok ? '' : 'disabled'}>${full ? 'Tam' : '+1'}</button></div>`; }).join('');
-  const reset = open && spent ? `<div class="mbtns" style="justify-content:flex-start"><button class="btn sm" data-a="mstReset">Puanları geri al (${fmt(MASTERY.resetCost * M.lvl)} akçe)</button></div>` : '';
-  return `${top}<div class="mst-grid ${open ? '' : 'lock'}">${cards}</div>${reset}${masterSkills(hid)}`;
-}
-// Usta ağacı: 60. seviyede açılan usta yetenekleri; ustalık ağacına verilen puan sırayla açar (skills.js MREQ)
-function masterSkills(hid) {
-  const cls = clsOf(S, hid), h = S.heroes[hid], path = pathOf(h), open = unlockedSkills(S, hid), spent = masteryOpen(S) ? masterySpent(h) : 0;
-  const list = Object.values(SKILLS).filter(s => s.cls === cls && (s.master || (s.pm && s.path === path))).sort((a, b) => a.mreq - b.mreq);
-  return `<div class="tree" style="margin-top:8px"><h4>Usta yetenekleri<span>ustalık puanı: ${spent}</span></h4><p class="mut">${MASTERY.unlock}. seviyede açılır. Ustalık ağacına verdiğin puanlar usta yeteneklerini sırayla açar${path ? '' : '; uzmanlığının usta yeteneği için önce uzmanlık seç'}.</p>
-    ${list.map(S2 => { const ok = open.includes(S2.id), on = h.act.includes(S2.id); return `<button class="node ${ok ? '' : 'lock'} ${on ? 'on' : ''}" data-a="skill" data-id="${S2.id}">${sico(S2)}<span><b>${S2.name}${S2.pm ? ` · ${PATHS[path].role}` : ''}</b>${describe(S2)}</span><small>${on ? 'Düzende' : ok ? 'Açık' : `${S2.mreq} puan`}</small></button>`; }).join('')}</div>`;
-}
-ACT.mstUp = d => doAct('mastery.up', { hero: HID(), k: d.k });
-ACT.mstReset = () => confirmBox('Ustalık puanlarını geri al', `Ustalık puanların boşa çıkar; yeniden dağıtabilirsin. Bedeli ${fmt(MASTERY.resetCost * masteryOf(S).lvl)} akçe.`, async () => { const r = await doAct('mastery.reset', { hero: HID() }); if (r) toast(`${r.refunded} ustalık puanı geri alındı.`); }, 'Geri al');
-
 function renderParty(tab) {
   const hid = HID();
   if (!S.heroes[hid]) return '<p class="mut">Karakter bulunamadı.</p>';
@@ -88,7 +61,6 @@ function renderParty(tab) {
   const head = `<div class="chx-band"><span class="chx-crest">${ri(CI)}</span><div class="chx-id"><small>${esc(C.name)}${P0 && PATHS[P0] ? ` · ${esc(PATHS[P0].role)}` : ''}</small><b>${esc(S.name)}</b></div>
     <div class="chx-pills"><span><small>Seviye</small><b>${S.lvl}</b></span><span><small>Güç</small><b>${fmt(power(st0))}</b></span><span><small>Eşya Sv.</small><b>${heroItemLevel(S, hid)}</b></span></div></div>`;
   if (PV.sub === 'skill') return (PV.sk[hid] || (pathPending(hid) ? 'path' : 'tree')) === 'tree' ? ytView(hid) : `<div class="chx">${head}${partySkill(hid)}</div>`;
-  if (PV.sub === 'mst') return `<div class="chx">${head}${partyMastery(hid)}</div>`;
   if (PV.sub === 'unvan') return `<div class="chx chx-unvan">${head}${hooks.titlesHtml?.() || ''}</div>`;
   return kxView(hid); // eski görünüm (doll + partyEq/partyStat) yedek olarak duruyor
 }
@@ -155,7 +127,7 @@ ACT.skillReset = () => confirmBox('Yetenekleri sıfırla', `${rsCost('skill')} a
 ACT.skill = d => {
   if (!d || !SKILLS[d.id]) return;
   const hid = HID(), h = S.heroes[hid], S2 = SKILLS[d.id];
-  if (!unlockedSkills(S, hid).includes(d.id)) return toast(S2.master || S2.pm ? `${MASTERY.unlock}. seviyede, ustalık ağacına ${S2.mreq} puan verince açılır.` : S2.path ? pathLockNote(hid, S2) : S2.lvl ? `${S2.lvl}. seviyede açılır.` : !specTrees(clsOf(S, hid), S.lvl >= PATH.level ? pathOf(S.heroes[hid]) : null).includes(S2.tree) ? 'Bu ağaç seçtiğin uzmanlığa ait değil.' : `Bu ağaca ${S2.req} puan gerekli.`);
+  if (!unlockedSkills(S, hid).includes(d.id)) return toast(S2.master || S2.pm ? 'Bu yetenek artık kullanılmıyor.' : S2.path ? pathLockNote(hid, S2) : S2.lvl ? `${S2.lvl}. seviyede açılır.` : !specTrees(clsOf(S, hid), S.lvl >= PATH.level ? pathOf(S.heroes[hid]) : null).includes(S2.tree) ? 'Bu ağaç seçtiğin uzmanlığa ait değil.' : `Bu ağaca ${S2.req} puan gerekli.`);
   let act2 = [...h.act], pas = h.pas, ppas = h.ppas ?? null;
   if (S2.type === 'passive') return toast('Pasif yetenek: açıldığı için her zaman etkin, düzene alınmaz.');
   if (act2.includes(d.id)) act2 = act2.filter(x => x !== d.id);
