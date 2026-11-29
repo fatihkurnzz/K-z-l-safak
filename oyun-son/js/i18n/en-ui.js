@@ -16,8 +16,6 @@ export const EN_UI = {
   'Deneyim (XP)': 'Experience (XP)',
   'XP': 'XP',
   '+%15 XP ve +%15 Akçe kazancı': '+15% XP and +15% Akçe gain',
-  // ---- V51 K-03: geçici ad (js/terim.js) ----
-  'Şatom': 'Keep',
   // ---- V51 F-001: kayıt kurtarma kartı (ui-kayit.js) ----
   'Kayıt okunamadı': 'Save could not be read',
   'Kayıt dosyası bozulmuş görünüyor (yarım ya da hatalı veri).': 'The save file appears to be damaged (incomplete or invalid data).',

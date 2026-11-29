@@ -3,7 +3,6 @@ import { dailyBonusReady } from '../shared/meta.js';
 //  - meydanın ortasında Kapı (portal), çevresinde dokunulabilir binalar
 //  - sol üstte oyuncu kartı, altında üyelik şeridi, onun altında Menü ve Kapı kısayolu
 //  - sağ üstte kaynaklar, altta kısayol çubuğu (başta Sıralama, sonda Kervan), çubuğun üstünde sohbet şeridi
-import { TERIM } from './terim.js';
 import './sahne.js'; // 23 Kas: G4–G6 görselleri arkada yüklenir (--sc-* CSS değişkenleri)
 import { CAPITALS, capitalOf, dayKey } from '../shared/content.js';
 import { serverTag, serverEmblem } from './ui-sunucu.js';
@@ -68,7 +67,7 @@ const zaferAlindi = () => { const d = S?.zafer?.claimDay, t = now(); return d !=
 // ortadaki geçit başkente döndürür. Tüccar tezgâhının etiketi yoktur: önünde duran Tüccar Halvor'un etiketi onu açar (nolabel).
 export const CAPITAL = CAPITALS;
 // 19 Kas: Yemin Pazarı'nda da ışıklı geçit (Başkente dön) ve Karaborsa (ui-karaborsa.js)
-const CARSI = [{ id: 'gate', name: TERIM.satom, act: 'satom' }, { id: 'carsi', name: 'Başkente dön', act: 'goCapital', cls: 'portal' }, { id: 'karaborsa', name: 'Karaborsa', act: 'karaborsa' }, { id: 'yashka', name: 'Şaman Yashka', act: 'yashka' }, { id: 'pazar', name: 'Pazar', act: 'pazar', key: 'market' }, { id: 'tuccar', name: 'Tüccar', act: 'tuccar', nolabel: true }, { id: 'monument', name: 'Taş Yemini', act: 'monument' }, { id: 'pier', name: 'Balık Tut', act: 'balik' }]; // iskele: balık tutma (ui-balik.js) · Kader Çarkı yalnız başkentte
+const CARSI = [{ id: 'gate', name: 'Kapı', act: 'gateMenu' }, { id: 'carsi', name: 'Başkente dön', act: 'goCapital', cls: 'portal' }, { id: 'karaborsa', name: 'Karaborsa', act: 'karaborsa' }, { id: 'yashka', name: 'Şaman Yashka', act: 'yashka' }, { id: 'pazar', name: 'Pazar', act: 'pazar', key: 'market' }, { id: 'tuccar', name: 'Tüccar', act: 'tuccar', nolabel: true }, { id: 'monument', name: 'Taş Yemini', act: 'monument' }, { id: 'pier', name: 'Balık Tut', act: 'balik' }]; // iskele: balık tutma (ui-balik.js) · Kader Çarkı yalnız başkentte
 // 22 Kas (GPT "VAHRAN Haritalar"): 2B çarşıda dört satış noktası Tüccar'ın raflarına ve Pazar'ın takı süzgecine açılır;
 // ışınlanma kapısı (portal) yer seçimini açar. Pazar, Karaborsa, Şaman Yashka ve Balık Tut çarşıda kalır (yalnız yerleri değişti).
 const CARSI2 = [{ id: 'c_silah', name: 'Silah ve Kalkan', act: 'tcWeapons' }, { id: 'c_zirh', name: 'Zırh', act: 'tcArmors' }, { id: 'c_taki', name: 'Takı', act: 'tcJewels' },
@@ -93,7 +92,7 @@ ACT.npcKing = async () => { const k = kingOf(); if (!k) return; // 23 Kas (C8): 
   const { diyalog } = await import('./ui-diyalog.js'), orc = S.faction === 'ocak';
   diyalog({ kim: orc ? 'volgar' : 'edran', ad: k.name, unvan: orc ? 'Kragmir Kralı' : 'Elentha Kralı', halk: orc ? 'ocak' : 'sancak', satirlar: k.lines, svg: KING_SVG(k.color, orc), son: [{ t: 'Destan', a: 'gateDestan' }, { t: 'Emrindeyim', a: 'closeModal', ana: true }] }); };
 // Klan haritası: binalar klan penceresinin sekmelerini açar (ui-klan.js ACT.clan({ tab }))
-const KLAN = [{ id: 'gate', name: TERIM.satom, act: 'satom' }, { id: 'portal', name: 'Işınlanma Kapısı', act: 'portalMenu', cls: 'portal' }, { id: 'k_hq', name: 'Karargâh', tab: 'hq' }, { id: 'k_salon', name: 'Klan Salonu', tab: 'genel' },
+const KLAN = [{ id: 'gate', name: 'Kapı', act: 'gateMenu' }, { id: 'portal', name: 'Işınlanma Kapısı', act: 'portalMenu', cls: 'portal' }, { id: 'k_hq', name: 'Karargâh', tab: 'hq' }, { id: 'k_salon', name: 'Klan Salonu', tab: 'genel' },
   { id: 'k_gorev', name: 'Görev Panosu', tab: 'gorev' }, { id: 'k_dukkan', name: 'Klan Dükkânı', tab: 'dukkan' }, { id: 'k_sancak', name: 'Sancak Direği', tab: 'sancak' },
   { id: 'k_av', name: 'Oba Avı', tab: 'av' }, { id: 'k_hisar', name: 'Hisar', tab: 'hisar' }, { id: 'k_hazine', name: 'Klan Hazinesi', tab: 'hazine' }].map(b => b.tab ? { ...b, act: 'klanTab' } : b);
 hooks.placeName = () => PLACE.cur === 'carsi' ? 'Yemin Pazarı' : PLACE.cur === 'klan' ? 'Klan toprağı' : (CAPITAL[S.faction] || GAME.hub); // sonuç ekranının dönüş düğmesi (en son bulunulan yer)
@@ -124,10 +123,6 @@ ACT.gateMenu = () => { // 19 Kas: her yerde ve öğreticide de önce seçim penc
   ].join('')}</div></div>`, 'gatemenu');
 };
 ACT.gateGo = () => { closeModal(); ACT.gate(); };
-// K-03 (kullanıcı kararı 29.11): 2B haritalardaki eski Kapı yerinde Şatom; şimdilik hiçbir şey açmaz. PvE (Sefer), Meydan, Destan ve
-// klan toprağı kendi kalıcı yollarından açılır: SAVAŞ düğmesi (Sefer/Hızlı Av/Meydan/Şan Divanı), Işınlanma Kapısı, Destan düğmesi.
-// Eski 3B kasaba (?sehir=0 / dd_hub2d='0') SAVAŞ düğmesi taşımadığı için oradaki Kapı (BUILDINGS) seçim penceresini korur (kilitlenme olmasın).
-ACT.satom = () => {};
 // Işınlanma kapısı (22 Kas): her haritada bir tane; buradan olmayan, erişilebilen yerler seçilir (başkent yalnız kendi halkının,
 // klan toprağı yalnız klan üyesine)
 /** Işınlanma Kapısı (P26 O8): yer başına kit kartı (.k-card) — küçük harita önizlemesi + ad + kısa açıklama; bulunulan yer ve kilitli klan toprağı pasif. */
