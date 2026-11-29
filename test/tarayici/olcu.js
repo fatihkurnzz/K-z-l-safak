@@ -54,7 +54,12 @@ const EKRAN = only === 'yok' ? [] : only === 'hepsi' ? HEPSI : only.split(',');
       const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
       const ad = e => (e.id ? '#' + e.id : e.tagName.toLowerCase()) + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
       const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent.trim(), el = n.parentElement; if (!t || !el || !vis(el)) continue; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 10.95) out.add('YAZI ' + fs.toFixed(1) + 'px ' + ad(el) + ' «' + t.slice(0, 24) + '»'); }
-      for (const el of kok.querySelectorAll('button, [data-a], a[href], input, select')) { if (!vis(el) || el.disabled) continue; const r = el.getBoundingClientRect(); if (r.width < 44 || r.height < 44) out.add('HEDEF ' + Math.round(r.width) + '×' + Math.round(r.height) + ' ' + ad(el) + (el.dataset.a ? '[' + el.dataset.a + ']' : '')); }
+      for (const el of kok.querySelectorAll('button, [data-a], a[href], input, select')) { if (!vis(el) || el.disabled) continue; const r = el.getBoundingClientRect(); if (r.width >= 44 && r.height >= 44) continue;
+        // gerçek isabet: saydam ::after genişletmeleri dahil; merkezden ±21 px'te dokunuş bu öğeye (ya da içine) düşüyor mu
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2, vur = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); };
+        const yatay = r.width >= 44 || (vur(cx - 21, cy) && vur(cx + 21, cy)), dikey = r.height >= 44 || (vur(cx, cy - 21) && vur(cx, cy + 21));
+        if (!vur(cx, cy)) continue; // üstü başka katmanla örtülü (görünmez): sayılmaz
+        if (!yatay || !dikey) out.add('HEDEF ' + Math.round(r.width) + '×' + Math.round(r.height) + ' ' + ad(el) + (el.dataset.a ? '[' + el.dataset.a + ']' : '')); }
       for (const el of kok.querySelectorAll('nav.tabs button, .sub button')) { if (!vis(el)) continue; const b = el.querySelector('b') || el; const lh = parseFloat(getComputedStyle(b).lineHeight) || parseFloat(getComputedStyle(b).fontSize) * 1.3; if (b.getBoundingClientRect().height > lh * 1.6) out.add('KIRILMA ' + ad(el) + ' «' + b.textContent.trim().slice(0, 20) + '»'); }
       return [...out]; });
     const tr = await trTopla(); const sek = await p.evaluate(() => [...document.querySelectorAll('#win:not([hidden]) nav.tabs button')].map(x => x.dataset.id).filter(Boolean));

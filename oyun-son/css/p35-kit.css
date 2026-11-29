@@ -53,3 +53,12 @@ html.p35[data-faction] #win .yt-pts, html.p35[data-faction] #win .yt-pts b, html
 html.p35[data-faction] .ico .ivst, html.p35[data-faction] :is(#modal, #drawer, .drawer) small,
 html.p35[data-faction] :is(#win, #modal) .stars, html.p35[data-faction] #win .vs2-not,
 html.p35[data-faction] :is(#win, #modal) .in span { font-size: max(11px, 1em); }
+/* ===== V51 F-006 (880×406+): dokunma hedefi en az 44×44 (gerçek isabet ölçümü test/tarayici/olcu.js) =====
+   Akış içi satır ve düğmeler en az 44 px yükseklik; serbest simge düğmeleri saydam isabet alanıyla (görsel büyümez).
+   Yoğun ızgaralar (ekipman/çanta yuvaları, yetenek düğümleri) kullanıcı kararıyla korunur. */
+@media (min-width: 860px) {
+  html.p35[data-faction] :is(#win, #modal) :is(.btn.sm[data-a="cxItem"], [data-a="clanPage"], .chpin, .ql-row, .yt-btn, .yt-bb, .yt-cls, #mwTo, #promo, .kb-buy, .btn.sm[data-a^="ay"], .btn.sm[data-a^="dev"], .pp-ttl) { min-height: 44px; }
+  html.p35[data-faction] :is(#win, #modal) input[type="range"] { height: 44px; }
+  html.p35[data-faction] #win button.icm-goz::after, html.p35[data-faction] #modal button.pp-gear::after { content: ''; position: absolute; inset: -5px; }
+  html.p35[data-faction] #modal .box > .x.mx::after { inset: -8px; }
+}
