@@ -1,0 +1,554 @@
+[
+ {
+  "grup": "gecici_tekrar",
+  "id": "man_eating_tarantula",
+  "ad": "Yamyam Tarantula",
+  "dosya": "js/b2d-y2.js → tarantula",
+  "hata": "kendi çizimi yok; \"tarantula\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: tarantula)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "giant_golem",
+  "ad": "Dev Golem",
+  "dosya": "js/p26-savas-png.js → kul-lordu",
+  "hata": "eksik pozlar: saldiri, vurulma (savaşta bekleme pozu yerine kullanılıyor)",
+  "olcu": "448×448 RGBA WebP (iki evre)"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "giant_golem",
+  "ad": "Dev Golem",
+  "dosya": "js/p26-savas-png.js → kul-lordu",
+  "hata": "boss 2. evre çizimi yok (bekleme2/saldiri2/vurulma2); evre geçişinde aynı çizim kalıyor",
+  "olcu": "448×448 RGBA WebP (iki evre)"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "machairodus",
+  "ad": "Mahirodus",
+  "dosya": "js/b2d-y3.js → bozkir-kilic-disi",
+  "hata": "kendi çizimi yok; \"bozkir-kilic-disi\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: smilodon)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "troll_shaman",
+  "ad": "Trol Kamı",
+  "dosya": "js/b2d-y3.js → trol",
+  "hata": "kendi çizimi yok; \"trol\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: troll)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "troll_witch_doctor",
+  "ad": "Trol Otacısı",
+  "dosya": "js/b2d-y3.js → trol",
+  "hata": "kendi çizimi yok; \"trol\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: troll)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "half_troll_warrior",
+  "ad": "Yarı Trol Savaşçı",
+  "dosya": "js/b2d-y3.js → trol-savasci",
+  "hata": "kendi çizimi yok; \"trol-savasci\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: troll_warrior)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "troll_captain",
+  "ad": "Trol Yüzbaşı",
+  "dosya": "js/b2d-y3.js → kaya-trolu",
+  "hata": "kendi çizimi yok; \"kaya-trolu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: troll_berserker)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "half_troll_captain",
+  "ad": "Yarı Trol Yüzbaşı",
+  "dosya": "js/b2d-y3.js → trol-savasci",
+  "hata": "kendi çizimi yok; \"trol-savasci\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: troll_warrior)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "centaur_sniper",
+  "ad": "Sentor Keskin Nişancı",
+  "dosya": "js/b2d-y3.js → sentor-okcu",
+  "hata": "kendi çizimi yok; \"sentor-okcu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: centaur_archer)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "twin_ape",
+  "ad": "İkiz Maymun",
+  "dosya": "js/b2d-y3.js → maymun",
+  "hata": "kendi çizimi yok; \"maymun\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: ape)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "stegodon",
+  "ad": "Stegodon",
+  "dosya": "js/b2d-y3.js → mastodon",
+  "hata": "kendi çizimi yok; \"mastodon\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: mastodon)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "lycan",
+  "ad": "Likan",
+  "dosya": "js/b2d-y1.js → kurtadam",
+  "hata": "kendi çizimi yok; \"kurtadam\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: werewolf)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "loup_garou",
+  "ad": "Kurt Kılıklı",
+  "dosya": "js/b2d-y1.js → kurtadam",
+  "hata": "kendi çizimi yok; \"kurtadam\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: werewolf)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "specter",
+  "ad": "Hortlak",
+  "dosya": "js/b2d-y4.js → sis-hayaleti",
+  "hata": "kendi çizimi yok; \"sis-hayaleti\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: ghost_warrior)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "phantom",
+  "ad": "Hayal",
+  "dosya": "js/b2d-y4.js → hayalet",
+  "hata": "kendi çizimi yok; \"hayalet\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "shadow",
+  "ad": "Gölge",
+  "dosya": "js/b2d-y4.js → yas-ruhu",
+  "hata": "kendi çizimi yok; \"yas-ruhu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wraith)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "red_ghost",
+  "ad": "Kızıl Hayalet",
+  "dosya": "js/b2d-y4.js → hayalet",
+  "hata": "kendi çizimi yok; \"hayalet\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "wandering_spectre",
+  "ad": "Gezgin Hortlak",
+  "dosya": "js/b2d-y4.js → sis-hayaleti",
+  "hata": "kendi çizimi yok; \"sis-hayaleti\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: ghost_warrior)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "shadow_spectre",
+  "ad": "Gölge Hortlak",
+  "dosya": "js/b2d-y4.js → yas-ruhu",
+  "hata": "kendi çizimi yok; \"yas-ruhu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wraith)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "mana_spectre",
+  "ad": "Mana Hortlağı",
+  "dosya": "js/b2d-y4.js → yas-ruhu",
+  "hata": "kendi çizimi yok; \"yas-ruhu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wraith)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "mage_ghost",
+  "ad": "Büyücü Hayalet",
+  "dosya": "js/b2d-y4.js → olu-buyucu",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "wandering_knight_ghost",
+  "ad": "Gezgin Şövalye Hayaleti",
+  "dosya": "js/b2d-y4.js → lanetli-sovalye",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "mana_predator",
+  "ad": "Mana Avcısı",
+  "dosya": "js/p26-savas-png.js → kadim",
+  "hata": "eksik pozlar: saldiri, vurulma (savaşta bekleme pozu yerine kullanılıyor)",
+  "olcu": "448×448 RGBA WebP (iki evre)"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "mana_predator",
+  "ad": "Mana Avcısı",
+  "dosya": "js/p26-savas-png.js → kadim",
+  "hata": "boss 2. evre çizimi yok (bekleme2/saldiri2/vurulma2); evre geçişinde aynı çizim kalıyor",
+  "olcu": "448×448 RGBA WebP (iki evre)"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "dark_soldier",
+  "ad": "Kara Asker",
+  "dosya": "js/b2d-y4.js → kul-muhafizi",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "black_guard",
+  "ad": "Kara Muhafız",
+  "dosya": "js/b2d-y4.js → kul-muhafizi",
+  "hata": "kendi çizimi yok; \"kul-muhafizi\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: dark_soldier)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "doom_soldier",
+  "ad": "Kıyamet Askeri",
+  "dosya": "js/b2d-y4.js → kul-muhafizi",
+  "hata": "kendi çizimi yok; \"kul-muhafizi\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: dark_soldier)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "shade_knight",
+  "ad": "Gölge Şövalye",
+  "dosya": "js/b2d-y4.js → kara-sovalye",
+  "hata": "kendi çizimi yok; \"kara-sovalye\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: dark_knight)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "shadow_knight",
+  "ad": "Karanlık Şövalye",
+  "dosya": "js/b2d-y4.js → lanetli-sovalye",
+  "hata": "kendi çizimi yok; \"lanetli-sovalye\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: wandering_knight_ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "dread_knight",
+  "ad": "Dehşet Şövalyesi",
+  "dosya": "js/b2d-y4.js → lanetli-sovalye",
+  "hata": "kendi çizimi yok; \"lanetli-sovalye\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wandering_knight_ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "doom_knight",
+  "ad": "Kıyamet Şövalyesi",
+  "dosya": "js/b2d-y4.js → kara-sovalye",
+  "hata": "kendi çizimi yok; \"kara-sovalye\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: dark_knight)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "revenge_knight",
+  "ad": "İntikam Şövalyesi",
+  "dosya": "js/b2d-y4.js → lanetli-sovalye",
+  "hata": "kendi çizimi yok; \"lanetli-sovalye\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wandering_knight_ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "death_wizard",
+  "ad": "Ölüm Büyücüsü",
+  "dosya": "js/b2d-y4.js → olu-buyucu",
+  "hata": "kendi çizimi yok; \"olu-buyucu\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: mage_ghost)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "screamer",
+  "ad": "Çığlıkçı",
+  "dosya": "js/b2d-y4.js → yas-ruhu",
+  "hata": "kendi çizimi yok; \"yas-ruhu\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: wraith)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "lamentation",
+  "ad": "Ağıtçı",
+  "dosya": "js/b2d-y4.js → yas-ruhu",
+  "hata": "kendi çizimi yok; \"yas-ruhu\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: wraith)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "death_mare",
+  "ad": "Ölüm Kısrağı",
+  "dosya": "js/b2d-y4.js → kabus-ati",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "dread_mare",
+  "ad": "Dehşet Kısrağı",
+  "dosya": "js/b2d-y4.js → gece-kisragi",
+  "hata": "kendi çizimi yok; \"gece-kisragi\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: shade_mare)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "lamia",
+  "ad": "Lamia",
+  "dosya": "js/b2d-y4.js → lamia",
+  "hata": "eksik pozlar: saldiri, vurulma (savaşta bekleme pozu yerine kullanılıyor)",
+  "olcu": "384×384 RGBA WebP (şeffaf zemin, sola bakan, ayaklar alt kenarda)"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "nightmare",
+  "ad": "Karabasan",
+  "dosya": "js/b2d-y4.js → kabus-ati",
+  "hata": "kendi çizimi yok; \"kabus-ati\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: death_mare)",
+  "olcu": "384×384 RGBA WebP × 3 poz (bekleme, saldırı, vurulma) + 128×128 RGBA portre"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "snake_queen",
+  "ad": "Yılan Kraliçe",
+  "dosya": "js/b2d-y4.js → snake_queen",
+  "hata": "eksik pozlar: saldiri, vurulma (savaşta bekleme pozu yerine kullanılıyor)",
+  "olcu": "384×384 RGBA WebP (şeffaf zemin, sola bakan, ayaklar alt kenarda)"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "red_dragon_hatchling",
+  "ad": "Kızıl Ejder Yavrusu",
+  "dosya": "js/b2d-yb.js → dragon_fire",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "448×448 RGBA WebP, 2 evre × (bekleme, saldırı, vurulma) + 128×128 portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "bone_dragon",
+  "ad": "Kemik Ejder",
+  "dosya": "js/b2d-yb.js → dragon_ice",
+  "hata": "kendi çizimi yok; \"dragon_ice\" çizimi renk çarpanıyla boyanarak kullanılıyor (sahibi: blue_dragon)",
+  "olcu": "448×448 RGBA WebP, 2 evre × (bekleme, saldırı, vurulma) + 128×128 portre"
+ },
+ {
+  "grup": "eksik_poz",
+  "id": "gold_dragon",
+  "ad": "Altın Ejder",
+  "dosya": "js/b2d-yb.js → dragon_lightning",
+  "hata": "eksik pozlar: saldiri, vurulma (savaşta bekleme pozu yerine kullanılıyor)",
+  "olcu": "448×448 RGBA WebP (iki evre)"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "gold_dragon",
+  "ad": "Altın Ejder",
+  "dosya": "js/b2d-yb.js → dragon_lightning",
+  "hata": "çizim yalnız bu kimliğe ait ama renk çarpanıyla boyanıyor (P34-06 kimlik sapması nedeniyle yeni poz kabul edilmedi)",
+  "olcu": "448×448 RGBA WebP, 2 evre × (bekleme, saldırı, vurulma) + 128×128 portre"
+ },
+ {
+  "grup": "gecici_tekrar",
+  "id": "red_dragon",
+  "ad": "Kızıl Ejder",
+  "dosya": "js/b2d-yb.js → dragon_fire",
+  "hata": "kendi çizimi yok; \"dragon_fire\" çizimi HİÇ DEĞİŞTİRİLMEDEN kullanılıyor (sahibi: red_dragon_hatchling)",
+  "olcu": "448×448 RGBA WebP, 2 evre × (bekleme, saldırı, vurulma) + 128×128 portre"
+ },
+ {
+  "grup": "kenar_kirpma",
+  "id": "sancak/buyucu-erkek",
+  "ad": "",
+  "dosya": "js/b2d-sancak.js → buyucu-erkek.saldiri-vurus",
+  "hata": "nesne tuval kenarına 0 px değiyor (sol): silah/pelerin ucu kesik görünebilir; 8 px iç boşluk gerekli",
+  "olcu": "384×512 RGBA WebP (aynı tuval, ayak çizgisi korunarak)"
+ },
+ {
+  "grup": "kenar_kirpma",
+  "id": "sancak/suikastci-erkek",
+  "ad": "",
+  "dosya": "js/b2d-sancak.js → suikastci-erkek.saldiri-vurus",
+  "hata": "nesne tuval kenarına 0 px değiyor (sağ): silah/pelerin ucu kesik görünebilir; 8 px iç boşluk gerekli",
+  "olcu": "384×512 RGBA WebP (aynı tuval, ayak çizgisi korunarak)"
+ },
+ {
+  "grup": "kenar_kirpma",
+  "id": "sancak/suikastci-kadin",
+  "ad": "",
+  "dosya": "js/b2d-sancak.js → suikastci-kadin.saldiri-vurus",
+  "hata": "nesne tuval kenarına 0 px değiyor (sağ): silah/pelerin ucu kesik görünebilir; 8 px iç boşluk gerekli",
+  "olcu": "384×512 RGBA WebP (aynı tuval, ayak çizgisi korunarak)"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "mana_predator",
+  "ad": "",
+  "dosya": "js/p26-savas-png.js → kadim.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "256×256 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "giant_golem",
+  "ad": "",
+  "dosya": "js/p26-savas-png.js → kul-lordu.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "256×256 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "werewolf,lycan,loup_garou",
+  "ad": "",
+  "dosya": "js/b2d-y1.js → kurtadam.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "tree_ghost_king",
+  "ad": "",
+  "dosya": "js/b2d-y2.js → agac-hayaleti-krali.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "lizardman_captain",
+  "ad": "",
+  "dosya": "js/b2d-y2.js → kertenkele-yuzbasi.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "kenar_kirpma",
+  "id": "lizardman_captain",
+  "ad": "",
+  "dosya": "js/b2d-y2.js → kertenkele-yuzbasi.saldiri",
+  "hata": "nesne tuval kenarına 0 px değiyor (sol): silah/pelerin ucu kesik görünebilir; 8 px iç boşluk gerekli",
+  "olcu": "448×448 RGBA WebP (aynı tuval, ayak çizgisi korunarak)"
+ },
+ {
+  "grup": "kenar_kirpma",
+  "id": "lizardman_captain",
+  "ad": "",
+  "dosya": "js/b2d-y2.js → kertenkele-yuzbasi.saldiri2",
+  "hata": "nesne tuval kenarına 0 px değiyor (sol): silah/pelerin ucu kesik görünebilir; 8 px iç boşluk gerekli",
+  "olcu": "448×448 RGBA WebP (aynı tuval, ayak çizgisi korunarak)"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "harpy_queen",
+  "ad": "",
+  "dosya": "js/b2d-y3.js → harpi-kralicesi.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "manticore",
+  "ad": "",
+  "dosya": "js/b2d-y3.js → mantikor.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "meganthereon",
+  "ad": "",
+  "dosya": "js/b2d-y3.js → megantereon.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "centaur_captain",
+  "ad": "",
+  "dosya": "js/b2d-y3.js → sentor-yuzbasi.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "troll_king",
+  "ad": "",
+  "dosya": "js/b2d-y3.js → trol-krali.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "bozdag",
+  "ad": "",
+  "dosya": "js/b2d-y4.js → adsiz.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "lich",
+  "ad": "",
+  "dosya": "js/b2d-y4.js → lic.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "erlik",
+  "ad": "",
+  "dosya": "js/b2d-y4.js → maresal-marven.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "death_knight",
+  "ad": "",
+  "dosya": "js/b2d-y4.js → olum-sovalyesi.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "devsolucan",
+  "ad": "",
+  "dosya": "js/b2d-yb.js → dev-solucan.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "kristalbekci",
+  "ad": "",
+  "dosya": "js/b2d-yb.js → kristal-muhafizi.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "karaduman",
+  "ad": "",
+  "dosya": "js/b2d-yb.js → kul-agasi-karadun.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ },
+ {
+  "grup": "hatali_alfa",
+  "id": "lavyurek",
+  "ad": "",
+  "dosya": "js/b2d-yb.js → lav-yurek.portre",
+  "hata": "portre alfa kanalsız (RGB, koyu dolu zemin); sıradan yaratık portreleri şeffaf kesim — çerçevede kare zemin görünüyor",
+  "olcu": "128×128 → 128×128 RGBA WebP, şeffaf zemin"
+ }
+]
