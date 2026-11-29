@@ -2,6 +2,12 @@
 
 Her tamamlanan iş, değişiklik, test sonucu ve devam noktası buraya eklenir (yeniden eskiden yeniye). Ayrıntılı oturum hafızası: `CLAUDE.md`.
 
+## 29.11 (gece) — V51 son Opus teknik görevi
+Girdi: KORANT_V51_OPUS_SON_TEKNIK_GOREVI + ortak ekler (scratchpad `v51g/`). Yapıldı: 39 özgün yaratık + 37 düzeltme (`8f0833d`), 18 müzik/22 ortam/48 SFX/36 NPC bağlama (aynı commit), teslim belgeleri `docs/v51-son/` (üç yönlü fark, yama kuru denemesi, Neon sözleşmesi). Testler: yaratık 420/420, ses 300/300, F-002 8/8, import 235/0.
+Kullanıcı kararıyla ATLANDI: tarayıcı testi (yazıldı, koşulmadı), F-004 39 metin, F-013 ölçüm, taşınabilir calistir.sh + tam regresyon.
+Kritik: depo shared/ ENGINE_V=11, ortak aday 18; A32 yamalarında 3 parça tutmuyor (rapor §5). Yayın: depo 595 dosya > 511 sınırı.
+Teslim ZIP: KORANT_V51_SON_OPUS_01..03of03 (scratchpad teslim-son/, kullanıcıya gönderildi).
+
 ## 29.11 (son) — teslim
 Toplu !important temizliği kullanıcı isteğiyle İPTAL (CSS değişmedi; araç test/css/). P35 başlık arma şeridi (`369ed21`), F-004 kalan 39, son koşu 17/17.
 Teslim: TESLIM_RAPORU.md + tools/teslim_paketle.py → KORANT_V51_TESLIM_XXofNN.zip (her biri <30 MB, bağımsız).
