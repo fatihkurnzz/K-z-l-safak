@@ -2,11 +2,11 @@
 // her işlem buradan shared/world.js dispatch ile, çevrimdışı deneme kipindeki AYNI kurallarla uygulanır.
 // Çalıştırma:  node sunucu/sunucu.mjs                       → bellek+dosya deposu (sunucu/veri/dunya.json), port 8080
 //              DATABASE_URL=postgres://… node sunucu/sunucu.mjs → PostgreSQL (çoklu sunucu: aynı veritabanına birden çok örnek)
-// Ortam: PORT, DATABASE_URL, DD_FILE, DD_BUILD (derleme kimliği; boşsa oyun dosyalarının özeti), DD_BOTS=0|1 (yapay dünya),
+// Ortam: PORT, DATABASE_URL, DD_FILE, DD_YEREL=1 (index değiştirilmez: yerel kayıtlı derleme), DD_BUILD (derleme kimliği; boşsa oyun dosyalarının özeti), DD_BOTS=0|1 (yapay dünya),
 //        DD_STATIC=0 (yalnız API), DD_SWEEP_MS (ortak oda süpürme aralığı).
 // Yanıt kodları: oyun kuralı reddi 200 + {ok:false, code} (olağan akış; konsolu kirletmez) · kimlik 401 · oturum/sürüm kilidi 409 · protokol 400/404/405/413 · fren 429 · beklenmeyen 500.
 // Gerçek ödeme KAPALI: /api/pay/* her zaman 'pay-off' döner. Geliştirici işlemleri (dev.*) sunucuda KAPALI (env.dev=false).
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import http from 'node:http'; import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { dispatch, sweepCoop } from '../oyun-son/shared/world.js';
 import { charOp, charCurrent, charList, CHAR_ACTIONS } from '../oyun-son/shared/account.js';
 import { GameError } from '../oyun-son/shared/util.js';
@@ -17,6 +17,14 @@ import * as AUTH from './auth.mjs';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'oyun-son');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary' };
 const BODY_MAX = 64 * 1024;
+const SIKISTIR = new Set(['.js', '.mjs', '.css', '.html', '.json', '.svg', '.txt']);
+const SK = new Map(); // anahtar: yol|kodlama → { m: mtimeMs, b: Buffer }
+function sikistir(f, st, enc) {
+  const k = f + '|' + enc, c = SK.get(k); if (c && c.m === st.mtimeMs) return c.b;
+  const raw = fs.readFileSync(f);
+  const b = enc === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : zlib.gzipSync(raw, { level: 9 });
+  SK.set(k, { m: st.mtimeMs, b }); return b;
+}
 
 // Derleme kimliği: oyun kurallarını taşıyan dosyaların özeti (shared/ + js/). Değişince açık sekmeler 'stale' kilidi alır.
 export function buildId(root = KOK) {
@@ -39,8 +47,10 @@ export function createServer(store, opts = {}) {
   const clock = opts.now || Date.now;
   const rand = () => crypto.randomInt(0, 2 ** 32) / 2 ** 32;
   const envOf = (req, extra = {}) => ({ now: clock(), rand, dev: false, bots: BOTS, guard: true, rules: BUILD, build: BUILD, cbuild: req.headers['x-dd-build'] || '', sid: String(req.headers['x-dd-session'] || '').slice(0, 40) || '', ...extra });
-  let indexHtml = null;
-  const index = () => indexHtml ??= fs.readFileSync(path.join(KOK, 'index.html'), 'utf8').replace('window.DD_LOCAL = true;', 'window.DD_LOCAL = false;');
+  let indexHtml = null, indexBr = null;
+  // DD_YEREL=1: index.html olduğu gibi (çevrimdışı/yerel kayıtlı derleme) — yalnız sıkıştırmalı statik barındırma ve ölçüm için
+  const YEREL = (opts.yerel ?? process.env.DD_YEREL ?? '0') === '1' || opts.yerel === true;
+  const index = () => indexHtml ??= (s => (YEREL ? s : s.replace('window.DD_LOCAL = true;', 'window.DD_LOCAL = false;')))(fs.readFileSync(path.join(KOK, 'index.html'), 'utf8'));
   const send = (res, status, obj, hdr = {}) => { const b = JSON.stringify(obj); res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(b), ...SEC, ...hdr }); res.end(b); };
   const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin' };
   const body = req => new Promise((ok, no) => { let n = 0; const parts = []; req.on('data', c => { n += c.length; if (n > BODY_MAX) { no(Object.assign(new GameError('too-large', 'İstek çok büyük.'), { status: 413 })); req.destroy(); } else parts.push(c); }); req.on('end', () => { if (!n) return ok({}); try { const j = JSON.parse(Buffer.concat(parts).toString('utf8')); ok(j && typeof j === 'object' && !Array.isArray(j) ? j : {}); } catch { no(Object.assign(new GameError('bad-json', 'Geçersiz istek.'), { status: 400 })); } }); req.on('error', no); });
@@ -88,12 +98,18 @@ export function createServer(store, opts = {}) {
     }
     if (!STATIC || (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { ok: false, code: 'not-found' });
     let rel; try { rel = decodeURIComponent(u.pathname); } catch { return send(res, 400, { ok: false }); }
-    if (rel === '/' || rel === '/index.html') { const b = index(); res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...SEC }); return res.end(req.method === 'HEAD' ? undefined : b); }
+    if (rel === '/' || rel === '/index.html') {
+      const br = /\bbr\b/.test(req.headers['accept-encoding'] || ''); const b = br ? (indexBr ??= zlib.brotliCompressSync(Buffer.from(index()))) : Buffer.from(index());
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', 'Vary': 'Accept-Encoding', 'Content-Length': b.length, ...(br ? { 'Content-Encoding': 'br' } : {}), ...SEC }); return res.end(req.method === 'HEAD' ? undefined : b); }
     const f = path.resolve(KOK, '.' + rel);
     if (!f.startsWith(KOK + path.sep) || /[\\/]_tasarim([\\/]|$)/.test(f) || /[\\/]\./.test(path.relative(KOK, f))) return send(res, 404, { ok: false, code: 'not-found' });
     fs.stat(f, (err, st) => {
       if (err || !st.isFile()) return send(res, 404, { ok: false, code: 'not-found' });
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': /sw\.js$/.test(f) ? 'no-cache' : 'public, max-age=300', ...SEC });
+      const ext = path.extname(f).toLowerCase(), hdr = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': /sw\.js$/.test(f) ? 'no-cache' : 'public, max-age=300', 'Vary': 'Accept-Encoding', ...SEC };
+      // F-013: metin türleri (JS, CSS, gömülü base64 paketleri) brotli/gzip ile; sıkıştırılmış hâl dosya+değişim zamanına göre bellekte saklanır
+      const enc = SIKISTIR.has(ext) && st.size > 1024 ? (/\bbr\b/.test(req.headers['accept-encoding'] || '') ? 'br' : /\bgzip\b/.test(req.headers['accept-encoding'] || '') ? 'gzip' : null) : null;
+      if (enc) { const buf = sikistir(f, st, enc); res.writeHead(200, { ...hdr, 'Content-Encoding': enc, 'Content-Length': buf.length }); return res.end(req.method === 'HEAD' ? undefined : buf); }
+      res.writeHead(200, { ...hdr, 'Content-Length': st.size });
       if (req.method === 'HEAD') return res.end();
       fs.createReadStream(f).pipe(res);
     });

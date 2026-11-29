@@ -221,7 +221,9 @@ ACT.shopBuy = async d => { const r = await doAct('shop.buy', { id: d.id }); if (
 // İlk Alım Paketi: oyun başladıktan kısa süre sonra ana ekranda bir kez açılır; kapatılırsa sağda bir simge kalır
 // ====================================================================================================================
 const raceOf = () => (S.faction === 'ocak' ? 'ork' : 'insan'); // ocak: Kragmir · sancak: Elentha
-const wpnImg = k => { const W = STARTER_WEAPONS[k]; return `<span class="kv-img">${ico({ b: 's:' + k, g: 2, p: 0 }, 'lg')}<img src="img/silah/${W.img}-${raceOf()}.webp" alt="${esc(W.name)}" loading="lazy" onerror="this.remove()"></span>`; };
+// V51 F-013: kartın görseli img/silah/*.webp; alttaki çerçeve yalnız yedek glif çizer (ico() burada 702 simgelik esya2 paketini, ≈5 MB, başkente varır varmaz indiriyordu)
+const wpnFrame = k => { const B = itemBase('s:' + k); return `<span class="ico it g2 lg"><span class="ig">${svg(B?.icon || 'sword')}</span></span>`; };
+const wpnImg = k => { const W = STARTER_WEAPONS[k]; return `<span class="kv-img">${wpnFrame(k)}<img src="img/silah/${W.img}-${raceOf()}.webp" alt="${esc(W.name)}" loading="lazy" onerror="this.remove()"></span>`; };
 const K_SEEN = () => 'dd_starter_' + (S?.name || '');
 let seenMem = false;
 const starterSeen = () => seenMem || ls.get(K_SEEN()) === '1';

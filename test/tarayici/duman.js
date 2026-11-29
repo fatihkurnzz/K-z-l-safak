@@ -7,10 +7,11 @@ const [, , race = 'sancak', out = 'duman.json', W = '880', H = '406', only = 'he
 const HEPSI = ['bag', 'karakter', 'party', 'quests', 'shop', 'clan', 'mail', 'market', 'pazar', 'settings', 'rank', 'friends', 'notifs', 'calendar', 'codex', 'rehber', 'achs', 'titles', 'premium', 'profile', 'server', 'wheel', 'anvil', 'mine', 'iksir', 'monument', 'karaborsa', 'tuccar', 'yashka', 'meydan', 'nobet', 'baskin', 'destan', 'diyarMap', 'gate', 'hall', 'balik', 'savas', 'season', 'reports', 'news', 'onlineOpen', 'starterOpen', 'yakutMenu', 'premiumMenu', 'supportMenu', 'rankMenu', 'titlesMenu', 'friendsMenu', 'gateMenu', 'otag', 'clanhq', 'erisim', 'questLog', 'promoMenu', 'chatOpen', 'drawer', 'otagMenu', 'mnMain', 'czArena', 'czHall', 'czMarket', 'gateZones', 'gatePvp', 'gateEvents', 'gateDestan', 'gateKlan', 'hotbar', 'modInfo', 'worldInfo', 'chatMenu', 'quick'];
 const EKRAN = only === 'yok' ? [] : only === 'hepsi' ? HEPSI : only.split(',');
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1 });
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1, ...(process.env.SW_ENGEL ? { serviceWorkers: 'block' } : {}) });
   const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p); await cdp.send('Network.enable'); await cdp.send('Performance.enable');
-  const net = { bayt: 0, istek: 0, tur: {} }; let olcuyor = true;
-  cdp.on('Network.loadingFinished', e => { if (olcuyor) { net.bayt += e.encodedDataLength; net.istek++; } });
+  const net = { bayt: 0, istek: 0, tur: {} }, url = {}, boy = {}; let olcuyor = true;
+  cdp.on('Network.loadingFinished', e => { if (olcuyor) { net.bayt += e.encodedDataLength; net.istek++; boy[e.requestId] = e.encodedDataLength; } });
+  const kim = {}; cdp.on('Network.requestWillBeSent', e => { url[e.requestId] = e.request.url.replace(/^https?:\/\/[^/]+/, ''); const st = e.initiator?.stack; const fr = []; for (let s = st; s && fr.length < 6; s = s.parent) for (const c of s.callFrames || []) if (fr.length < 6) fr.push((c.url || '').replace(/^.*\//, '') + ':' + c.lineNumber + ' ' + c.functionName); kim[e.requestId] = fr.join(' < '); });
   cdp.on('Network.responseReceived', e => { if (olcuyor) { const t = e.type || 'Other'; net.tur[t] = (net.tur[t] || 0) + 1; } });
   const err = []; p.on('pageerror', e => err.push('JS: ' + e.message.slice(0, 200))); p.on('console', m => { if (m.type() === 'error') err.push('C: ' + m.text().slice(0, 200)); });
   p.on('response', async r => { if (r.status() >= 400 && /\/api\//.test(r.url())) { let b = ''; try { b = (await r.text()).slice(0, 160); } catch { } err.push('API ' + r.status() + ' ' + r.url().replace(/^.*\/api/, '/api') + ' ' + (r.request().postData() || '').slice(0, 80) + ' → ' + b); } });
@@ -35,11 +36,11 @@ const EKRAN = only === 'yok' ? [] : only === 'hepsi' ? HEPSI : only.split(',');
   await p.evaluate(() => document.querySelector('.tskip')?.click()); await p.waitForTimeout(1000);
   for (let i = 0; i < 4; i++) { await p.evaluate(() => { for (const b of document.querySelectorAll('button')) { if (/^(Atla|Evet|Tamam|Onayla|Evet, atla|Öğreticiyi atla)$/.test(b.textContent.trim()) && b.offsetParent) { b.click(); break; } } document.querySelector('.p26o-x')?.click(); }); await p.waitForTimeout(1500); }
   await p.evaluate(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) m.querySelector('[data-a="closeModal"]')?.click(); });
-  await p.waitForTimeout(4000); // başkent sahnesi ve tembel paketler otursun
+  await p.waitForTimeout(+(process.env.BEKLE_MS || 4000)); // başkent sahnesi ve tembel paketler otursun (F-013 uzun ölçüm: BEKLE_MS=30000)
   adim.hub = await p.evaluate(() => document.documentElement.dataset.hub2d || (document.querySelector('#hud') ? 'hud' : null));
   olcuyor = false;
   const pm = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
-  const hubOlcu = { bayt: net.bayt, MB: +(net.bayt / 1048576).toFixed(2), istek: net.istek, tur: net.tur, jsYigin_MB: +(pm.JSHeapUsedSize / 1048576).toFixed(1), sure_sn: +((Date.now() - t0) / 1000).toFixed(1) };
+  const hubOlcu = { bayt: net.bayt, MB: +(net.bayt / 1048576).toFixed(2), istek: net.istek, tur: net.tur, jsYigin_MB: +(pm.JSHeapUsedSize / 1048576).toFixed(1), enBuyuk: Object.entries(boy).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, v]) => [url[k], +(v / 1048576).toFixed(2), kim[k] || '']), sure_sn: +((Date.now() - t0) / 1000).toFixed(1) };
   const hubHata = err.length;
   const kapat = () => p.evaluate(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) { m.hidden = true; m.innerHTML = ''; } return import('/js/ui-core.js').then(C => C.closeWin(true)).catch(() => {}); });
   const ekran = [];
