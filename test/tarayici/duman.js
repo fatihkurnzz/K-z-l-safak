@@ -1,0 +1,61 @@
+// Gerçek tarayıcı duman/regresyon testi (Playwright, Chromium).
+// Kullanım: python3 -m http.server 8765 -d oyun-son &  ;  node test/tarayici/duman.js <sancak|ocak> <çıktı.json> [W=880] [H=406] [ekranlar virgüllü|hepsi|yok] [gfx=low|med|high, boş=varsayılan]
+// Ölçer: başkente kadar ağ aktarımı (bayt, istek), JS yığını, JS hataları, her ekranın açılması, bir gerçek savaş (1-1).
+// Taze tarayıcı bağlamı = boş önbellek + boş localStorage (soğuk açılış).
+const { chromium } = require('playwright'); const fs = require('fs');
+const [, , race = 'sancak', out = 'duman.json', W = '880', H = '406', only = 'hepsi', gfx = ''] = process.argv;
+const HEPSI = ['bag', 'karakter', 'party', 'quests', 'shop', 'clan', 'mail', 'market', 'pazar', 'settings', 'rank', 'friends', 'notifs', 'calendar', 'codex', 'rehber', 'achs', 'titles', 'premium', 'profile', 'server', 'wheel', 'anvil', 'mine', 'iksir', 'monument', 'karaborsa', 'tuccar', 'yashka', 'meydan', 'nobet', 'baskin', 'destan', 'diyarMap', 'gate', 'hall', 'balik', 'savas', 'season', 'reports', 'news', 'onlineOpen', 'starterOpen', 'yakutMenu', 'premiumMenu', 'supportMenu', 'rankMenu', 'titlesMenu', 'friendsMenu', 'gateMenu', 'otag', 'clanhq', 'erisim', 'questLog', 'promoMenu', 'chatOpen', 'drawer', 'otagMenu', 'mnMain', 'czArena', 'czHall', 'czMarket', 'gateZones', 'gatePvp', 'gateEvents', 'gateDestan', 'gateKlan', 'hotbar', 'modInfo', 'worldInfo', 'chatMenu', 'quick'];
+const EKRAN = only === 'yok' ? [] : only === 'hepsi' ? HEPSI : only.split(',');
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1 });
+  const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p); await cdp.send('Network.enable'); await cdp.send('Performance.enable');
+  const net = { bayt: 0, istek: 0, tur: {} }; let olcuyor = true;
+  cdp.on('Network.loadingFinished', e => { if (olcuyor) { net.bayt += e.encodedDataLength; net.istek++; } });
+  cdp.on('Network.responseReceived', e => { if (olcuyor) { const t = e.type || 'Other'; net.tur[t] = (net.tur[t] || 0) + 1; } });
+  const err = []; p.on('pageerror', e => err.push('JS: ' + e.message.slice(0, 200))); p.on('console', m => { if (m.type() === 'error') err.push('C: ' + m.text().slice(0, 200)); });
+  p.on('requestfailed', r => { if (!/favicon/.test(r.url())) err.push('AĞ: ' + r.url().slice(-80) + ' ' + (r.failure()?.errorText || '')); });
+  const tk = async (sel, ms = 8000) => { try { await p.waitForSelector(sel, { timeout: ms }); await p.evaluate(s => document.querySelector(s).click(), sel); return true; } catch { return false; } };
+  const t0 = Date.now(); const adim = {};
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (gfx ? '?gfx=' + gfx : '')); await p.waitForTimeout(2500);
+  adim.giris = await tk('.ld-go', 15000); await tk('.sv-go', 6000); await p.waitForTimeout(1000);
+  adim.olustur = !!(await p.waitForSelector('[data-o="race"]', { timeout: 20000 }).catch(() => null));
+  await p.evaluate(r => [...document.querySelectorAll('[data-o="race"]')][r === 'ocak' ? 1 : 0].click(), race);
+  await p.fill('#olzname', 'Duman' + (race === 'ocak' ? 'O' : 'S')); await tk('#olzgo'); await p.waitForTimeout(2500);
+  await tk('#tkenter', 12000); await p.waitForTimeout(2000);
+  await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Geç')?.click()); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.querySelector('.tskip')?.click()); await p.waitForTimeout(1000);
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => { for (const b of document.querySelectorAll('button')) { if (/^(Atla|Evet|Tamam|Onayla|Evet, atla|Öğreticiyi atla)$/.test(b.textContent.trim()) && b.offsetParent) { b.click(); break; } } document.querySelector('.p26o-x')?.click(); }); await p.waitForTimeout(1500); }
+  await p.evaluate(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) m.querySelector('[data-a="closeModal"]')?.click(); });
+  await p.waitForTimeout(4000); // başkent sahnesi ve tembel paketler otursun
+  adim.hub = await p.evaluate(() => document.documentElement.dataset.hub2d || (document.querySelector('#hud') ? 'hud' : null));
+  olcuyor = false;
+  const pm = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
+  const hubOlcu = { bayt: net.bayt, MB: +(net.bayt / 1048576).toFixed(2), istek: net.istek, tur: net.tur, jsYigin_MB: +(pm.JSHeapUsedSize / 1048576).toFixed(1), sure_sn: +((Date.now() - t0) / 1000).toFixed(1) };
+  const hubHata = err.length;
+  const kapat = () => p.evaluate(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) { m.hidden = true; m.innerHTML = ''; } return import('/js/ui-core.js').then(C => C.closeWin(true)).catch(() => {}); });
+  const ekran = [];
+  for (const e of EKRAN) {
+    const once = err.length;
+    const r = await p.evaluate(async e => { const C = await import('/js/ui-core.js'); if (!C.ACT[e]) return 'tanımsız'; try { await C.ACT[e]({}); return 'ok'; } catch (x) { return 'istisna: ' + String(x.message).slice(0, 100); } }, e);
+    await p.waitForTimeout(700);
+    const gor = await p.evaluate(() => { const w = document.querySelector('#win:not([hidden])'), m = document.querySelector('#modal:not([hidden])'); return w ? 'pencere' : m ? 'modal' : 'yok'; });
+    ekran.push({ e, r, gor, yeniHata: err.slice(once) }); await kapat(); await p.waitForTimeout(300);
+  }
+  // gerçek savaş: 1-1 aşaması, OTO
+  let savas = null, savasVs = null;
+  try {
+    await p.evaluate(() => localStorage.setItem('dd_oto', '1'));
+    const once = err.length;
+    const r = await p.evaluate(async () => { const C = await import('/js/ui-core.js'); try { await C.ACT.stage({ id: '1-1' }); return 'ok'; } catch (x) { return 'istisna: ' + x.message; } });
+    await p.waitForTimeout(1500);
+    const vs = await p.evaluate(() => !!document.querySelector('#win .vs2'));
+    await p.evaluate(async () => { const C = await import('/js/ui-core.js'); C.ACT.vsStart(); });
+    let son = false; for (let i = 0; i < 50 && !son; i++) { await p.waitForTimeout(1000); son = await p.evaluate(() => !!document.querySelector('.p25bres')); }
+    savasVs = vs;
+    savas = { r, vs: savasVs, sonuc: son, zafer: await p.evaluate(() => !!document.querySelector('.p25bres.zafer')), yeniHata: err.slice(once) };
+  } catch (x) { savas = { r: 'test istisnası ' + x.message }; }
+  const sonuc = { race, W: +W, H: +H, adim, hub: hubOlcu, hubHata, err: [...new Set(err)].slice(0, 60), ekranSayisi: ekran.length, acilan: ekran.filter(x => x.gor !== 'yok').length, istisna: ekran.filter(x => x.r !== 'ok'), hataliEkran: ekran.filter(x => x.yeniHata.length), savas, ekran };
+  fs.writeFileSync(out, JSON.stringify(sonuc, null, 1));
+  console.log(JSON.stringify({ race, adim, hub: hubOlcu, hubHata, ekran: `${sonuc.acilan}/${sonuc.ekranSayisi}`, istisna: sonuc.istisna.length, hataliEkran: sonuc.hataliEkran.map(x => x.e), savas: savas && { r: savas.r, vs: savas.vs, sonuc: savas.sonuc, zafer: savas.zafer, hata: savas.yeniHata?.length }, toplamHata: err.length }));
+  await b.close();
+})();

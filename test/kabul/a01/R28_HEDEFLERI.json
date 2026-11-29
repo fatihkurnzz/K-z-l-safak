@@ -1,0 +1,18 @@
+{
+  "revision": "R28",
+  "status": "design_target_only_not_production_balance",
+  "scope": "Meydan/Canli Meydan solo balance; role-based group fixture separate",
+  "metric": "score_pct = 100*(wins+0.5*draws)/n",
+  "roles": {
+    "sur": {"name":"Sur Bekçisi","role":"Tank","center":49,"score_min":44,"score_max":54,"win_min":35,"draw_max":25},
+    "yaran": {"name":"Zırh Yaran","role":"Saldırgan / zırh delme","center":53,"score_min":48,"score_max":58,"win_min":40,"draw_max":15},
+    "agu": {"name":"Ağu Ustası","role":"Süren hasar / suikast","center":52,"score_min":47,"score_max":57,"win_min":40,"draw_max":15},
+    "nisanci": {"name":"Keskin Nişancı","role":"Tek hedef / nişan / kontrol","center":52,"score_min":47,"score_max":57,"win_min":40,"draw_max":15},
+    "otaci": {"name":"Otacı","role":"Şifa / güçlendirme / arındırma","center":42,"score_min":37,"score_max":47,"win_min":27,"draw_max":30},
+    "bozan": {"name":"Büyübozan","role":"Zayıflatma / sökme / fiziksel ve yıldırım","center":48,"score_min":43,"score_max":53,"win_min":33,"draw_max":20},
+    "alaz": {"name":"Alazcı","role":"Yanık / alan ve patlatma","center":52,"score_min":47,"score_max":57,"win_min":40,"draw_max":10},
+    "boran": {"name":"Boran Bilgesi","role":"Kontrol / sıra çubuğu","center":52,"score_min":47,"score_max":57,"win_min":40,"draw_max":10}
+  },
+  "gates": {"overall_draw_max_pct":15,"preferred_pair_score_min_pct":35,"preferred_pair_score_max_pct":65,"hard_pair_score_min_pct":25,"hard_pair_score_max_pct":75,"group_role_matched_score_min_pct":45,"group_role_matched_score_max_pct":55,"group_mirror_side_score_min_pct":45,"group_mirror_side_score_max_pct":55,"group_marginal_reference_pct_points":10,"levels":[12,30,50,65],"min_independent_seed_pairs_per_matchup_per_level_per_gear_stratum":200,"independent_holdout_required":true,"swap_sides_and_factions":true,"equal_policy_and_equivalent_gear_budget":true,"report_confidence_intervals":true,"real_mode_dispatch_required":true,"pve_regression_required":true,"reward_access_check_required":true},
+  "unchanged": ["45 actor turns in Meydan and Canli Meydan","Meydan actual draw rating=0","premium 40/36/32/28 days","+5 anvil protection and one-tier failure downgrade","PvE coefficients","existing story"]
+}

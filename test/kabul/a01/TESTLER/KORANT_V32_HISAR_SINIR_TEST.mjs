@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';
+const load=n=>import(pathToFileURL(resolve(process.argv[2],'shared',n+'.js')));
+const {MemoryStore}=await load('memstore'),{dispatch}=await load('world'),{botPlayer}=await load('bots'),{rng}=await load('rng'),{autoPlay,replay}=await load('battle'),{setupOf}=await load('modes'),{weekKey,HISAR}=await load('content'),{hisarWin,hisarOpen}=await load('hisar'),{RULES}=await load('rules');
+const w=hisarWin(weekKey(Date.parse('2026-11-27T10:00:00+03:00')));let checks=0;const rows=[];const fixed=process.env.FIXED==='1';const eq=(a,b)=>{assert.deepEqual(a,b);checks++},ok=v=>{assert(v);checks++};
+for(const [name,start,finish] of [['before',w.start-1,w.start+60000],['opening',w.start,w.start+60000],['last-before-close',w.end-1,w.end+60000],['at-close',w.end,w.end+60000],['before-resolve',w.end-1,w.resolveAt-1],['at-resolve',w.end-1,w.resolveAt],['after-resolve',w.end-1,w.resolveAt+1],['after-resolve-unopened',w.end-1,w.resolveAt+1]])for(const fac of ['ocak','sancak'])for(const cls of [0,1,2,3]){
+ const p=botPlayer(551004+cls,65,.95,fac);delete p.bot;p.tut.end='skip';p.createdAt=w.start-864000000;p.akce=1000000;
+ const store=new MemoryStore(),{id}=await store.create('fixture',p);let time=start;let seq=0;const act=(type,args={})=>dispatch(store,id,{type,...args},{now:time,rand:rng(987000+cls+seq++),dev:false,bots:false});const state=async()=>(await store.byId(id)).state;
+ const cid=(await act('clan.create',{name:'Sinir Obasi'})).result.id;const b=(await act('battle.start',{mode:'siege'})).result.battle,inside=hisarOpen(start)!=null;
+ eq(b.ref,inside?`hisar:${w.week}`:'siege');const s=await state();eq(s.weekly.hisar||0,inside?1:0);eq(s.weekly.siege||0,inside?0:1);
+ const sim=autoPlay(setupOf(b)),rr=replay(setupOf(b),sim.actions);ok(rr.ok);eq(rr.summary,sim.summary);ok(sim.summary.turns<=300);const cleared=sim.summary.winner==='A'?RULES.siege.waves:sim.summary.wave;const score=cleared*RULES.siege.perWave+(sim.summary.winner==='A'?RULES.siege.win+Math.max(0,200-sim.summary.turns):0);
+ time=finish;let prior=null;if(name==='after-resolve'||name==='at-resolve')prior=(await act('hisar.view')).result;
+ const r=(await act('battle.finish',{id:b.id,actions:sim.actions})).result;eq(r.score,score);eq(r.loot.filter(x=>x.t==='san').reduce((a,x)=>a+x.n,0),15*cleared);const c=(await store.get('clan',cid)).doc;eq(c.siege.score,score);eq(c.hisar?.score||0,inside&&(!fixed||finish<w.resolveAt)?score:0);eq((await state()).battle,null);const snapshot=JSON.stringify(store.dump());await assert.rejects(act('battle.finish',{id:b.id,actions:sim.actions}),e=>e.code==='no-battle');checks++;eq(JSON.stringify(store.dump()),snapshot);
+ time=Math.max(finish,w.resolveAt);const view=(await act('hisar.view')).result;eq(view.last.week,w.week);if(fixed)eq(view.last.top.find(x=>x.id===cid)?.score||0,inside&&finish<w.resolveAt?score:0);rows.push({name,fac,cls,inside,score,cleared,turns:sim.summary.turns,win:r.win,clanHisar:c.hisar?.score||0,settledBefore:prior?.last?.week??null,settledAfter:view.last?.week??null,finalScore:view.last?.top?.find(x=>x.id===cid)?.score??null,owner:view.owner?.id??null});
+}
+console.log(JSON.stringify({fixed,checks,week:w.week,window:w,rows},null,2));
