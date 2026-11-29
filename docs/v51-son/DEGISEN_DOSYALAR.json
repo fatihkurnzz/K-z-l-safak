@@ -1,0 +1,691 @@
+{
+ "taban_commit": "094aae8 (V51 teslim raporu; KORANT_V51_TESLIM 4 parça ile 687/687 SHA-256 eşleşti)",
+ "sonuc_commit": "8f0833d",
+ "dosya": 114,
+ "dosyalar": [
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/_tasarim/araclar/v51-b2d-gom.py",
+   "bayt": 7308,
+   "sha256": "59870d90a77db819d9f56c27259ae8405db9a2ef3c7356d228b5df38765607c8"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/_tasarim/araclar/v51-ses-hazirla.py",
+   "bayt": 5825,
+   "sha256": "b096790807e7bdc49b8ce6dc0cd79235ce4dbb85f723e4c43a20d0b025073c09"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/_tasarim/v51-teknik/b2d_gom_raporu.json",
+   "bayt": 26215,
+   "sha256": "fc708111de01b3176150c52ecfa1bc6428cac706fd635323cccae6e0fe4ad76b"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/_tasarim/v51-teknik/ses_hazirla_raporu.json",
+   "bayt": 10622,
+   "sha256": "a0cba8176b3ffea1f8447d62dc84dbb7dbc30b540f2e256e21ee587a9d26853c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_acik_dunya_kesif.m4a",
+   "bayt": 391536,
+   "sha256": "44e9529bee912ab119045880222aa5251739ff91c9e55e0bfacaf613dbe1cc16"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_acik_dunya_kesif.ogg",
+   "bayt": 285923,
+   "sha256": "18d6b0c51f0e70826e60a70b199e5269b7f34ff33e3335f57d24421e3fc949fd"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_ahir.m4a",
+   "bayt": 354107,
+   "sha256": "be8833a2b9e38f8a2c14a1248d9ffb10e6cd98994a2fe55dc027e2996b028511"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_ahir.ogg",
+   "bayt": 362399,
+   "sha256": "d5fabd972e281955ebc602e8988b72b8706cff1f390ab8e77acbbfe6c1b0035c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_balikcilik.m4a",
+   "bayt": 391634,
+   "sha256": "ddd4927ac44fb77840a607aea5f65cf830173dcf63850d45246028d1a21aee86"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_balikcilik.ogg",
+   "bayt": 287042,
+   "sha256": "fd66006711a940c343a1b11744d090df63a131fda9b3876163645c25d41938f6"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_elentha_gece.m4a",
+   "bayt": 398131,
+   "sha256": "00b00646f8b82477af52408f1cd94f308b82f7bd64b4e997c351eae374f96e76"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_elentha_gece.ogg",
+   "bayt": 535492,
+   "sha256": "3591f79fd59f50fedace3df8e63d4fc15f0dc00e7860dbf2165f829a6aec6ec2"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_elentha_gunduz.m4a",
+   "bayt": 392118,
+   "sha256": "5e00a68bfaef389fabfdc37415667f3ef12ca8dbd544b38cb9c233a72e3a7dce"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_elentha_gunduz.ogg",
+   "bayt": 279172,
+   "sha256": "a06783f6e35773642115180d7651f56b544d41eedff48568765d9b4992e5b519"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_han.m4a",
+   "bayt": 407945,
+   "sha256": "e715e2470e4de884179c15ecb7afccab4c8229281057b89ec104a8f5115d0469"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_han.ogg",
+   "bayt": 482069,
+   "sha256": "6787c10b16f3c47983a13d6c227236aa54d2705d8a9c1a27787557cd8f36e1e6"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_ruzgar.m4a",
+   "bayt": 351149,
+   "sha256": "0cbcf78a2dd6bd816b13484be1ec55a6d1d04ef12ac26a083297e8c37474cb2a"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_ruzgar.ogg",
+   "bayt": 256847,
+   "sha256": "316d6340510938dd9a3d31a0bf8dc16415b504edff92ce10dca7452ca2a2bf9c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_sis.m4a",
+   "bayt": 391800,
+   "sha256": "de1df7c9e3c1a77d5e181be1c3961d92b0379f4a4b6eed00bae145b9235f7f69"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_sis.ogg",
+   "bayt": 295373,
+   "sha256": "ca0210b72410d66dcf84aa4ea76ae21979762473dc9b8833dc40bf82c107f87d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_yagmur.m4a",
+   "bayt": 392228,
+   "sha256": "fd467190432e85146066b305086d6dd2f97f32a6b176a70c90ac51d7c97b43f4"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_hava_yagmur.ogg",
+   "bayt": 300951,
+   "sha256": "f207983b049457b50f310fcb2a14444124a4cfeedd640ce3e87d73f8a122f91b"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_karaborsa.m4a",
+   "bayt": 391411,
+   "sha256": "9c425281228557882b8413bdb6b2ea44c4d941f2a2f9fce25e69154dc2bde0cf"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_karaborsa.ogg",
+   "bayt": 300117,
+   "sha256": "476d8e0dfa59c1f1c866c4d4b88af2c29241e4fcbca0c5c4b50689be9de03c31"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_klan_karargahi.m4a",
+   "bayt": 404253,
+   "sha256": "a7c54241bad3e2e2a4071d84c75e09eb8838a469f1e4752de805299cea4ee344"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_klan_karargahi.ogg",
+   "bayt": 503036,
+   "sha256": "4af77f3c05bb28f0d75301e77d5c4d484cb5681da273a7d14e96e164253b02d3"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_kragmir_gece.m4a",
+   "bayt": 406853,
+   "sha256": "4cfd99d50eb17a82edd767d43b2b35c31f1942b3b50dec24595acc0f7ae680f6"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_kragmir_gece.ogg",
+   "bayt": 511803,
+   "sha256": "a6bcbdec11991f808265f55772057ed009a254cbf9540ba120909c70fd5b5c61"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_kragmir_gunduz.m4a",
+   "bayt": 392275,
+   "sha256": "47e14c9dee3825375c5452bb9d7c273d66a645d8f6d6fe1df06d802b47b6c1dd"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_kragmir_gunduz.ogg",
+   "bayt": 277988,
+   "sha256": "6edccb6e0291f2b964b4b162a18aba43bafadaa3c38b4bade44e0f3b220fbde5"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_maden.m4a",
+   "bayt": 396535,
+   "sha256": "bdbacec6507cd8312bebf0ce77dfdd434c0aa46d37d116d9b3ffabb045a31179"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_maden.ogg",
+   "bayt": 377862,
+   "sha256": "6b7cf8ed48a574831159b767de49a5b177b7ce1225c0bd4547096809f19df37d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_ors.m4a",
+   "bayt": 402185,
+   "sha256": "23415ea904ce970e4c868265081ad02350f1804a11d1763f9f34a4245f61d441"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_ors.ogg",
+   "bayt": 517739,
+   "sha256": "c07fb6ed50d79039936ddcbfb0e70fcd3cdf24c308bcf7a06e336558e1b28aad"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_taht_salonu.m4a",
+   "bayt": 320295,
+   "sha256": "390700f0c9d1f9b3187bd5bd1607f8f92f3d527d63af6c0a0ebaa64b698b7e7c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_taht_salonu.ogg",
+   "bayt": 385335,
+   "sha256": "4f8ad33b353941133c3a4fd9010c8ae66bf2ad8a153b72364b3932b116f069a5"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_yemin_pazari.m4a",
+   "bayt": 350033,
+   "sha256": "036b425463d6a82f865f72f063b545050872864f9d376d97225cee930dd2a160"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_yemin_pazari.ogg",
+   "bayt": 270270,
+   "sha256": "d4dc194510b37ae98e4857b182cb3c210b0cf941b3513d64be173a89b0d343d9"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zkule.m4a",
+   "bayt": 310592,
+   "sha256": "e9456f23ed4ef0f1ff8f7e1ae05dc732a6af1a516f7080b1a242d5a9651a365d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zkule.ogg",
+   "bayt": 294413,
+   "sha256": "16aeb01814e1324eaff13106207d490157bfced058a1622de769afdeed49e192"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zkuyu.m4a",
+   "bayt": 397316,
+   "sha256": "637d057cc50706cbfb3d6da6c08fad2c408e931fe6ebabd841c902761440fb24"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zkuyu.ogg",
+   "bayt": 446700,
+   "sha256": "f8061382863446c84436257efb51a8cb94913969c32f291794a153ad97497d9e"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zmuhur.m4a",
+   "bayt": 391252,
+   "sha256": "fdc15b91913196cbef7a08bba914aca55248f9e93a1d1baba5652f3efbd169fe"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zmuhur.ogg",
+   "bayt": 302618,
+   "sha256": "5cde67f85212e4b975c671d9ac00db3c5fe759ce3827a002f075473d3ff98372"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zocak.m4a",
+   "bayt": 405738,
+   "sha256": "527082e225aef7e7e3ab8d2b0b5b5e224cff46a192a3fde41e274842bfb0e1b2"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zocak.ogg",
+   "bayt": 540276,
+   "sha256": "7fe3250ae0ef281e30a39d5fd04bc4911d2bbaedcdfff868add7fb6af13f4f8c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zyarik.m4a",
+   "bayt": 351331,
+   "sha256": "ba6ead2af9c57aab7835d5e14ad58e67dae64bcc774fc38bbdf3620ca0a3ce05"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/amb/amb_zindan_zyarik.ogg",
+   "bayt": 256318,
+   "sha256": "5acc04de9b5cf75404aba57410b9bb9c5c0dbc9ee3b987a48def24b413e83e47"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m01_elentha_baskent.m4a",
+   "bayt": 1107803,
+   "sha256": "2fcb23860dee0a587e5bda4c4be4abcb9514d5933cc4be5ca1ad65a8c6dcacac"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m01_elentha_baskent.ogg",
+   "bayt": 633100,
+   "sha256": "b096ad2dade827a1f0836316f232b6342c5cd5d7a73f56541689a9ec422dd1a0"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m02_kragmir_baskent.m4a",
+   "bayt": 1130285,
+   "sha256": "169e8a23bdde01c9f9c1a5b20471acb10454ff5656cd53f832409891b2ee5643"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m02_kragmir_baskent.ogg",
+   "bayt": 568683,
+   "sha256": "3c7cb8a28f607bdd7aa0129ce83da91d985ec73682dafc77adc41fa45246dea8"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m03_acik_dunya_kesif.m4a",
+   "bayt": 1084298,
+   "sha256": "58ce67ebfaeed00026294464960c6ae046e2ada267f4e93524184c4026b171ff"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m03_acik_dunya_kesif.ogg",
+   "bayt": 569730,
+   "sha256": "ccb1d42850e8f88fc439ff50b93cacd73b9837f31b16c2455dcc83998462499e"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m04_acik_dunya_karanlik.m4a",
+   "bayt": 1108274,
+   "sha256": "0995983868af360ed0bf5df923c27dbb82ea571ee095846ff8e10e40e3c3bcc4"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m04_acik_dunya_karanlik.ogg",
+   "bayt": 568345,
+   "sha256": "b0c938e8669e031b8419404cbb1612deb84f9b6ba1654cb12fc3b3206c95d914"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m05_pve_farm.m4a",
+   "bayt": 1096646,
+   "sha256": "b7dab3cc69d80d742bbc856e16b06725ab8c6101fed358f3595633a0e4b88c82"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m05_pve_farm.ogg",
+   "bayt": 521143,
+   "sha256": "c37ff931c6dc66429fa186b006a7d185621d241e730dafa479cea64b53732b5e"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m06_zindan.m4a",
+   "bayt": 1098383,
+   "sha256": "661630f0b3fcf7ebbea74537b4ed67d636121d7880200c295d4873faf5c8eb1d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m06_zindan.ogg",
+   "bayt": 552869,
+   "sha256": "ac05d93c5bf9f44e257170fe6c1208c876e4de86176118dc9f5c03d6082d55c6"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m07_boss.m4a",
+   "bayt": 1093442,
+   "sha256": "da27c2168621effee066a70316b5a3bc5d525cbf0824107bd5db6347424841c4"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m07_boss.ogg",
+   "bayt": 541832,
+   "sha256": "6dcab8c28335d184c376db6880287d671f2bf924edd5d3f4dc28fb557c76ab40"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m08_dunya_baskini.m4a",
+   "bayt": 1085037,
+   "sha256": "5c1c7b380bc7f3de6b97eeb3deaafa1caed909f98379a7af5f54483283bff7a0"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m08_dunya_baskini.ogg",
+   "bayt": 555284,
+   "sha256": "8c2caae8cdec83eaa43dace7fc5c05da637378ab89a8d87eb7f0bc1b60659846"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m09_pvp_arena.m4a",
+   "bayt": 1098897,
+   "sha256": "b579b4a9cc8305e4fb7f4e78a06945d67a2f6472e2643597ed77a756e8bf2161"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m09_pvp_arena.ogg",
+   "bayt": 581447,
+   "sha256": "84d41c4c20bcc78a477a668e864d97affd12b2d6cc7d82031682e409f0f7f2ab"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m10_sancak_anit.m4a",
+   "bayt": 1122535,
+   "sha256": "dc7adc9a23e1e8e69a2cf228c1503f94def8efb731f0c686ce72fb522b353b71"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m10_sancak_anit.ogg",
+   "bayt": 575243,
+   "sha256": "4831685a9df2d2f6d75e62cdaf2eace2c8de9a48e388857ead117259e942f49d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m11_hisar_kusatma.m4a",
+   "bayt": 1086056,
+   "sha256": "99588a264ad7cc43a78fe0637ace9ec3db2269160c44a55fe1dfbd8c18f6c3e5"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m11_hisar_kusatma.ogg",
+   "bayt": 542479,
+   "sha256": "7b745b8592fc6cac6ccb7bcfc09a2990a981d7908a3605e8cfcc21905849f18d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m12_kristal_nobeti.m4a",
+   "bayt": 1102100,
+   "sha256": "24233a178c6a2ed4fd605f6094873c37b86bdb58d50f612afc7999622333207f"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m12_kristal_nobeti.ogg",
+   "bayt": 525496,
+   "sha256": "98734a314777062f28606d911f5f0643a8b35701ba5d2e891196976612b51db1"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m13_hikaye_destan.m4a",
+   "bayt": 1069250,
+   "sha256": "28fc2e0efc6e071f6337f7b9e7ccaec4f5b2663d9c1036b159a3306b4e8e864b"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m13_hikaye_destan.ogg",
+   "bayt": 551513,
+   "sha256": "aa09a5fc1b7ac227fd99fc8c5d53cbc1674a9f589fc590efed746124306b9f21"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m14_han.m4a",
+   "bayt": 1071288,
+   "sha256": "4c65fc13c5754506e478399f5ef4024ea871a1997f46e5d3e61d9140684760ab"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/m14_han.ogg",
+   "bayt": 586671,
+   "sha256": "39f03abc7b9528563ad0f49b578215b4f4c584833fe666430c021d0c3ed7970d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s01_zafer.m4a",
+   "bayt": 78975,
+   "sha256": "bc69b3da6705c5afac53cfa0da57b2ec23d0dc95dffc983ebae83dd29f176a68"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s01_zafer.ogg",
+   "bayt": 42590,
+   "sha256": "968ba2a95cfccd667cd9438e1990e39b3675c89e4dde6b847229c7d540ef8bc3"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s02_yenilgi.m4a",
+   "bayt": 78951,
+   "sha256": "655980017c43536f9e0d08993b18b2af0931fbe30f8e03a00aed6f7907441de9"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s02_yenilgi.ogg",
+   "bayt": 41388,
+   "sha256": "4b3f0f696f83a476a9c34ec701fd9cab03aef58e307f5557f0e044ba4cfd64ca"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s03_seviye_atlama.m4a",
+   "bayt": 78691,
+   "sha256": "4b5e6936cfd2fe4e1924df17df825159a1f5a780221e0c9054f4df18defce238"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s03_seviye_atlama.ogg",
+   "bayt": 45570,
+   "sha256": "7c9064c85ec7d99bf81057703b4258d2ac24f08e5e785f10d8f36ec4b0a22c7c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s04_cagri_borusu.m4a",
+   "bayt": 74744,
+   "sha256": "455f8ce64dee2fa715ae3c00ae8e607bc381fface6748d9191376797f7469bf4"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/muzik/s04_cagri_borusu.ogg",
+   "bayt": 36550,
+   "sha256": "e2641f27b757cce3bc01ceb06632867fb653395a7c249148faed95082ae1bf40"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/npc-elentha.m4a",
+   "bayt": 657368,
+   "sha256": "4972b676496df34e3d2a6e1b0588ecb55499160fb34a7f41f6bcb3d7b1ea5b9c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/npc-elentha.ogg",
+   "bayt": 477145,
+   "sha256": "c29b4932919187621f551aa6e1da2b9a1d4ec9c181153d2f6670243501838871"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/npc-kragmir.m4a",
+   "bayt": 530393,
+   "sha256": "245cb2b16ef203209e6680bc21a638a801276b19ca354db794223dfdecdd78a3"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/npc-kragmir.ogg",
+   "bayt": 387624,
+   "sha256": "d1ccd4a01c362c14cb7e5cfb72d70ce77ce5905d8396c55f6bc61838b156513c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/sfx.m4a",
+   "bayt": 736576,
+   "sha256": "110ea630ff92401ed68e0b223c34f6735a5c922cb69268beffa72046ecf654cd"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/audio/v51/sfx.ogg",
+   "bayt": 623993,
+   "sha256": "f55ec7d6b13e92d181f64ba4254d149fff6a3a78de77cf0b51f43f2444871ed8"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/audio.js",
+   "bayt": 45558,
+   "sha256": "9b584bbdb2a11129bad787fc5309044f30c899ad80352935b31bc4c5a171b211"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/b2d-o1.js",
+   "bayt": 170201,
+   "sha256": "533e3c59852f3b556ad3a2706c7e37d4a722973ba6e0a75f6b4e6ec757493117"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/b2d-o2.js",
+   "bayt": 87198,
+   "sha256": "cfe657d599e7b6fc62ade2e3c98a94a3fd6145680fd1ea2d180fe76e831cd2af"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/b2d-o3.js",
+   "bayt": 815818,
+   "sha256": "d98c83010e8bdcefdd4d74c187463c54491a39594d5cfbd8cfc72afe1b46549b"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/b2d-o4.js",
+   "bayt": 2301223,
+   "sha256": "e8145a5997f56f43ea2e1714f3d92da1a9cc2fd29c6620700022535df3804a69"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/b2d-ob.js",
+   "bayt": 1173504,
+   "sha256": "591d3610169099bd692ee2c449ab1f8bbf7e09502ce329fd8c879f07bac99c12"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-sancak.js",
+   "bayt": 3077028,
+   "sha256": "c9a0f9856ed2d607b650be2214112d16c76c6c566b60a6ce58c95e183f1df236"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-y1.js",
+   "bayt": 2036397,
+   "sha256": "8273610d523067323383b6fa121c021ef31ded3ea6517a829dd88a8dd483aa54"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-y2.js",
+   "bayt": 2705558,
+   "sha256": "301d830274a5d819b300f0a74570866f0a16fa5fcc2eae00ea898778b3d481f5"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-y3.js",
+   "bayt": 2752875,
+   "sha256": "8ca3416a64de83872917f4741e40e3d8ab1af48871f5b9c092f6c9eba8b66519"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-y4.js",
+   "bayt": 2516909,
+   "sha256": "4757dd0249dd695119a41a9858e6ac1c6b542407bfb36a77edf4d866e367b8cb"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/b2d-yb.js",
+   "bayt": 2237048,
+   "sha256": "d3438fbb8834848897c828d708dba628b7bbe5e58716f822e3f235e6dea6f014"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/combat.js",
+   "bayt": 63864,
+   "sha256": "22dfd71de4c695bffa901c05ee6cd7ebb3de72afcdcb53004996badeedd8abb8"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/npc-ses.js",
+   "bayt": 4588,
+   "sha256": "808a9695da0899cbe1babbe9695bcbed8398b7a2eeeab4abb193356f33381383"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/p26-savas-png.js",
+   "bayt": 1195556,
+   "sha256": "29a7b5abeaf0a7e4a28cfcb549781afe41e6e3bdf9e544aefd7085a9c1e5a218"
+  },
+  {
+   "durum": "yeni",
+   "yol": "oyun-son/js/ses-v51-harita.js",
+   "bayt": 7392,
+   "sha256": "fd7cbe6d087a531230fa7aaef6341e3fd11758048513fbdd11ebea17737f2abe"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/sfx.js",
+   "bayt": 69806,
+   "sha256": "360cdd3573dec0ddd88fec85b57d377ddf94ec0bfe18fbf6843330cc4180e07b"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/ui-battle.js",
+   "bayt": 42893,
+   "sha256": "a76058fddd5350cc5eeead4717fe2647125583a81fdda1373c63fdcf4ce48f46"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/ui-erisim.js",
+   "bayt": 7368,
+   "sha256": "a69352a2ce43a9eff27aff6cd8fa0ed34f26fb96bdb33edeb5067bad8c8925c6"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/ui-ses.js",
+   "bayt": 12132,
+   "sha256": "2dbda93f4f2e8f03202c9582001e5e488af3f47e0d34c376cc4f40ffb805cd8c"
+  },
+  {
+   "durum": "değişti",
+   "yol": "oyun-son/js/yaratik2d.js",
+   "bayt": 14238,
+   "sha256": "90b2836e7ee349c1b5187e52bc6a50dcb4fb0aa975d6e6cc876a3f67b0d2482d"
+  },
+  {
+   "durum": "yeni",
+   "yol": "test/birim/v51_ses.mjs",
+   "bayt": 7406,
+   "sha256": "17e466dd17373c0ba08f023eb08a75fa26f93088a89ac14332e14cd1742d4c33"
+  },
+  {
+   "durum": "yeni",
+   "yol": "test/birim/v51_yaratik.mjs",
+   "bayt": 5222,
+   "sha256": "bc0e793bc0d731297d4ff97142fdf410552a91791711b8d3c284b843d867b05c"
+  },
+  {
+   "durum": "yeni",
+   "yol": "test/tarayici/v51_ses_yaratik.js",
+   "bayt": 7806,
+   "sha256": "beed741ef07664b99f05f73f3cc806137cfe6fa769d66ffc05012df3d42fb5a6"
+  }
+ ]
+}

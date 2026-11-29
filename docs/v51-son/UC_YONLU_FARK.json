@@ -1,0 +1,544 @@
+{
+ "aciklama": "shared/ üç yönlü karşılaştırma: TABAN_V18_B1, ORTAK_ADAY (Gemini A32 + Opus A32), depo oyun-son/shared (HEAD). Depo shared/ bu turda DEĞİŞMEDİ.",
+ "ozet": {
+  "AYNI": 63,
+  "DEPO=TABAN (aday değiştirmiş)": 2,
+  "ÜÇÜ DE FARKLI": 2,
+  "DEPO FARKLI (aday=taban)": 8,
+  "YALNIZ ADAYDA (yeni dosya)": 1
+ },
+ "dosyalar": [
+  {
+   "yol": "shared/account.js",
+   "taban_v18_b1": "880c8baf5ed36d7e67df7174b32b0616dc6377d74b802bd2a3ddbd831217beab",
+   "ortak_aday": "880c8baf5ed36d7e67df7174b32b0616dc6377d74b802bd2a3ddbd831217beab",
+   "depo": "880c8baf5ed36d7e67df7174b32b0616dc6377d74b802bd2a3ddbd831217beab",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/ahir.js",
+   "taban_v18_b1": "a114467b0ca1872ca8b56dd0e6896b4422ce8c6ae696b3a1942a012e1c23bf88",
+   "ortak_aday": "a114467b0ca1872ca8b56dd0e6896b4422ce8c6ae696b3a1942a012e1c23bf88",
+   "depo": "a114467b0ca1872ca8b56dd0e6896b4422ce8c6ae696b3a1942a012e1c23bf88",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/anagorev.js",
+   "taban_v18_b1": "2be901d419c9e5cd85b574db2a3ba005f92093126903ef6579697524a4924881",
+   "ortak_aday": "2be901d419c9e5cd85b574db2a3ba005f92093126903ef6579697524a4924881",
+   "depo": "2be901d419c9e5cd85b574db2a3ba005f92093126903ef6579697524a4924881",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/anit.js",
+   "taban_v18_b1": "4f387688c314f0d87718b2c0f51d4d2e211d22012bb9e28dd07a49b6120bb8e0",
+   "ortak_aday": "9aa7deb9956f4755d58c9a997b73d055955d1065da8f86ee85703202d7ac4bef",
+   "depo": "4f387688c314f0d87718b2c0f51d4d2e211d22012bb9e28dd07a49b6120bb8e0",
+   "durum": "DEPO=TABAN (aday değiştirmiş)"
+  },
+  {
+   "yol": "shared/avci.js",
+   "taban_v18_b1": "1548201ff2cc8b9cbe529b3d4ed1ae1af65d4d1e846d32592beaec8a6a6b1053",
+   "ortak_aday": "1548201ff2cc8b9cbe529b3d4ed1ae1af65d4d1e846d32592beaec8a6a6b1053",
+   "depo": "1548201ff2cc8b9cbe529b3d4ed1ae1af65d4d1e846d32592beaec8a6a6b1053",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/badwords.js",
+   "taban_v18_b1": "515dce8a034c681912b9612d44d5d7a2615b0b68241578f922eb7585480859e9",
+   "ortak_aday": "515dce8a034c681912b9612d44d5d7a2615b0b68241578f922eb7585480859e9",
+   "depo": "515dce8a034c681912b9612d44d5d7a2615b0b68241578f922eb7585480859e9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/balik.js",
+   "taban_v18_b1": "626a532ff14f2c6b1f4d400893c6d7998bdffb320e0f669190f41736ac8c843d",
+   "ortak_aday": "626a532ff14f2c6b1f4d400893c6d7998bdffb320e0f669190f41736ac8c843d",
+   "depo": "626a532ff14f2c6b1f4d400893c6d7998bdffb320e0f669190f41736ac8c843d",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/baskin.js",
+   "taban_v18_b1": "adbc719d1e773e4d916cdac6bde39d5f29ec03f3533c6b0d90a0c23821d33a0c",
+   "ortak_aday": "adbc719d1e773e4d916cdac6bde39d5f29ec03f3533c6b0d90a0c23821d33a0c",
+   "depo": "adbc719d1e773e4d916cdac6bde39d5f29ec03f3533c6b0d90a0c23821d33a0c",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/battle.js",
+   "taban_v18_b1": "8d1ee4f030f2a0ce5166ea11c12b7ac7124162d107eb7e0e01d27c88d5364947",
+   "ortak_aday": "2cfee64d6396df9408b61703962f8d280c8481f02824b13ba2014329b951d8dc",
+   "depo": "2c90a4b617d56410e3280f146bc50fe9372d85a707fdc1f8a44e341d5848716a",
+   "durum": "ÜÇÜ DE FARKLI"
+  },
+  {
+   "yol": "shared/bestiary.js",
+   "taban_v18_b1": "edd08665148c2fe9e42b037c96bcfb3a1784fc028c8f50c1155282524c1c6cdc",
+   "ortak_aday": "edd08665148c2fe9e42b037c96bcfb3a1784fc028c8f50c1155282524c1c6cdc",
+   "depo": "edd08665148c2fe9e42b037c96bcfb3a1784fc028c8f50c1155282524c1c6cdc",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/bots.js",
+   "taban_v18_b1": "c7cfed07c32ed835ebbeaefee18689b06a86b2ba1550ef1f8e0b9a9013803ccd",
+   "ortak_aday": "c7cfed07c32ed835ebbeaefee18689b06a86b2ba1550ef1f8e0b9a9013803ccd",
+   "depo": "c7cfed07c32ed835ebbeaefee18689b06a86b2ba1550ef1f8e0b9a9013803ccd",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/calc.js",
+   "taban_v18_b1": "cfad0c0d8540c1cf6b9135d0ad70574033814e5ee3a87b7fad6b1fb2449da756",
+   "ortak_aday": "cfad0c0d8540c1cf6b9135d0ad70574033814e5ee3a87b7fad6b1fb2449da756",
+   "depo": "cfad0c0d8540c1cf6b9135d0ad70574033814e5ee3a87b7fad6b1fb2449da756",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/chatfilter.js",
+   "taban_v18_b1": "a7d4ccf756250aa4751eab4417f75dc44d2d83185f16beb45a13a70cfacba2c6",
+   "ortak_aday": "a7d4ccf756250aa4751eab4417f75dc44d2d83185f16beb45a13a70cfacba2c6",
+   "depo": "a7d4ccf756250aa4751eab4417f75dc44d2d83185f16beb45a13a70cfacba2c6",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/clan.js",
+   "taban_v18_b1": "02d2060a1fa6be8fda7a122a9b076cf884b4bab25c8a9d3f48e9ddae2ea5c88d",
+   "ortak_aday": "02d2060a1fa6be8fda7a122a9b076cf884b4bab25c8a9d3f48e9ddae2ea5c88d",
+   "depo": "02d2060a1fa6be8fda7a122a9b076cf884b4bab25c8a9d3f48e9ddae2ea5c88d",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/clanrules.js",
+   "taban_v18_b1": "9b84a8230c84d2081e94a34f4f5d481a1d7372a10328f4e44d7297b340ab351f",
+   "ortak_aday": "9b84a8230c84d2081e94a34f4f5d481a1d7372a10328f4e44d7297b340ab351f",
+   "depo": "9b84a8230c84d2081e94a34f4f5d481a1d7372a10328f4e44d7297b340ab351f",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/collection.js",
+   "taban_v18_b1": "3ea1255545238d7b4dd6a3b0dab87b0e3779572c69b917388f97a5ec324a38dc",
+   "ortak_aday": "3ea1255545238d7b4dd6a3b0dab87b0e3779572c69b917388f97a5ec324a38dc",
+   "depo": "3ea1255545238d7b4dd6a3b0dab87b0e3779572c69b917388f97a5ec324a38dc",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/config/storePrices.js",
+   "taban_v18_b1": "d395cc532efd6a00418d0106e713cf483c9cecce3fda4c3dc8eae578941698de",
+   "ortak_aday": "d395cc532efd6a00418d0106e713cf483c9cecce3fda4c3dc8eae578941698de",
+   "depo": "d395cc532efd6a00418d0106e713cf483c9cecce3fda4c3dc8eae578941698de",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/content.js",
+   "taban_v18_b1": "caea45207dd1cc8dccdb8ae24a93b98dc5db9a43889beb18066932c1e24979e6",
+   "ortak_aday": "caea45207dd1cc8dccdb8ae24a93b98dc5db9a43889beb18066932c1e24979e6",
+   "depo": "4ac73df6d02c7108a8e70a184bd910d457415ee250493abbb2a7561c295f6c7d",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/coop.js",
+   "taban_v18_b1": "38413448ccf5804825532e53f0e5a4e018f3aae8f9a9d576caef871b03732f84",
+   "ortak_aday": "38413448ccf5804825532e53f0e5a4e018f3aae8f9a9d576caef871b03732f84",
+   "depo": "38413448ccf5804825532e53f0e5a4e018f3aae8f9a9d576caef871b03732f84",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/daily.js",
+   "taban_v18_b1": "f94b9934a9d2f03e92ae44cbdea39e7bdbe2503ff67fc7c164c23e4e056b62fd",
+   "ortak_aday": "f94b9934a9d2f03e92ae44cbdea39e7bdbe2503ff67fc7c164c23e4e056b62fd",
+   "depo": "f94b9934a9d2f03e92ae44cbdea39e7bdbe2503ff67fc7c164c23e4e056b62fd",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/destan.js",
+   "taban_v18_b1": "117f2fd61b9f013e576f5c63ecbb3ec364930094a496db6edf54fc9bd978673c",
+   "ortak_aday": "117f2fd61b9f013e576f5c63ecbb3ec364930094a496db6edf54fc9bd978673c",
+   "depo": "d9536f6bb4e488ae52e7b7d9391b4bfae5ab2a62b8e9e4d7ad3eddad9c63f003",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/destekdata.js",
+   "taban_v18_b1": "99ff3e48c2df37affcd8540f58b5ef8bd21aad330b17b038a12242c523dd2019",
+   "ortak_aday": "99ff3e48c2df37affcd8540f58b5ef8bd21aad330b17b038a12242c523dd2019",
+   "depo": "99ff3e48c2df37affcd8540f58b5ef8bd21aad330b17b038a12242c523dd2019",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/destekops.js",
+   "taban_v18_b1": "a3b0b207c5704a4bc3703a47918b13bc715057c659f0a7f5c573d0bf9f8bcd47",
+   "ortak_aday": "a3b0b207c5704a4bc3703a47918b13bc715057c659f0a7f5c573d0bf9f8bcd47",
+   "depo": "a3b0b207c5704a4bc3703a47918b13bc715057c659f0a7f5c573d0bf9f8bcd47",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/drops.js",
+   "taban_v18_b1": "d956b29f96d4302471082f7c022a48e77f7d33e633c389837c3fbe1573d1dfe0",
+   "ortak_aday": "d956b29f96d4302471082f7c022a48e77f7d33e633c389837c3fbe1573d1dfe0",
+   "depo": "d956b29f96d4302471082f7c022a48e77f7d33e633c389837c3fbe1573d1dfe0",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/duyuru.js",
+   "taban_v18_b1": "4e5e051851118bef661d35ca2866b93565ee68ebaa6ec56cca8f5296f35bf50e",
+   "ortak_aday": "4e5e051851118bef661d35ca2866b93565ee68ebaa6ec56cca8f5296f35bf50e",
+   "depo": "4e5e051851118bef661d35ca2866b93565ee68ebaa6ec56cca8f5296f35bf50e",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/game.js",
+   "taban_v18_b1": "d81045be216bb4d5e0162ca003eb162e4530a003e3c2f7dd046e481c869c59c9",
+   "ortak_aday": "d81045be216bb4d5e0162ca003eb162e4530a003e3c2f7dd046e481c869c59c9",
+   "depo": "d81045be216bb4d5e0162ca003eb162e4530a003e3c2f7dd046e481c869c59c9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/gorunus.js",
+   "taban_v18_b1": "5f7fe1e98d31d9daf00f4a8792356663b035a15d20fea4f059ce126c79e6c0b3",
+   "ortak_aday": "5f7fe1e98d31d9daf00f4a8792356663b035a15d20fea4f059ce126c79e6c0b3",
+   "depo": "5f7fe1e98d31d9daf00f4a8792356663b035a15d20fea4f059ce126c79e6c0b3",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/grup.js",
+   "taban_v18_b1": null,
+   "ortak_aday": "8911c139194e982c867d2967dcc070350a2a223a0072a9332a293f43e407f419",
+   "depo": null,
+   "durum": "YALNIZ ADAYDA (yeni dosya)"
+  },
+  {
+   "yol": "shared/guard.js",
+   "taban_v18_b1": "32627f8405479224345fc70883037dd592548d5fa023dde1b552324d0c5bf3bf",
+   "ortak_aday": "32627f8405479224345fc70883037dd592548d5fa023dde1b552324d0c5bf3bf",
+   "depo": "32627f8405479224345fc70883037dd592548d5fa023dde1b552324d0c5bf3bf",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/han.js",
+   "taban_v18_b1": "89662fa70b87f7f3408e6bfcfc16c7d3b8b99045da035fba3bd6a90416cd67a7",
+   "ortak_aday": "89662fa70b87f7f3408e6bfcfc16c7d3b8b99045da035fba3bd6a90416cd67a7",
+   "depo": "5b98ce07a4737e86a029dca70fc7061a44c3db71588cbeb7d62883b756015ab9",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/hero.js",
+   "taban_v18_b1": "42060fb1b53bb27d77a4ab24d85f83122c2d1b7bb802da7366adfc3f536bb9ec",
+   "ortak_aday": "42060fb1b53bb27d77a4ab24d85f83122c2d1b7bb802da7366adfc3f536bb9ec",
+   "depo": "42060fb1b53bb27d77a4ab24d85f83122c2d1b7bb802da7366adfc3f536bb9ec",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/hisar.js",
+   "taban_v18_b1": "eaf47188361fe36603573cd1f75c9978544848f4bdb4e8da521739c5257c2a8d",
+   "ortak_aday": "eaf47188361fe36603573cd1f75c9978544848f4bdb4e8da521739c5257c2a8d",
+   "depo": "eaf47188361fe36603573cd1f75c9978544848f4bdb4e8da521739c5257c2a8d",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/hisarops.js",
+   "taban_v18_b1": "847c523c2c964690630800a41ee930141f9b0b13d1c8c20d8a168cf4c7fb69b9",
+   "ortak_aday": "847c523c2c964690630800a41ee930141f9b0b13d1c8c20d8a168cf4c7fb69b9",
+   "depo": "847c523c2c964690630800a41ee930141f9b0b13d1c8c20d8a168cf4c7fb69b9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/items-var.js",
+   "taban_v18_b1": "5a7f5845ffaf25a48f9c35be2fa810f9a303888a50c29fc285e9bd2826f67860",
+   "ortak_aday": "5a7f5845ffaf25a48f9c35be2fa810f9a303888a50c29fc285e9bd2826f67860",
+   "depo": "5a7f5845ffaf25a48f9c35be2fa810f9a303888a50c29fc285e9bd2826f67860",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/items.js",
+   "taban_v18_b1": "bd328382770b16047be111cfd720f4611bceb2ffd5edc5fddd75e40bcb9f2e1b",
+   "ortak_aday": "bd328382770b16047be111cfd720f4611bceb2ffd5edc5fddd75e40bcb9f2e1b",
+   "depo": "bd328382770b16047be111cfd720f4611bceb2ffd5edc5fddd75e40bcb9f2e1b",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/karaborsa.js",
+   "taban_v18_b1": "4b3fd58a139a07f54eee0c7571a56acf417c21bdca1e295cb3a07dd79d0bf41e",
+   "ortak_aday": "4b3fd58a139a07f54eee0c7571a56acf417c21bdca1e295cb3a07dd79d0bf41e",
+   "depo": "4b3fd58a139a07f54eee0c7571a56acf417c21bdca1e295cb3a07dd79d0bf41e",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/kule.js",
+   "taban_v18_b1": "acdd3a136ba3feebb11c4cdff63d82564ce29b11b11a3bf63bc853e6435eb71f",
+   "ortak_aday": "acdd3a136ba3feebb11c4cdff63d82564ce29b11b11a3bf63bc853e6435eb71f",
+   "depo": "acdd3a136ba3feebb11c4cdff63d82564ce29b11b11a3bf63bc853e6435eb71f",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/mana.js",
+   "taban_v18_b1": "c799623db820c9d3b6af1b9a913098cd191d4daa6fd1e52f98a084b292249736",
+   "ortak_aday": "c799623db820c9d3b6af1b9a913098cd191d4daa6fd1e52f98a084b292249736",
+   "depo": "0a39069e7b50e8e9039f20bbd45b6ac517b1ce5f7a9acfe872e5c75ff513b375",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/mastery.js",
+   "taban_v18_b1": "218d22974a702f2cd65ce04b0ca294130946dfd31add3153f9a883dcd1704169",
+   "ortak_aday": "218d22974a702f2cd65ce04b0ca294130946dfd31add3153f9a883dcd1704169",
+   "depo": "218d22974a702f2cd65ce04b0ca294130946dfd31add3153f9a883dcd1704169",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/memstore.js",
+   "taban_v18_b1": "f4a48afa226efa303662a0855ba710b250b2e6d0ede1398bec56d89b58a7323e",
+   "ortak_aday": "f4a48afa226efa303662a0855ba710b250b2e6d0ede1398bec56d89b58a7323e",
+   "depo": "f4a48afa226efa303662a0855ba710b250b2e6d0ede1398bec56d89b58a7323e",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/meta.js",
+   "taban_v18_b1": "f8399cc79ac7919d36ed191919cec6ae1ae3410c947ae07b4503107ba6a37f13",
+   "ortak_aday": "f8399cc79ac7919d36ed191919cec6ae1ae3410c947ae07b4503107ba6a37f13",
+   "depo": "505539c0c296e0d87447b06e4e31917b1213d48a6dae8dd0e1b37e09596f7451",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/metaops.js",
+   "taban_v18_b1": "ff499bd2c5f8f8093e623291a20426548d4c44e6d9e75492c63e240f3aeee5eb",
+   "ortak_aday": "ff499bd2c5f8f8093e623291a20426548d4c44e6d9e75492c63e240f3aeee5eb",
+   "depo": "ff499bd2c5f8f8093e623291a20426548d4c44e6d9e75492c63e240f3aeee5eb",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/minidizi.js",
+   "taban_v18_b1": "34b16c88bd47119f3258a803a8358e39c8a9a2477cb3b9189401c31c88300586",
+   "ortak_aday": "34b16c88bd47119f3258a803a8358e39c8a9a2477cb3b9189401c31c88300586",
+   "depo": "34b16c88bd47119f3258a803a8358e39c8a9a2477cb3b9189401c31c88300586",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/modes.js",
+   "taban_v18_b1": "a1ef56e083afe406632dc03ddaf6fca7f865da9b617124f768e8d173462b0d34",
+   "ortak_aday": "bb6e9bfcd2ff2964cb3843c734d6498e74eded91d80840162a9b635ef8c560ab",
+   "depo": "90502618e88d782c3ca9efd0d554f9897cc646951b298fcec48e27c7eb292f5b",
+   "durum": "ÜÇÜ DE FARKLI"
+  },
+  {
+   "yol": "shared/nobet.js",
+   "taban_v18_b1": "b9d95721cfbfe112ce2351b4ec88a33629502e3de0ea787e42597bb1c51383b8",
+   "ortak_aday": "b9d95721cfbfe112ce2351b4ec88a33629502e3de0ea787e42597bb1c51383b8",
+   "depo": "b9d95721cfbfe112ce2351b4ec88a33629502e3de0ea787e42597bb1c51383b8",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/npc.js",
+   "taban_v18_b1": "458eebbe93ec51f884141bbdf37d537c1beb79233f1ec6f4d438baf696837523",
+   "ortak_aday": "458eebbe93ec51f884141bbdf37d537c1beb79233f1ec6f4d438baf696837523",
+   "depo": "458eebbe93ec51f884141bbdf37d537c1beb79233f1ec6f4d438baf696837523",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/nufus.js",
+   "taban_v18_b1": "654a476f4251ba4749f0ebc29c6cdc1750900e863025532af29e8e0a765749fc",
+   "ortak_aday": "654a476f4251ba4749f0ebc29c6cdc1750900e863025532af29e8e0a765749fc",
+   "depo": "c5428d16dcc5d61095d0b0931d3a58ca03cab1e85552001a0fa08c47823e9f9f",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/paths.js",
+   "taban_v18_b1": "de9e6c2a8a53eff1b5a68c2da55d6f597b8a2fb2e6c8fd1f6f9b746cbe56cec5",
+   "ortak_aday": "de9e6c2a8a53eff1b5a68c2da55d6f597b8a2fb2e6c8fd1f6f9b746cbe56cec5",
+   "depo": "de9e6c2a8a53eff1b5a68c2da55d6f597b8a2fb2e6c8fd1f6f9b746cbe56cec5",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/pay.js",
+   "taban_v18_b1": "6767afe90ea3a7baf18d040b3495dae999b4a582bcfc1f6d25bf17b47702eab9",
+   "ortak_aday": "6767afe90ea3a7baf18d040b3495dae999b4a582bcfc1f6d25bf17b47702eab9",
+   "depo": "6767afe90ea3a7baf18d040b3495dae999b4a582bcfc1f6d25bf17b47702eab9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/promo.js",
+   "taban_v18_b1": "ee33761e3bb3cba5e6d870e85e1e5bc17b2cd53261ddd88f8c1c8ffa0c2efb58",
+   "ortak_aday": "ee33761e3bb3cba5e6d870e85e1e5bc17b2cd53261ddd88f8c1c8ffa0c2efb58",
+   "depo": "ee33761e3bb3cba5e6d870e85e1e5bc17b2cd53261ddd88f8c1c8ffa0c2efb58",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/pvp.js",
+   "taban_v18_b1": "646245a08d8ea5a6d116e513c01daf5af58501088889c7b5a215f5b9dbe4dc43",
+   "ortak_aday": "646245a08d8ea5a6d116e513c01daf5af58501088889c7b5a215f5b9dbe4dc43",
+   "depo": "646245a08d8ea5a6d116e513c01daf5af58501088889c7b5a215f5b9dbe4dc43",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/pvpcalc.js",
+   "taban_v18_b1": "213555f4112613f988dae67422cebf51eb2820e89d75786e167042f04ccb5a5b",
+   "ortak_aday": "213555f4112613f988dae67422cebf51eb2820e89d75786e167042f04ccb5a5b",
+   "depo": "213555f4112613f988dae67422cebf51eb2820e89d75786e167042f04ccb5a5b",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/pvpops.js",
+   "taban_v18_b1": "3cc1ea52018ea430ae3f9c4676166d66c1b7e7b4f09ff5bcf8b1e93cc4870636",
+   "ortak_aday": "3cc1ea52018ea430ae3f9c4676166d66c1b7e7b4f09ff5bcf8b1e93cc4870636",
+   "depo": "3cc1ea52018ea430ae3f9c4676166d66c1b7e7b4f09ff5bcf8b1e93cc4870636",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/rankper.js",
+   "taban_v18_b1": "bef4ad36a9588cd85b609ca3d42cd68f0f63a1228106312b38cd272931e05e2f",
+   "ortak_aday": "bef4ad36a9588cd85b609ca3d42cd68f0f63a1228106312b38cd272931e05e2f",
+   "depo": "bef4ad36a9588cd85b609ca3d42cd68f0f63a1228106312b38cd272931e05e2f",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/realm.js",
+   "taban_v18_b1": "fd1f881785239bd8d9e06b61aedc1411d1d1c478c77550b6f13d8cab702fa48c",
+   "ortak_aday": "fd1f881785239bd8d9e06b61aedc1411d1d1c478c77550b6f13d8cab702fa48c",
+   "depo": "fd1f881785239bd8d9e06b61aedc1411d1d1c478c77550b6f13d8cab702fa48c",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/realmops.js",
+   "taban_v18_b1": "4820487267a7dedf0031a9b2d61e519dd94ed154ca3023a1158fe6f50e300646",
+   "ortak_aday": "4820487267a7dedf0031a9b2d61e519dd94ed154ca3023a1158fe6f50e300646",
+   "depo": "4820487267a7dedf0031a9b2d61e519dd94ed154ca3023a1158fe6f50e300646",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/reasons.js",
+   "taban_v18_b1": "285bdc595444a97745758ff2397e4300c0736f5f58ea8f27561472897fade821",
+   "ortak_aday": "285bdc595444a97745758ff2397e4300c0736f5f58ea8f27561472897fade821",
+   "depo": "285bdc595444a97745758ff2397e4300c0736f5f58ea8f27561472897fade821",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/reklam.js",
+   "taban_v18_b1": "6f7a89ff7af9933970eb9bf318db0183048cc9e32bc13bb7ed9f14fc2ea4effe",
+   "ortak_aday": "6f7a89ff7af9933970eb9bf318db0183048cc9e32bc13bb7ed9f14fc2ea4effe",
+   "depo": "6f7a89ff7af9933970eb9bf318db0183048cc9e32bc13bb7ed9f14fc2ea4effe",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/report.js",
+   "taban_v18_b1": "d5d5970a4ddc0f1d133ca8dfb329eb407ec0d3d01ea51055ca3f413a551b6f80",
+   "ortak_aday": "d5d5970a4ddc0f1d133ca8dfb329eb407ec0d3d01ea51055ca3f413a551b6f80",
+   "depo": "d5d5970a4ddc0f1d133ca8dfb329eb407ec0d3d01ea51055ca3f413a551b6f80",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/reportops.js",
+   "taban_v18_b1": "8602041f3bee21189048d2c46e417b22bfbaa26ea09d14cdbc9220aa8b50cd27",
+   "ortak_aday": "8602041f3bee21189048d2c46e417b22bfbaa26ea09d14cdbc9220aa8b50cd27",
+   "depo": "8602041f3bee21189048d2c46e417b22bfbaa26ea09d14cdbc9220aa8b50cd27",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/rng.js",
+   "taban_v18_b1": "3d5fe78073baa90684bff6d7d493d3de95944a2ac8ea32e88a944b9928d1425a",
+   "ortak_aday": "3d5fe78073baa90684bff6d7d493d3de95944a2ac8ea32e88a944b9928d1425a",
+   "depo": "3d5fe78073baa90684bff6d7d493d3de95944a2ac8ea32e88a944b9928d1425a",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/roster.js",
+   "taban_v18_b1": "e1b1fb2643f4d356f24ea787d4564bc466b8e22ece9aaa2fe518cc46e7e80246",
+   "ortak_aday": "e1b1fb2643f4d356f24ea787d4564bc466b8e22ece9aaa2fe518cc46e7e80246",
+   "depo": "e1b1fb2643f4d356f24ea787d4564bc466b8e22ece9aaa2fe518cc46e7e80246",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/rules.js",
+   "taban_v18_b1": "f84592cface4aca37bff002cefe73072996f60e86f11c7775fac386bdd664ba7",
+   "ortak_aday": "f84592cface4aca37bff002cefe73072996f60e86f11c7775fac386bdd664ba7",
+   "depo": "6ddd731983edb19115de78b574faae0e2521378a419fd2794a6a1425b8a4bfca",
+   "durum": "DEPO FARKLI (aday=taban)"
+  },
+  {
+   "yol": "shared/rutbe.js",
+   "taban_v18_b1": "6cd29fef08cfb4206250e16b4516f2f9ab148b496b61977743ca0df0e0cb1bf9",
+   "ortak_aday": "6cd29fef08cfb4206250e16b4516f2f9ab148b496b61977743ca0df0e0cb1bf9",
+   "depo": "6cd29fef08cfb4206250e16b4516f2f9ab148b496b61977743ca0df0e0cb1bf9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/sandik.js",
+   "taban_v18_b1": "559be3f33ada259a126a5005c6668c35c19c9ecf3d16c9874fac5fe213ef416a",
+   "ortak_aday": "559be3f33ada259a126a5005c6668c35c19c9ecf3d16c9874fac5fe213ef416a",
+   "depo": "559be3f33ada259a126a5005c6668c35c19c9ecf3d16c9874fac5fe213ef416a",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/settings.js",
+   "taban_v18_b1": "7ebdd756ade694f48faf931854b531c977ed6dc6c8ae3b1bef2c82e93c045484",
+   "ortak_aday": "7ebdd756ade694f48faf931854b531c977ed6dc6c8ae3b1bef2c82e93c045484",
+   "depo": "7ebdd756ade694f48faf931854b531c977ed6dc6c8ae3b1bef2c82e93c045484",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/sinks.js",
+   "taban_v18_b1": "5b79b9799c94608701e6540d4e5f1687ab3657ee8cc5ae4b5dc2c22586bf9b04",
+   "ortak_aday": "5b79b9799c94608701e6540d4e5f1687ab3657ee8cc5ae4b5dc2c22586bf9b04",
+   "depo": "5b79b9799c94608701e6540d4e5f1687ab3657ee8cc5ae4b5dc2c22586bf9b04",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/skills.js",
+   "taban_v18_b1": "1781c612fb90a9e9c0c80c0af5ae1e14bd551428500eb03eb1d9135fd10caec2",
+   "ortak_aday": "1781c612fb90a9e9c0c80c0af5ae1e14bd551428500eb03eb1d9135fd10caec2",
+   "depo": "1781c612fb90a9e9c0c80c0af5ae1e14bd551428500eb03eb1d9135fd10caec2",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/social.js",
+   "taban_v18_b1": "bca2d672b7c3b22eb4a0e9f33445ad7bd6244e58a4d0cae3d4a4b4cd9d650b7e",
+   "ortak_aday": "bca2d672b7c3b22eb4a0e9f33445ad7bd6244e58a4d0cae3d4a4b4cd9d650b7e",
+   "depo": "bca2d672b7c3b22eb4a0e9f33445ad7bd6244e58a4d0cae3d4a4b4cd9d650b7e",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/solo.js",
+   "taban_v18_b1": "08b79dbe7b6514d84dc6b4847321233c658fed407d37aa124fee6f5db046eabe",
+   "ortak_aday": "7003363641a6d5e6562116d8d0271a895906114c0a257af3a6c5a67dad6c03b5",
+   "depo": "08b79dbe7b6514d84dc6b4847321233c658fed407d37aa124fee6f5db046eabe",
+   "durum": "DEPO=TABAN (aday değiştirmiş)"
+  },
+  {
+   "yol": "shared/state.js",
+   "taban_v18_b1": "1f49ad584ab3eecafb00cb522a6d00d80e7b9fc2a6955c6097159c0506b366aa",
+   "ortak_aday": "1f49ad584ab3eecafb00cb522a6d00d80e7b9fc2a6955c6097159c0506b366aa",
+   "depo": "1f49ad584ab3eecafb00cb522a6d00d80e7b9fc2a6955c6097159c0506b366aa",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/util.js",
+   "taban_v18_b1": "c0cf39232b8ae78b3bd949051188c72b576f3ad84dab28d5f5a87575183a1db8",
+   "ortak_aday": "c0cf39232b8ae78b3bd949051188c72b576f3ad84dab28d5f5a87575183a1db8",
+   "depo": "c0cf39232b8ae78b3bd949051188c72b576f3ad84dab28d5f5a87575183a1db8",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/world.js",
+   "taban_v18_b1": "8ca79c62b0784acc7cb8612f57cc04369e69f1ffc401466994d6d0c55f0a71a9",
+   "ortak_aday": "8ca79c62b0784acc7cb8612f57cc04369e69f1ffc401466994d6d0c55f0a71a9",
+   "depo": "8ca79c62b0784acc7cb8612f57cc04369e69f1ffc401466994d6d0c55f0a71a9",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/yemin.js",
+   "taban_v18_b1": "d163cb0ed2e1a9e43246009008aeeb5517e08ac1c4b68997b12d1bf2ab1d8ac4",
+   "ortak_aday": "d163cb0ed2e1a9e43246009008aeeb5517e08ac1c4b68997b12d1bf2ab1d8ac4",
+   "depo": "d163cb0ed2e1a9e43246009008aeeb5517e08ac1c4b68997b12d1bf2ab1d8ac4",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/zafer.js",
+   "taban_v18_b1": "a15cafc7cfb8def9da530157d4ae4aea954e7789c7149493047c099a8d5a073e",
+   "ortak_aday": "a15cafc7cfb8def9da530157d4ae4aea954e7789c7149493047c099a8d5a073e",
+   "depo": "a15cafc7cfb8def9da530157d4ae4aea954e7789c7149493047c099a8d5a073e",
+   "durum": "AYNI"
+  },
+  {
+   "yol": "shared/zones.js",
+   "taban_v18_b1": "a28d8824e1174f6645d9dcf63739fa1bfe0bbb8a5691140cd9c7efb32c758bee",
+   "ortak_aday": "a28d8824e1174f6645d9dcf63739fa1bfe0bbb8a5691140cd9c7efb32c758bee",
+   "depo": "5a0172810d4ac4aa7f9d4fbfb05ac15c2b01449c0e9b8e0ad2c81a450d72a84e",
+   "durum": "DEPO FARKLI (aday=taban)"
+  }
+ ]
+}

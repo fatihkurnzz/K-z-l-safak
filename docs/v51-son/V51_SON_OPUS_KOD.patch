@@ -1,0 +1,2398 @@
+diff --git a/oyun-son/_tasarim/araclar/v51-b2d-gom.py b/oyun-son/_tasarim/araclar/v51-b2d-gom.py
+new file mode 100644
+index 0000000..42159db
+--- /dev/null
++++ b/oyun-son/_tasarim/araclar/v51-b2d-gom.py
+@@ -0,0 +1,120 @@
++# V51 2B yaratık teslimleri → gömülü JS paketleri (WebP base64). Opus teknik bağlama aracı (29.11).
++# Kullanım (cwd fark etmez):
++#   python3 -I v51-b2d-gom.py <35_OZGUN_klasoru> <4EJDER_REV2_1_klasoru> <DUZELTME_FAZ1_klasoru> <oyun-son> <rapor.json>
++# Yaptığı:
++#  1) 39 özgün yaratık (35 + 4 ejder REV2.1) YENİ paketlere: js/b2d-o1.js … o4.js (bölge), js/b2d-ob.js (ejderler).
++#     Anahtar = oyun kimliği (black_guard, gold_dragon …). Eski ortak çizim anahtarları (kul-muhafizi, dragon_lightning …)
++#     DEĞİŞMEZ; başka türler onları kullanmaya devam eder. Bağlama js/yaratik2d.js YARATIK tablosunda yapılır.
++#  2) 39 düzeltme dosyası MEVCUT paketlerde yalnız ilgili anahtar/poz alanına yazılır (portre alfa 18, kenar kırpma 5,
++#     eksik poz 16). Paketin geri kalanı bayt düzeyinde aynı kalır (json gidiş-dönüş eşitliği önce denetlenir).
++#     Altın ejderin eski dragon_lightning saldırı/vurulma düzeltmesi YAZILMAZ: gold_dragon artık REV2.1 özgün pozlarını
++#     kullanıyor, dragon_lightning anahtarının başka tüketicisi yok (öncelik REV2.1; rapora "tuketici_yok" yazılır).
++#  3) Zemin: her poz yalnız DİKEY KAYDIRMA ile (yeniden örnekleme yok) eski standarda oturtulur: 384 tuvalde ayak alttan
++#     18 px, 448 tuvalde 21 px (OLCU.mob/boss taban = 48/1024). Üstte yer yoksa kaydırma o kadar yapılır.
++# Kodlama mevcut G3 hattıyla aynı: WebP q78, alpha_quality 85, method 6.
++import sys, os, io, json, base64, hashlib, glob
++from PIL import Image
++
++OZ, EJ, DZ, OUT, RAPOR = sys.argv[1:6]
++Q = dict(quality=78, method=6, alpha_quality=85)
++BOLGE = {  # özgün yaratık → paket (eski YARATIK tablosundaki bölgesiyle aynı)
++  'o1': 'lycan loup_garou',
++  'o2': 'man_eating_tarantula',
++  'o3': 'machairodus troll_shaman troll_witch_doctor half_troll_warrior troll_captain half_troll_captain centaur_sniper twin_ape stegodon',
++  'o4': 'specter phantom shadow red_ghost wandering_spectre shadow_spectre mana_spectre mage_ghost wandering_knight_ghost dark_soldier '
++        'black_guard doom_soldier shade_knight shadow_knight dread_knight doom_knight revenge_knight death_wizard screamer lamentation '
++        'death_mare dread_mare nightmare',
++  'ob': 'red_dragon_hatchling red_dragon bone_dragon gold_dragon',
++}
++sha = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
++rap = {'paketler': {}, 'duzeltmeler': [], 'zemin': [], 'atlanan': []}
++
++
++def zemin(im, hedef):
++    a = im.getchannel('A').point(lambda v: 255 if v > 40 else 0); bb = a.getbbox()
++    if not bb: return im, 0
++    alt = im.size[1] - bb[3]; d = alt - hedef  # >0: aşağı kaydır, <0: yukarı kaydır
++    if d < 0: d = -min(-d, bb[1])  # üstte yer kadar
++    if d == 0: return im, 0
++    yeni = Image.new('RGBA', im.size, (0, 0, 0, 0)); yeni.paste(im, (0, d)); return yeni, d
++
++
++def kod(yol, poz=True, etiket=''):
++    im = Image.open(yol).convert('RGBA')
++    if poz and 'portre' not in os.path.basename(yol):
++        W = im.size[0]; hedef = {384: 18, 448: 21}.get(W)
++        if hedef is not None and im.size[0] == im.size[1]:
++            im, d = zemin(im, hedef)
++            if d: rap['zemin'].append({'dosya': etiket or os.path.basename(yol), 'kaydirma_px': d})
++    b = io.BytesIO(); im.save(b, 'WEBP', **Q); return base64.b64encode(b.getvalue()).decode(), im.size
++
++
++def oku(js):
++    s = open(js, encoding='utf-8').read(); i, k = s.index('{'), s.rindex('}') + 1; body = s[i:k]
++    j = json.loads(body); sep = (',', ':') if json.dumps(j, separators=(',', ':')) == body else None
++    if sep is None and json.dumps(j) != body: raise SystemExit('GİDİŞ-DÖNÜŞ EŞİT DEĞİL: ' + js)
++    return s[:i], j, s[k:], sep
++
++
++def yaz(js, bas, j, son, sep):
++    body = json.dumps(j, separators=sep) if sep else json.dumps(j)
++    open(js, 'w', encoding='utf-8').write(bas + body + son)
++
++
++# 1) Özgün paketler
++for pk, ids in BOLGE.items():
++    veri = {}
++    for t in ids.split():
++        src = EJ if pk == 'ob' else OZ
++        d = os.path.join(src, t); dosyalar = sorted(glob.glob(os.path.join(d, f'{t}__*.webp')))
++        if not dosyalar: raise SystemExit('YOK ' + t)
++        e = {'boss': 1} if pk == 'ob' else {}
++        for f in dosyalar:
++            p = os.path.basename(f)[len(t) + 2:-5]
++            e[p], _ = kod(f, etiket=f'{t}/{p}')
++        need = {'bekleme', 'saldiri', 'vurulma', 'portre'} | ({'bekleme2', 'saldiri2', 'vurulma2'} if pk == 'ob' else set())
++        eks = need - set(e)
++        if eks: raise SystemExit(f'EKSİK POZ {t} {eks}')
++        veri[t] = e
++    yol = os.path.join(OUT, 'js', f'b2d-{pk}.js')
++    with open(yol, 'w', encoding='utf-8') as fo:
++        fo.write('// OTOMATİK (_tasarim/araclar/v51-b2d-gom.py) — elle düzenleme. V51 özgün yaratık çizimleri (Gemini; renk çarpanı yok). '
++                 + ('4 ejder REV2.1: 2 evre × 3 poz + portre, 448' if pk == 'ob' else '3 poz + portre, 384') + '\n')
++        fo.write('export const B = ' + json.dumps(veri, separators=(',', ':')) + ';\n')
++    rap['paketler'][pk] = {'dosya': f'js/b2d-{pk}.js', 'bayt': os.path.getsize(yol), 'sha256': sha(open(yol, 'rb').read()), 'turler': sorted(veri)}
++
++# 2) Düzeltmeler (mevcut paketler)
++man = json.load(open(os.path.join(DZ, 'MANIFEST_V51_OPUS_2D_FAZ1.json'), encoding='utf-8'))
++P26 = {'kadim': 'boss_kadim', 'kul-lordu': 'boss_kul_lordu'}
++acik = {}
++for kat, liste in man['items'].items():
++    for x in liste:
++        js, hedef = [s.strip() for s in x['source_js'].split('->')]
++        anahtar, poz = hedef.rsplit('.', 1)
++        if anahtar == 'dragon_lightning':
++            rap['atlanan'].append({'dosya': x['file'], 'neden': 'tuketici_yok: gold_dragon REV2.1 özgün pozlarını kullanıyor (öncelik REV2.1)'}); continue
++        f = os.path.join(DZ, x['file'])
++        if sha(open(f, 'rb').read()) != x['sha256']: raise SystemExit('SHA UYMAZ ' + f)
++        yol = os.path.join(OUT, js)
++        if yol not in acik: acik[yol] = oku(yol)
++        bas, j, son, sep = acik[yol]
++        if js.endswith('p26-savas-png.js'):
++            k = P26[anahtar] + ('_p' if poz == 'portre' else '_' + poz)
++            eski = j.get(k)
++            j[k], boyut = kod(f, etiket=f'{anahtar}/{poz}')
++            alan = k
++        else:
++            e = j[anahtar]; eski = e.get(poz)
++            if eski:  # boyut eşliği: düzeltme aynı tuval ölçüsünde olmalı
++                w = Image.open(io.BytesIO(base64.b64decode(eski))).size
++                if w != tuple(x['size']): raise SystemExit(f'BOYUT {anahtar}.{poz} {w} != {x["size"]}')
++            e[poz], boyut = kod(f, etiket=f'{anahtar}/{poz}')
++            alan = f'{anahtar}.{poz}'
++        rap['duzeltmeler'].append({'kategori': kat, 'oyun_id': x['id'], 'js': js, 'alan': alan, 'eski_sha256': sha(eski) if eski else None,
++                                    'yeni_sha256': sha(j[alan] if '.' not in alan else j[anahtar][poz]), 'kaynak_sha256': x['sha256'], 'boyut': list(boyut)})
++for yol, (bas, j, son, sep) in acik.items():
++    yaz(yol, bas, j, son, sep)
++os.makedirs(os.path.dirname(RAPOR), exist_ok=True)
++json.dump(rap, open(RAPOR, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
++print('paket', {k: (v['bayt'] // 1024, len(v['turler'])) for k, v in rap['paketler'].items()}, 'duzeltme', len(rap['duzeltmeler']),
++      'atlanan', len(rap['atlanan']), 'zemin', len(rap['zemin']))
+diff --git a/oyun-son/_tasarim/araclar/v51-ses-hazirla.py b/oyun-son/_tasarim/araclar/v51-ses-hazirla.py
+new file mode 100644
+index 0000000..9cc26a2
+--- /dev/null
++++ b/oyun-son/_tasarim/araclar/v51-ses-hazirla.py
+@@ -0,0 +1,74 @@
++# V51 ses teslimleri → çalışma zamanı dosyaları (Opus teknik bağlama aracı, 29.11). ffmpeg (libopus + aac) gerekir.
++# Kullanım: python3 -I v51-ses-hazirla.py <OGG_muzik_klasoru> <M4A_muzik_klasoru> <ORTAM_SFX_klasoru> <NPC_klasoru> <oyun-son>
++# Çıktı (OTOMATİK, elle düzenleme):
++#   audio/v51/muzik/<id>.ogg  Opus 32 kbps (kullanıcı kararı 29.11: müzik kalitesi düşürülür; mevcut 4 parçayla aynı oran)
++#   audio/v51/muzik/<id>.m4a  AAC-LC 64 kbps (Opus çalamayan iOS için; mevcut MP3 yedeğiyle aynı oran)
++#   audio/v51/amb/<id>.ogg|.m4a  OLDUĞU GİBİ kopya (yeniden kodlama yok; dikişsiz döngüler bozulmasın)
++#   audio/v51/sfx.ogg|.m4a  48 tek seferlik ses tek dosyada (0,3 sn sessizlik aralıklı), Opus 96 kbps / AAC 128 kbps
++#   audio/v51/npc-elentha.ogg|.m4a, npc-kragmir.ogg|.m4a  18'er replik, mono, Opus 64 kbps / AAC 96 kbps
++#   js/ses-v51-harita.js  dosya listesi, süreler ve tek dosyadaki başlangıç/bitiş noktaları
++# Neden tek dosya (sprite): yayın sürümü başına 511 dosya sınırı (CLAUDE.md); 96 SFX + 72 NPC dosyası yerine 6 dosya.
++import sys, os, json, subprocess, hashlib, shutil, glob, tempfile, wave, array
++
++MOGG, MM4A, AS, NPC, OUT = sys.argv[1:6]
++A = os.path.join(OUT, 'audio', 'v51'); os.makedirs(os.path.join(A, 'muzik'), exist_ok=True); os.makedirs(os.path.join(A, 'amb'), exist_ok=True)
++FF = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y']
++sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
++def sure(p):
++    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]).decode().strip())
++rap = {'muzik': {}, 'amb': {}, 'sfx': {}, 'npc': {}}
++
++# 1) Müzik
++for f in sorted(glob.glob(os.path.join(MOGG, '*.ogg'))):
++    i = os.path.basename(f)[:-4]; m = os.path.join(MM4A, i + '.m4a')
++    o1, o2 = os.path.join(A, 'muzik', i + '.ogg'), os.path.join(A, 'muzik', i + '.m4a')
++    subprocess.check_call(FF + ['-i', f, '-map_metadata', '-1', '-c:a', 'libopus', '-b:a', '32k', '-vbr', 'on', '-application', 'audio', o1])
++    subprocess.check_call(FF + ['-i', m, '-map_metadata', '-1', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', o2])
++    rap['muzik'][i] = {'sure': round(sure(o1), 2), 'ogg': os.path.getsize(o1), 'm4a': os.path.getsize(o2), 'kaynak_ogg_sha256': sha(f), 'kaynak_m4a_sha256': sha(m)}
++
++# 2) Ortam: kopya
++for f in sorted(glob.glob(os.path.join(AS, 'audio', 'amb', 'ogg', '*.ogg'))):
++    i = os.path.basename(f)[:-4]; m = os.path.join(AS, 'audio', 'amb', 'm4a', i + '.m4a')
++    shutil.copyfile(f, os.path.join(A, 'amb', i + '.ogg')); shutil.copyfile(m, os.path.join(A, 'amb', i + '.m4a'))
++    rap['amb'][i] = {'sure': round(sure(f), 2), 'ogg': os.path.getsize(f), 'm4a': os.path.getsize(m), 'ogg_sha256': sha(f), 'm4a_sha256': sha(m)}
++
++# 3) Tek dosyalar (sprite): her kaynağı 48 kHz PCM'e aç, aralıklı tek zaman çizgisine diz, bir kez kodla
++ARA = 0.3
++def sprite(kaynaklar, ad, kanal, b_ogg, b_m4a, kume):
++    tmp = tempfile.mkdtemp(); pcm = array.array('h'); sr = 48000; harita = {}
++    pcm.extend([0] * int(sr * ARA * kanal))
++    for i, f in kaynaklar:
++        w = os.path.join(tmp, 'x.wav'); subprocess.check_call(FF + ['-i', f, '-ac', str(kanal), '-ar', str(sr), '-c:a', 'pcm_s16le', w])
++        with wave.open(w) as W: d = array.array('h', W.readframes(W.getnframes()))
++        bas = len(pcm) // kanal / sr; pcm.extend(d); son = len(pcm) // kanal / sr
++        harita[i] = [round(bas, 4), round(son - bas, 4)]
++        pcm.extend([0] * int(sr * ARA * kanal))
++    w = os.path.join(tmp, 'tum.wav')
++    with wave.open(w, 'wb') as W: W.setnchannels(kanal); W.setsampwidth(2); W.setframerate(sr); W.writeframes(pcm.tobytes())
++    o1, o2 = os.path.join(A, ad + '.ogg'), os.path.join(A, ad + '.m4a')
++    subprocess.check_call(FF + ['-i', w, '-c:a', 'libopus', '-b:a', b_ogg, o1])
++    subprocess.check_call(FF + ['-i', w, '-c:a', 'aac', '-b:a', b_m4a, '-movflags', '+faststart', o2])
++    shutil.rmtree(tmp)
++    kume[ad] = {'ogg': os.path.getsize(o1), 'm4a': os.path.getsize(o2), 'sure': round(len(pcm) / kanal / sr, 2), 'parca': len(harita)}
++    return harita
++
++sfx = sorted((os.path.basename(f)[:-4], f) for f in glob.glob(os.path.join(AS, 'audio', 'sfx', 'ogg', '*.ogg')))
++SFX = sprite(sfx, 'sfx', 2, '96k', '128k', rap['sfx'])
++NP = {}
++for h in ('elentha', 'kragmir'):
++    k = sorted((os.path.basename(f)[:-4], f) for f in glob.glob(os.path.join(NPC, 'audio', 'npc', 'ogg', f'npc_{h}_*.ogg')))
++    NP[h] = sprite(k, 'npc-' + h, 1, '64k', '96k', rap['npc'])
++man = json.load(open(os.path.join(NPC, 'LICENSE_MANIFEST.json'), encoding='utf-8'))
++METIN = {x['id']: x['turkish_text'] for x in man['lines']}
++
++js = os.path.join(OUT, 'js', 'ses-v51-harita.js')
++with open(js, 'w', encoding='utf-8') as fo:
++    fo.write('// OTOMATİK (_tasarim/araclar/v51-ses-hazirla.py) — elle düzenleme. V51 ses dosyaları: süreler ve tek dosya noktaları [başlangıç sn, süre sn].\n')
++    fo.write('export const MUZIK = ' + json.dumps({k: v['sure'] for k, v in rap['muzik'].items()}) + ';\n')
++    fo.write('export const AMB = ' + json.dumps({k: v['sure'] for k, v in rap['amb'].items()}) + ';\n')
++    fo.write('export const SFX = ' + json.dumps(SFX) + ';\n')
++    fo.write('export const NPC = ' + json.dumps(NP) + ';\n')
++    fo.write('export const NPC_METIN = ' + json.dumps(METIN, ensure_ascii=False) + ';\n')
++json.dump(rap, open(os.path.join(OUT, '_tasarim', 'v51-teknik', 'ses_hazirla_raporu.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
++top = sum(os.path.getsize(p) for p in glob.glob(os.path.join(A, '**', '*.*'), recursive=True))
++print('muzik', len(rap['muzik']), 'amb', len(rap['amb']), 'sfx', len(SFX), 'npc', {h: len(v) for h, v in NP.items()}, 'dosya', len(glob.glob(os.path.join(A, '**', '*.*'), recursive=True)), 'toplam MB', round(top / 1e6, 2))
+diff --git a/oyun-son/_tasarim/v51-teknik/b2d_gom_raporu.json b/oyun-son/_tasarim/v51-teknik/b2d_gom_raporu.json
+new file mode 100644
+index 0000000..94344c1
+--- /dev/null
++++ b/oyun-son/_tasarim/v51-teknik/b2d_gom_raporu.json
+@@ -0,0 +1,1129 @@
++{
++ "paketler": {
++  "o1": {
++   "dosya": "js/b2d-o1.js",
++   "bayt": 170201,
++   "sha256": "533e3c59852f3b556ad3a2706c7e37d4a722973ba6e0a75f6b4e6ec757493117",
++   "turler": [
++    "loup_garou",
++    "lycan"
++   ]
++  },
++  "o2": {
++   "dosya": "js/b2d-o2.js",
++   "bayt": 87198,
++   "sha256": "cfe657d599e7b6fc62ade2e3c98a94a3fd6145680fd1ea2d180fe76e831cd2af",
++   "turler": [
++    "man_eating_tarantula"
++   ]
++  },
++  "o3": {
++   "dosya": "js/b2d-o3.js",
++   "bayt": 815818,
++   "sha256": "d98c83010e8bdcefdd4d74c187463c54491a39594d5cfbd8cfc72afe1b46549b",
++   "turler": [
++    "centaur_sniper",
++    "half_troll_captain",
++    "half_troll_warrior",
++    "machairodus",
++    "stegodon",
++    "troll_captain",
++    "troll_shaman",
++    "troll_witch_doctor",
++    "twin_ape"
++   ]
++  },
++  "o4": {
++   "dosya": "js/b2d-o4.js",
++   "bayt": 2301223,
++   "sha256": "e8145a5997f56f43ea2e1714f3d92da1a9cc2fd29c6620700022535df3804a69",
++   "turler": [
++    "black_guard",
++    "dark_soldier",
++    "death_mare",
++    "death_wizard",
++    "doom_knight",
++    "doom_soldier",
++    "dread_knight",
++    "dread_mare",
++    "lamentation",
++    "mage_ghost",
++    "mana_spectre",
++    "nightmare",
++    "phantom",
++    "red_ghost",
++    "revenge_knight",
++    "screamer",
++    "shade_knight",
++    "shadow",
++    "shadow_knight",
++    "shadow_spectre",
++    "specter",
++    "wandering_knight_ghost",
++    "wandering_spectre"
++   ]
++  },
++  "ob": {
++   "dosya": "js/b2d-ob.js",
++   "bayt": 1173504,
++   "sha256": "591d3610169099bd692ee2c449ab1f8bbf7e09502ce329fd8c879f07bac99c12",
++   "turler": [
++    "bone_dragon",
++    "gold_dragon",
++    "red_dragon",
++    "red_dragon_hatchling"
++   ]
++  }
++ },
++ "duzeltmeler": [
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_p",
++   "eski_sha256": "962b6b543336c13dd60b3d7f4c04c7fbf6c6798d3aad79f233e44c5eca57d6d8",
++   "yeni_sha256": "31bfe0783c5897df1286d7d5fa7521afe2e0ce608c9e3c7f47f3fb5d756b7367",
++   "kaynak_sha256": "1c57e6c15a2fe10a6cbbf8df05a2050a38d051a959286db294e807278bdbda81",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_p",
++   "eski_sha256": "1d4447ef1115965406319267e3db4b96945608faec943f03a6875ae00057fbac",
++   "yeni_sha256": "8bb3f18b7f8365cc281ca384a5b4904593cbaddf5e4fe28325300d7484409403",
++   "kaynak_sha256": "5651c5551e4c7d0d921a8ee57270a74158a3167af65dea555c648ff98d6e69f4",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "werewolf_lycan_loup_garou",
++   "js": "js/b2d-y1.js",
++   "alan": "kurtadam.portre",
++   "eski_sha256": "ab8bef0d2b97a0977b86e1ed3490935751a4f174681b76a16c3a264680ceb73d",
++   "yeni_sha256": "018bed9c8b027deeee563fe38b48ce21948a51dd1a3d8bb2916646f78f25e2e2",
++   "kaynak_sha256": "c0690ef6ddb72c414d19419366b40307c9812a310273346b94c672d2d5b89e6a",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "tree_ghost_king",
++   "js": "js/b2d-y2.js",
++   "alan": "agac-hayaleti-krali.portre",
++   "eski_sha256": "1e5e8756de283ceb7b81afff4ad827eeea51f7bc682eb587a88af705243d935d",
++   "yeni_sha256": "ec5f19b5d447a94cf4fb2e43229fd10d516660f303d94b787ca3aede13db7a29",
++   "kaynak_sha256": "cdce4935bdbce459d21e7781255266d57521b7b0d9aadbc9b6965620215311c4",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "lizardman_captain",
++   "js": "js/b2d-y2.js",
++   "alan": "kertenkele-yuzbasi.portre",
++   "eski_sha256": "2117247ae0cff28a7da311082bac7910e9c55a91cf11e17758009c0db8d41aed",
++   "yeni_sha256": "5dbb3a2b7045edfa4fca77696014b93b7b3c8146e6d865390fd636346f403477",
++   "kaynak_sha256": "5bfedf8fe6cc4c147a2840fa397ba8694108d7f47e8cec0e66d00c261e24964d",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "harpy_queen",
++   "js": "js/b2d-y3.js",
++   "alan": "harpi-kralicesi.portre",
++   "eski_sha256": "0111988ceab46b0ff820c6678ae3fb392fa9ad262e3bc01aa9aab1039a95144c",
++   "yeni_sha256": "92004696c83c59f7c0a6ffac7c1d1a9149cf1df2dea02d27590b39749dd6fa55",
++   "kaynak_sha256": "4f5435afc1894ca798f8a50d0d7602c8c48868fe355c8dcdce24a28c0145e7a1",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "manticore",
++   "js": "js/b2d-y3.js",
++   "alan": "mantikor.portre",
++   "eski_sha256": "0a928cf2d766a83377b7b26b8defde67b24546573911a31c99d24a63982bbe29",
++   "yeni_sha256": "44188fdb67ba7b97bac022ff0e14f8528c9cb34fa8c7fc76506bf352ae95c393",
++   "kaynak_sha256": "6234cd934148375e6880a4fb38a7a6b199a75a83d835f1c8090a2e60b14c866e",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "meganthereon",
++   "js": "js/b2d-y3.js",
++   "alan": "megantereon.portre",
++   "eski_sha256": "7a671f748f3703b90f0001d7daa8e902071d2cd000a30b3632e68c01b453c0f1",
++   "yeni_sha256": "1c777e73eb4e578df86b2fe42d2fe49e77bfb88fbd6b253c251e702c070295cc",
++   "kaynak_sha256": "4c01e8af7bfd8a0d1fe3b8bf7372bd4935d33ea43ab1fb7d42c671d9b883ca9b",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "centaur_captain",
++   "js": "js/b2d-y3.js",
++   "alan": "sentor-yuzbasi.portre",
++   "eski_sha256": "997eaeed0f0859640b17088280940761cecdbf59ddea82af3520a675632d8270",
++   "yeni_sha256": "44478035624e3d7521d997096a320df753e4434d58f4e89fb6bca3293514b081",
++   "kaynak_sha256": "82eba5b7ac3463138fce3259b0a2b2d5bebc12dac9de0616fa0146552c699cf3",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "troll_king",
++   "js": "js/b2d-y3.js",
++   "alan": "trol-krali.portre",
++   "eski_sha256": "0022bc3b610a9b7e86e278716f08564c718e722ae15add1010eb3d1dfb0a023d",
++   "yeni_sha256": "13c0bfcbfd4d2878ede6a660d92ebca9590cdd2f6d901b838ed1a7c405ad412d",
++   "kaynak_sha256": "51d74f4efb1540da90b3aae439a01c5a136f9a9e79cb06a5a36d0ab284f6382c",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "bozdag",
++   "js": "js/b2d-y4.js",
++   "alan": "adsiz.portre",
++   "eski_sha256": "e3eda0aed6142b03517a8686a9a0939e20f1e2a8543d2dbed656ce7bfedd571c",
++   "yeni_sha256": "8adb6d8ec6e112e3b6a69fb14c566ae2e7ff6d2fdf4badedaed01fc25f219488",
++   "kaynak_sha256": "2f8d88ee485e4b7978da7beeb7f91ece96772f6d149301f75ef39b250d38577f",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "lich",
++   "js": "js/b2d-y4.js",
++   "alan": "lic.portre",
++   "eski_sha256": "87dd10f3ff3d87fe6d19b67247e141908a6bec2a7117151c81803ed5bc5fa746",
++   "yeni_sha256": "de1ce29780bde754d177dfd4026e37cfb23e3a669aa2454642f4ef90f17463a8",
++   "kaynak_sha256": "341ca162fe11957b682342c26193054763d740899fee5414a70500867c24ce59",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "erlik",
++   "js": "js/b2d-y4.js",
++   "alan": "maresal-marven.portre",
++   "eski_sha256": "806686ec738b82e0d51c36f4c4ab12d3d406894f6372708d50a83d0e17cd1082",
++   "yeni_sha256": "79482191ebe764ce3e71372654c860e18b25a9e5d87d9f140726dda4054617d0",
++   "kaynak_sha256": "44b995d70323709799876495b1571bfc2c5a5f1d0ce3cbddbfb0d6af723aa6d2",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "death_knight",
++   "js": "js/b2d-y4.js",
++   "alan": "olum-sovalyesi.portre",
++   "eski_sha256": "5e20a1053a3aaab1fbde7091ad0ea7ad5bb64b1c6f0e8b41452cb84b430be705",
++   "yeni_sha256": "8e7fa8c9abdc68230e3a08c80a1df91faecf412256997e0991a0bb30fb45198e",
++   "kaynak_sha256": "02b0a871c5a767a557d9753b2b3b6643dc780185f29a72d0d182f7bb1d6a27b5",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "devsolucan",
++   "js": "js/b2d-yb.js",
++   "alan": "dev-solucan.portre",
++   "eski_sha256": "8887bafd112a1d7f3adeca1a00a173f35d061245bae377ff6ddb58e2d0a707e3",
++   "yeni_sha256": "8216d2e702a9c8930782b705fabaf5be3262ff9faeb30f6a3048025e156e7a3f",
++   "kaynak_sha256": "118f68f7740992f9d5034afa5f3ee4d64af27184cfea925dfc2661f5121af9bb",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "kristalbekci",
++   "js": "js/b2d-yb.js",
++   "alan": "kristal-muhafizi.portre",
++   "eski_sha256": "c0432c6533130dcc7fb41719d242400cd0ef790e65b934ede8dfb33aea496162",
++   "yeni_sha256": "6da636366365ad07a8bd256fd63d2739e2e26bc3d138eb9eac14fc9f0e49a134",
++   "kaynak_sha256": "b3bda0d1d87c3cf110c2db1b92ffc390643d1ecba8f1c1cff2271f1d2028fcfa",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "karaduman",
++   "js": "js/b2d-yb.js",
++   "alan": "kul-agasi-karadun.portre",
++   "eski_sha256": "9daa76dec793f49eb79b4bc8f78598cfd9da712bbbec85e6acae0bb5c50f2557",
++   "yeni_sha256": "7adec37d31d526a477977859cb04b2df8ab642928a5cbfe51a6e64ff826f9cc0",
++   "kaynak_sha256": "fea45180bb593049a6f429a7c663fe34acec09979e3acbbbfd479d720fd1ce0e",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "hatali_alfa_18",
++   "oyun_id": "lavyurek",
++   "js": "js/b2d-yb.js",
++   "alan": "lav-yurek.portre",
++   "eski_sha256": "58aa9982545965043c7f90ea7754c9ac6445b5443698c2871d815c1f252a3f22",
++   "yeni_sha256": "b2195c192d58594b453a0344a9e66c456c0c999c460897bb6ddf0cdb5bc0b013",
++   "kaynak_sha256": "2f00b39a40974da3cc137197488991ca8569b15d9b9f502925e75481f8ad736b",
++   "boyut": [
++    128,
++    128
++   ]
++  },
++  {
++   "kategori": "kenar_kirpma_5",
++   "oyun_id": "sancak/buyucu-erkek",
++   "js": "js/b2d-sancak.js",
++   "alan": "buyucu-erkek.saldiri-vurus",
++   "eski_sha256": "9ca5a2aca6ffa7e172ff80a7322a28859071cd6747ec4544545ef755c9d80e81",
++   "yeni_sha256": "18712e2ec98818fdd2f37017e3fd2b784c9f8dd7c4c542c3bcd203b8becf29b6",
++   "kaynak_sha256": "753bc20a17945af6f444472d74d0f8d380341979ba6b3b1e254efbdcd9d46cb3",
++   "boyut": [
++    384,
++    512
++   ]
++  },
++  {
++   "kategori": "kenar_kirpma_5",
++   "oyun_id": "sancak/suikastci-erkek",
++   "js": "js/b2d-sancak.js",
++   "alan": "suikastci-erkek.saldiri-vurus",
++   "eski_sha256": "e59671e2cd7e1b72ea15b2fc7c59dd8a62e988a8478961ecc7964af757519008",
++   "yeni_sha256": "dc61b251251e46cd9f6b13644a9e639bc2a3b0f2e72de400e96ba1ccbf330296",
++   "kaynak_sha256": "026e081549e3b6530d128c03a84e7e9f8d703aec73a81a07ffa2954e649c8bae",
++   "boyut": [
++    384,
++    512
++   ]
++  },
++  {
++   "kategori": "kenar_kirpma_5",
++   "oyun_id": "sancak/suikastci-kadin",
++   "js": "js/b2d-sancak.js",
++   "alan": "suikastci-kadin.saldiri-vurus",
++   "eski_sha256": "f80f8851ff119bb601734aa11744ae6d8e0f95cb2e580fe1d1ca1247a3b3c8e5",
++   "yeni_sha256": "a541a3a849bcc80cb0a35ec00b2eaf74d225a55f08952af296838cb48264b021",
++   "kaynak_sha256": "4954b94a7f05dca3b279c364c05613e7d4d33f41af9bf173a4cdb953f181df00",
++   "boyut": [
++    384,
++    512
++   ]
++  },
++  {
++   "kategori": "kenar_kirpma_5",
++   "oyun_id": "lizardman_captain",
++   "js": "js/b2d-y2.js",
++   "alan": "kertenkele-yuzbasi.saldiri",
++   "eski_sha256": "f521fd6519aa003f982b8e9e9c823301e8f41900ae392125182b96684505a6f3",
++   "yeni_sha256": "970152de49c3f3b98f8d1f5a134ffb00ebd218e58515208f31ae4f6f2f52048d",
++   "kaynak_sha256": "6a0ac60c2d8869b25d8fb59d5195a7b82b4ddca9d2a9803353b9fe885acf8bd7",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "kenar_kirpma_5",
++   "oyun_id": "lizardman_captain",
++   "js": "js/b2d-y2.js",
++   "alan": "kertenkele-yuzbasi.saldiri2",
++   "eski_sha256": "8e0423ededb468277dc188f2f0b45cbae76f47ea7cd86d9f153f45d8efde9f80",
++   "yeni_sha256": "3948ff02cd6b5842d8a31382496ad867475269d9277aa5af660f3c16e82cee90",
++   "kaynak_sha256": "91c4ed3617b32298a3802d2dc91a41df08b6b5d9e702f9d481c06077ded99006",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_saldiri",
++   "eski_sha256": null,
++   "yeni_sha256": "91a701826c3e5144c97fec060307b39b7d10677da1e6f6783a2efd35e4e99530",
++   "kaynak_sha256": "5da350622adcdab422e600ab41c4a9b06d105a1bdf02ffde4715489f080364e7",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_vurulma",
++   "eski_sha256": null,
++   "yeni_sha256": "c238845411546169ba5fa071959d28abf6bc711e66831ca66445bdea63d09cd5",
++   "kaynak_sha256": "8e4f2b206921925cce121a79a189bb3c5bab6cab08e046d7df78aca9ae6f7f47",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_bekleme2",
++   "eski_sha256": null,
++   "yeni_sha256": "682314032a5b0407dc460f12b47a1461602b88087eb13642e25de38648ed2145",
++   "kaynak_sha256": "d412205e2ed488426aec52df91ffedbe8362696aa858924db2f12b0cb6f7b175",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_saldiri2",
++   "eski_sha256": null,
++   "yeni_sha256": "95d281a5a186134e8e28ab57bf1865af44ad87695c55e29e2dab9a7ce62f807a",
++   "kaynak_sha256": "591d64e32f214e3fe25d6c098670e17f297a1c5510fd27a78a6f67fef82dc15f",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "giant_golem",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kul_lordu_vurulma2",
++   "eski_sha256": null,
++   "yeni_sha256": "11473939f88a8544a4a5bdd3bd910b4a5bc31d355a2a57aeab60bfc31dbff342",
++   "kaynak_sha256": "991a3c02aa0da0d8e13f2037f47ebb118b0b3032538e661ddc45cf31bf4e31e2",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_saldiri",
++   "eski_sha256": null,
++   "yeni_sha256": "d458291f3646df898380342475fabb81cf9382acf2a59212dc6df1eabecc3310",
++   "kaynak_sha256": "4fca631bbe178b80b0958d7c604f313e2f548cb21cc1f48817bdd7d4d05e4533",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_vurulma",
++   "eski_sha256": null,
++   "yeni_sha256": "0bceb1f58f2e2f34285695033ba9dcb949ac03d2b7b0007e5f157c812d7a6b91",
++   "kaynak_sha256": "674ce0b1c9a941806860f3ba115067f2d6c5cf338d1737afa0a73ebb292e615f",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_bekleme2",
++   "eski_sha256": null,
++   "yeni_sha256": "969efbfb88aec3764b2a01058ef6acb4b6167653fcbb0fea5fe7ec9630a9ff12",
++   "kaynak_sha256": "862b29b47177d64758b15ec893a3cc8399aaa776712fe740a3ffe106f3e8f11f",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_saldiri2",
++   "eski_sha256": null,
++   "yeni_sha256": "0e2be5f7eb8776bab934f008a970c5130ecf6f24661269f2ff43dfd747d61811",
++   "kaynak_sha256": "c39e06fdd4c124111d794bcc1b7a237d1b1d62dce676349198bd0806114bfde5",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "mana_predator",
++   "js": "js/p26-savas-png.js",
++   "alan": "boss_kadim_vurulma2",
++   "eski_sha256": null,
++   "yeni_sha256": "1dad18ce34fa34b487b3ff8e6acdc6b0ec8cdead6d85e4523a8d22733e5f7117",
++   "kaynak_sha256": "e3d2d983607df3148e5f3cc6cb5631d0e3ca2dee4574fab0b7e08feb340b1012",
++   "boyut": [
++    448,
++    448
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "lamia",
++   "js": "js/b2d-y4.js",
++   "alan": "lamia.saldiri",
++   "eski_sha256": null,
++   "yeni_sha256": "4a093ca95c59445610f5deda1dfdbe769c60d0b2020be7def153f287434b8675",
++   "kaynak_sha256": "28dafe134df7a1442e5660bfdd99b16298cac672b817430166d4ef3838a7007c",
++   "boyut": [
++    384,
++    384
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "lamia",
++   "js": "js/b2d-y4.js",
++   "alan": "lamia.vurulma",
++   "eski_sha256": null,
++   "yeni_sha256": "d3b292facc0335ee7dd7a3490a3ebf10393489f3f39552ba5090e6b2b857a816",
++   "kaynak_sha256": "0012435a4b1e59920cdd83323c3dec464b3570076d4a3bcb2716582f48f508bc",
++   "boyut": [
++    384,
++    384
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "snake_queen",
++   "js": "js/b2d-y4.js",
++   "alan": "snake_queen.saldiri",
++   "eski_sha256": null,
++   "yeni_sha256": "83254eb9046c2b79654866ac75cb5132a55ffab17411eda6641743343fe9f664",
++   "kaynak_sha256": "74fdf9cfe9dd8c92f37f24030d5f5c76273f9f129242072c1ddc17c2bde0e9d3",
++   "boyut": [
++    384,
++    384
++   ]
++  },
++  {
++   "kategori": "eksik_poz_16",
++   "oyun_id": "snake_queen",
++   "js": "js/b2d-y4.js",
++   "alan": "snake_queen.vurulma",
++   "eski_sha256": null,
++   "yeni_sha256": "4476af4ca5863c226aaee5931b2ced826ffae1f15c6faa7df482f2b1ab39320d",
++   "kaynak_sha256": "edb9ae71b4e842f33a37b50533c7e98398a987ef9957a451318cb377e1f11e1e",
++   "boyut": [
++    384,
++    384
++   ]
++  }
++ ],
++ "zemin": [
++  {
++   "dosya": "lycan/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "lycan/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "lycan/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "loup_garou/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "loup_garou/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "loup_garou/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "man_eating_tarantula/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "man_eating_tarantula/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "man_eating_tarantula/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "machairodus/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "machairodus/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "machairodus/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_shaman/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_shaman/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_shaman/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_witch_doctor/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_witch_doctor/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_witch_doctor/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_warrior/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_warrior/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_warrior/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_captain/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_captain/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "troll_captain/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_captain/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_captain/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "half_troll_captain/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "centaur_sniper/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "centaur_sniper/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "centaur_sniper/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "twin_ape/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "twin_ape/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "twin_ape/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "stegodon/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "stegodon/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "stegodon/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "specter/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "specter/saldiri",
++   "kaydirma_px": -5
++  },
++  {
++   "dosya": "specter/vurulma",
++   "kaydirma_px": -5
++  },
++  {
++   "dosya": "phantom/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "phantom/saldiri",
++   "kaydirma_px": -2
++  },
++  {
++   "dosya": "phantom/vurulma",
++   "kaydirma_px": -5
++  },
++  {
++   "dosya": "shadow/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "red_ghost/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "red_ghost/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "red_ghost/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_spectre/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_spectre/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_spectre/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_spectre/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_spectre/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_spectre/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mana_spectre/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mana_spectre/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mana_spectre/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mage_ghost/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mage_ghost/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "mage_ghost/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_knight_ghost/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_knight_ghost/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "wandering_knight_ghost/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dark_soldier/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dark_soldier/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dark_soldier/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "black_guard/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "black_guard/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "black_guard/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_soldier/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_soldier/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_soldier/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shade_knight/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shade_knight/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shade_knight/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_knight/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_knight/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "shadow_knight/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_knight/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_knight/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_knight/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_knight/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_knight/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "doom_knight/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "revenge_knight/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "revenge_knight/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "revenge_knight/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_wizard/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_wizard/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_wizard/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "screamer/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "screamer/saldiri",
++   "kaydirma_px": -5
++  },
++  {
++   "dosya": "screamer/vurulma",
++   "kaydirma_px": -5
++  },
++  {
++   "dosya": "lamentation/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "lamentation/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "lamentation/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_mare/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_mare/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "death_mare/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_mare/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_mare/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "dread_mare/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "nightmare/bekleme",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "nightmare/saldiri",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "nightmare/vurulma",
++   "kaydirma_px": -6
++  },
++  {
++   "dosya": "red_dragon_hatchling/bekleme",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "red_dragon_hatchling/bekleme2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "red_dragon_hatchling/saldiri",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "red_dragon_hatchling/saldiri2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "red_dragon_hatchling/vurulma",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "red_dragon_hatchling/vurulma2",
++   "kaydirma_px": -2
++  },
++  {
++   "dosya": "red_dragon/bekleme",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "red_dragon/bekleme2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "red_dragon/saldiri",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "red_dragon/saldiri2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "red_dragon/vurulma",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "red_dragon/vurulma2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "bone_dragon/bekleme",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "bone_dragon/bekleme2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "bone_dragon/saldiri",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "bone_dragon/saldiri2",
++   "kaydirma_px": -3
++  },
++  {
++   "dosya": "bone_dragon/vurulma",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "bone_dragon/vurulma2",
++   "kaydirma_px": -2
++  },
++  {
++   "dosya": "gold_dragon/bekleme",
++   "kaydirma_px": 2
++  },
++  {
++   "dosya": "gold_dragon/bekleme2",
++   "kaydirma_px": 2
++  },
++  {
++   "dosya": "gold_dragon/saldiri",
++   "kaydirma_px": -8
++  },
++  {
++   "dosya": "gold_dragon/saldiri2",
++   "kaydirma_px": -2
++  },
++  {
++   "dosya": "gold_dragon/vurulma",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "gold_dragon/vurulma2",
++   "kaydirma_px": -1
++  },
++  {
++   "dosya": "kertenkele-yuzbasi/saldiri",
++   "kaydirma_px": -7
++  },
++  {
++   "dosya": "kertenkele-yuzbasi/saldiri2",
++   "kaydirma_px": -7
++  },
++  {
++   "dosya": "kul-lordu/saldiri",
++   "kaydirma_px": 1
++  },
++  {
++   "dosya": "kul-lordu/vurulma",
++   "kaydirma_px": 1
++  },
++  {
++   "dosya": "kul-lordu/bekleme2",
++   "kaydirma_px": -9
++  },
++  {
++   "dosya": "kul-lordu/saldiri2",
++   "kaydirma_px": -1
++  },
++  {
++   "dosya": "kul-lordu/vurulma2",
++   "kaydirma_px": -1
++  },
++  {
++   "dosya": "kadim/bekleme2",
++   "kaydirma_px": -1
++  },
++  {
++   "dosya": "kadim/saldiri2",
++   "kaydirma_px": -1
++  },
++  {
++   "dosya": "kadim/vurulma2",
++   "kaydirma_px": -1
++  }
++ ],
++ "atlanan": [
++  {
++   "dosya": "eksik_poz_16/dragon_lightning__saldiri.webp",
++   "neden": "tuketici_yok: gold_dragon REV2.1 özgün pozlarını kullanıyor (öncelik REV2.1)"
++  },
++  {
++   "dosya": "eksik_poz_16/dragon_lightning__vurulma.webp",
++   "neden": "tuketici_yok: gold_dragon REV2.1 özgün pozlarını kullanıyor (öncelik REV2.1)"
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/oyun-son/_tasarim/v51-teknik/ses_hazirla_raporu.json b/oyun-son/_tasarim/v51-teknik/ses_hazirla_raporu.json
+new file mode 100644
+index 0000000..6b50a72
+--- /dev/null
++++ b/oyun-son/_tasarim/v51-teknik/ses_hazirla_raporu.json
+@@ -0,0 +1,308 @@
++{
++ "muzik": {
++  "m01_elentha_baskent": {
++   "sure": 134.41,
++   "ogg": 633100,
++   "m4a": 1107803,
++   "kaynak_ogg_sha256": "1085105ebd0c7706d1a404831a622bdea59316388692cce79d368948f1380a00",
++   "kaynak_m4a_sha256": "2b2213f3541f22021ad7633b66528de92ce5f1859223a8f846364a8516e20bd3"
++  },
++  "m02_kragmir_baskent": {
++   "sure": 136.21,
++   "ogg": 568683,
++   "m4a": 1130285,
++   "kaynak_ogg_sha256": "d916e5347bdc96e733dbbd63a33f2d7c00bf9119a8dba3837d3b7509ca43ebdc",
++   "kaynak_m4a_sha256": "ab54954f9c2d0368394a9acf5e6352b888a3625f9145a35beac5f8da8cb7d8ad"
++  },
++  "m03_acik_dunya_kesif": {
++   "sure": 131.16,
++   "ogg": 569730,
++   "m4a": 1084298,
++   "kaynak_ogg_sha256": "a48f3cb863af404f4b83c8427b70b55be61a197396b65c439ba8bcb1a039cfbc",
++   "kaynak_m4a_sha256": "ee2f389e3b565ab507853195f2d685bf627f213a826cc467985cf7d7cbbcd8ea"
++  },
++  "m04_acik_dunya_karanlik": {
++   "sure": 133.81,
++   "ogg": 568345,
++   "m4a": 1108274,
++   "kaynak_ogg_sha256": "78a538daa9032d710bc5a685846a3d0e741719d14807799c0bbbf08ed5778aac",
++   "kaynak_m4a_sha256": "1d26d51033a0045b21fae67081e4b89bc85346e0c1372cb889441724d4f0cd3d"
++  },
++  "m05_pve_farm": {
++   "sure": 132.21,
++   "ogg": 521143,
++   "m4a": 1096646,
++   "kaynak_ogg_sha256": "ee84062933683c0783737c6ed0dc71dc60d2ff1f6210e5ef75ac53564a93c2f0",
++   "kaynak_m4a_sha256": "1269182904aae3b93a4dad26bfbc378a37dcc13eda920ec7f0aa6610224646fc"
++  },
++  "m06_zindan": {
++   "sure": 132.71,
++   "ogg": 552869,
++   "m4a": 1098383,
++   "kaynak_ogg_sha256": "10face688218be4f2cb7cbe33ba697c0436aa0c3253184344bd01038a6960861",
++   "kaynak_m4a_sha256": "201e6e37456525d45efe4e5c997990e2af56f2660e286fb9bbcb2aae0ea9fb84"
++  },
++  "m07_boss": {
++   "sure": 132.01,
++   "ogg": 541832,
++   "m4a": 1093442,
++   "kaynak_ogg_sha256": "cb049bf4355d2b9147fda6a261e05e5232c98b5ef38a3d6c2fa6ff428cfba6ba",
++   "kaynak_m4a_sha256": "7c581cce6ffb4412eae83514775131898439bb82b73ebbf1c0c5fdd15f393a9e"
++  },
++  "m08_dunya_baskini": {
++   "sure": 131.21,
++   "ogg": 555284,
++   "m4a": 1085037,
++   "kaynak_ogg_sha256": "a8d92ae663932867b0de2fb8e31bb90be1fa1382a157f4a110047593b239d6af",
++   "kaynak_m4a_sha256": "5a486641524b315e08d12ac5a6c1eb949a96a1ec5072d6638484a9354b05cf1c"
++  },
++  "m09_pvp_arena": {
++   "sure": 132.86,
++   "ogg": 581447,
++   "m4a": 1098897,
++   "kaynak_ogg_sha256": "6c14e1915e0c0f0cbd12b754b7cd09003b396a723bd896e21a80fa750822791a",
++   "kaynak_m4a_sha256": "00a1fbca4f656aeb0438a05c2f98bb165762887d4de64482b4b560ebd80eda39"
++  },
++  "m10_sancak_anit": {
++   "sure": 135.76,
++   "ogg": 575243,
++   "m4a": 1122535,
++   "kaynak_ogg_sha256": "7ee7cde9e298dc4924ffcae4746f06af66abf9c17b6286e9a560435319ade760",
++   "kaynak_m4a_sha256": "b0faaf4bd10a8803e85c0e1661b7c40ad84c43031befc127514468ebb849d77c"
++  },
++  "m11_hisar_kusatma": {
++   "sure": 131.26,
++   "ogg": 542479,
++   "m4a": 1086056,
++   "kaynak_ogg_sha256": "b7dc805481e806100454d2323197d41b3151b6fc5ba54c3b69427d62800f19ac",
++   "kaynak_m4a_sha256": "44adfd24da2220b4751af9419a577408d93111f2b59642e56a50643ef49088da"
++  },
++  "m12_kristal_nobeti": {
++   "sure": 133.06,
++   "ogg": 525496,
++   "m4a": 1102100,
++   "kaynak_ogg_sha256": "6bbefbc18eadb7d89327d34623cd06a2d6607f315f545e9b9c90763dd140d4ac",
++   "kaynak_m4a_sha256": "278b5db422919646d24127e0ef31d0608e2870124f538a03e34f2c7a81e481c7"
++  },
++  "m13_hikaye_destan": {
++   "sure": 129.21,
++   "ogg": 551513,
++   "m4a": 1069250,
++   "kaynak_ogg_sha256": "e9abe65f6ed4d281abc0500e488ff35ad30e9896b9a34a4faa7c0d859c400ad9",
++   "kaynak_m4a_sha256": "3d6f85dbce60e2367902654fa66f309fbf376e8dea650295e61955992460a8d6"
++  },
++  "m14_han": {
++   "sure": 129.31,
++   "ogg": 586671,
++   "m4a": 1071288,
++   "kaynak_ogg_sha256": "bfea7272b0d3b72d54961d20a3c3a6cfd607fd39261359b70dd14acc8162f79d",
++   "kaynak_m4a_sha256": "f176112501de685a304e5d5864ee9837837a5201727a7a9a8d21b06327982b1c"
++  },
++  "s01_zafer": {
++   "sure": 9.51,
++   "ogg": 42590,
++   "m4a": 78975,
++   "kaynak_ogg_sha256": "c467bcf57aae8541de610c787c9a1a6a0cdb8c91650a207b4f0da29dfd2a1983",
++   "kaynak_m4a_sha256": "0ddbc8c2f42a1803ee974fea567b50ebd159e94b0cc513b4ff9d1566b88950e4"
++  },
++  "s02_yenilgi": {
++   "sure": 9.51,
++   "ogg": 41388,
++   "m4a": 78951,
++   "kaynak_ogg_sha256": "fa2e198883a361bf28fa9fa6f55afe1a954bd1e06d308e48c5767f40fb0afc5c",
++   "kaynak_m4a_sha256": "e3f318980a31d1558f934292d5f763ffc5e310f35a03b03335269dc244a70a88"
++  },
++  "s03_seviye_atlama": {
++   "sure": 9.51,
++   "ogg": 45570,
++   "m4a": 78691,
++   "kaynak_ogg_sha256": "b56096d876eab4c743691dbfa3387a60588971af82b5db91e103d3567120b111",
++   "kaynak_m4a_sha256": "e4a78361ed4a7260b0a869eefd15696bb8ea9cd405285a993e0393142b326292"
++  },
++  "s04_cagri_borusu": {
++   "sure": 9.01,
++   "ogg": 36550,
++   "m4a": 74744,
++   "kaynak_ogg_sha256": "7fa7fe4559cd9cc3ba66fd83fc43c0ad92de156a79e9cc2c8bdbfa4fb9da34c8",
++   "kaynak_m4a_sha256": "675bde95e7ee51f0d29e24df7faea395e155f8d8cd63f330739cc43c0470e909"
++  }
++ },
++ "amb": {
++  "amb_acik_dunya_kesif": {
++   "sure": 32.01,
++   "ogg": 285923,
++   "m4a": 391536,
++   "ogg_sha256": "18d6b0c51f0e70826e60a70b199e5269b7f34ff33e3335f57d24421e3fc949fd",
++   "m4a_sha256": "44e9529bee912ab119045880222aa5251739ff91c9e55e0bfacaf613dbe1cc16"
++  },
++  "amb_ahir": {
++   "sure": 28.71,
++   "ogg": 362399,
++   "m4a": 354107,
++   "ogg_sha256": "d5fabd972e281955ebc602e8988b72b8706cff1f390ab8e77acbbfe6c1b0035c",
++   "m4a_sha256": "be8833a2b9e38f8a2c14a1248d9ffb10e6cd98994a2fe55dc027e2996b028511"
++  },
++  "amb_balikcilik": {
++   "sure": 32.01,
++   "ogg": 287042,
++   "m4a": 391634,
++   "ogg_sha256": "fd66006711a940c343a1b11744d090df63a131fda9b3876163645c25d41938f6",
++   "m4a_sha256": "ddd4927ac44fb77840a607aea5f65cf830173dcf63850d45246028d1a21aee86"
++  },
++  "amb_elentha_gece": {
++   "sure": 32.01,
++   "ogg": 535492,
++   "m4a": 398131,
++   "ogg_sha256": "3591f79fd59f50fedace3df8e63d4fc15f0dc00e7860dbf2165f829a6aec6ec2",
++   "m4a_sha256": "00b00646f8b82477af52408f1cd94f308b82f7bd64b4e997c351eae374f96e76"
++  },
++  "amb_elentha_gunduz": {
++   "sure": 32.01,
++   "ogg": 279172,
++   "m4a": 392118,
++   "ogg_sha256": "a06783f6e35773642115180d7651f56b544d41eedff48568765d9b4992e5b519",
++   "m4a_sha256": "5e00a68bfaef389fabfdc37415667f3ef12ca8dbd544b38cb9c233a72e3a7dce"
++  },
++  "amb_han": {
++   "sure": 32.01,
++   "ogg": 482069,
++   "m4a": 407945,
++   "ogg_sha256": "6787c10b16f3c47983a13d6c227236aa54d2705d8a9c1a27787557cd8f36e1e6",
++   "m4a_sha256": "e715e2470e4de884179c15ecb7afccab4c8229281057b89ec104a8f5115d0469"
++  },
++  "amb_hava_ruzgar": {
++   "sure": 28.71,
++   "ogg": 256847,
++   "m4a": 351149,
++   "ogg_sha256": "316d6340510938dd9a3d31a0bf8dc16415b504edff92ce10dca7452ca2a2bf9c",
++   "m4a_sha256": "0cbcf78a2dd6bd816b13484be1ec55a6d1d04ef12ac26a083297e8c37474cb2a"
++  },
++  "amb_hava_sis": {
++   "sure": 32.01,
++   "ogg": 295373,
++   "m4a": 391800,
++   "ogg_sha256": "ca0210b72410d66dcf84aa4ea76ae21979762473dc9b8833dc40bf82c107f87d",
++   "m4a_sha256": "de1df7c9e3c1a77d5e181be1c3961d92b0379f4a4b6eed00bae145b9235f7f69"
++  },
++  "amb_hava_yagmur": {
++   "sure": 32.01,
++   "ogg": 300951,
++   "m4a": 392228,
++   "ogg_sha256": "f207983b049457b50f310fcb2a14444124a4cfeedd640ce3e87d73f8a122f91b",
++   "m4a_sha256": "fd467190432e85146066b305086d6dd2f97f32a6b176a70c90ac51d7c97b43f4"
++  },
++  "amb_karaborsa": {
++   "sure": 32.01,
++   "ogg": 300117,
++   "m4a": 391411,
++   "ogg_sha256": "476d8e0dfa59c1f1c866c4d4b88af2c29241e4fcbca0c5c4b50689be9de03c31",
++   "m4a_sha256": "9c425281228557882b8413bdb6b2ea44c4d941f2a2f9fce25e69154dc2bde0cf"
++  },
++  "amb_klan_karargahi": {
++   "sure": 32.01,
++   "ogg": 503036,
++   "m4a": 404253,
++   "ogg_sha256": "4af77f3c05bb28f0d75301e77d5c4d484cb5681da273a7d14e96e164253b02d3",
++   "m4a_sha256": "a7c54241bad3e2e2a4071d84c75e09eb8838a469f1e4752de805299cea4ee344"
++  },
++  "amb_kragmir_gece": {
++   "sure": 32.01,
++   "ogg": 511803,
++   "m4a": 406853,
++   "ogg_sha256": "a6bcbdec11991f808265f55772057ed009a254cbf9540ba120909c70fd5b5c61",
++   "m4a_sha256": "4cfd99d50eb17a82edd767d43b2b35c31f1942b3b50dec24595acc0f7ae680f6"
++  },
++  "amb_kragmir_gunduz": {
++   "sure": 32.01,
++   "ogg": 277988,
++   "m4a": 392275,
++   "ogg_sha256": "6edccb6e0291f2b964b4b162a18aba43bafadaa3c38b4bade44e0f3b220fbde5",
++   "m4a_sha256": "47e14c9dee3825375c5452bb9d7c273d66a645d8f6d6fe1df06d802b47b6c1dd"
++  },
++  "amb_maden": {
++   "sure": 32.01,
++   "ogg": 377862,
++   "m4a": 396535,
++   "ogg_sha256": "6b7cf8ed48a574831159b767de49a5b177b7ce1225c0bd4547096809f19df37d",
++   "m4a_sha256": "bdbacec6507cd8312bebf0ce77dfdd434c0aa46d37d116d9b3ffabb045a31179"
++  },
++  "amb_ors": {
++   "sure": 32.01,
++   "ogg": 517739,
++   "m4a": 402185,
++   "ogg_sha256": "c07fb6ed50d79039936ddcbfb0e70fcd3cdf24c308bcf7a06e336558e1b28aad",
++   "m4a_sha256": "23415ea904ce970e4c868265081ad02350f1804a11d1763f9f34a4245f61d441"
++  },
++  "amb_taht_salonu": {
++   "sure": 25.31,
++   "ogg": 385335,
++   "m4a": 320295,
++   "ogg_sha256": "4f8ad33b353941133c3a4fd9010c8ae66bf2ad8a153b72364b3932b116f069a5",
++   "m4a_sha256": "390700f0c9d1f9b3187bd5bd1607f8f92f3d527d63af6c0a0ebaa64b698b7e7c"
++  },
++  "amb_yemin_pazari": {
++   "sure": 28.61,
++   "ogg": 270270,
++   "m4a": 350033,
++   "ogg_sha256": "d4dc194510b37ae98e4857b182cb3c210b0cf941b3513d64be173a89b0d343d9",
++   "m4a_sha256": "036b425463d6a82f865f72f063b545050872864f9d376d97225cee930dd2a160"
++  },
++  "amb_zindan_zkule": {
++   "sure": 25.31,
++   "ogg": 294413,
++   "m4a": 310592,
++   "ogg_sha256": "16aeb01814e1324eaff13106207d490157bfced058a1622de769afdeed49e192",
++   "m4a_sha256": "e9456f23ed4ef0f1ff8f7e1ae05dc732a6af1a516f7080b1a242d5a9651a365d"
++  },
++  "amb_zindan_zkuyu": {
++   "sure": 32.01,
++   "ogg": 446700,
++   "m4a": 397316,
++   "ogg_sha256": "f8061382863446c84436257efb51a8cb94913969c32f291794a153ad97497d9e",
++   "m4a_sha256": "637d057cc50706cbfb3d6da6c08fad2c408e931fe6ebabd841c902761440fb24"
++  },
++  "amb_zindan_zmuhur": {
++   "sure": 32.01,
++   "ogg": 302618,
++   "m4a": 391252,
++   "ogg_sha256": "5cde67f85212e4b975c671d9ac00db3c5fe759ce3827a002f075473d3ff98372",
++   "m4a_sha256": "fdc15b91913196cbef7a08bba914aca55248f9e93a1d1baba5652f3efbd169fe"
++  },
++  "amb_zindan_zocak": {
++   "sure": 32.01,
++   "ogg": 540276,
++   "m4a": 405738,
++   "ogg_sha256": "7fe3250ae0ef281e30a39d5fd04bc4911d2bbaedcdfff868add7fb6af13f4f8c",
++   "m4a_sha256": "527082e225aef7e7e3ab8d2b0b5b5e224cff46a192a3fde41e274842bfb0e1b2"
++  },
++  "amb_zindan_zyarik": {
++   "sure": 28.71,
++   "ogg": 256318,
++   "m4a": 351331,
++   "ogg_sha256": "5acc04de9b5cf75404aba57410b9bb9c5c0dbc9ee3b987a48def24b413e83e47",
++   "m4a_sha256": "ba6ead2af9c57aab7835d5e14ad58e67dae64bcc774fc38bbdf3620ca0a3ce05"
++  }
++ },
++ "sfx": {
++  "sfx": {
++   "ogg": 623993,
++   "m4a": 736576,
++   "sure": 54.02,
++   "parca": 48
++  }
++ },
++ "npc": {
++  "npc-elentha": {
++   "ogg": 477145,
++   "m4a": 657368,
++   "sure": 56.76,
++   "parca": 18
++  },
++  "npc-kragmir": {
++   "ogg": 387624,
++   "m4a": 530393,
++   "sure": 46.69,
++   "parca": 18
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/oyun-son/js/audio.js b/oyun-son/js/audio.js
+index b1845f0..4d3c0e1 100644
+--- a/oyun-son/js/audio.js
++++ b/oyun-son/js/audio.js
+@@ -210,6 +210,83 @@ function makeVoice(g, P, vi, t0, dest, o) {
+   v.free = () => { try { vg.disconnect(); if (tail !== vg) tail.disconnect(); send?.disconnect(); } catch { } };
+   return v;
+ }
++// ---------- V51 ses dosyaları (ortam döngüleri, tek seferlik sesler, NPC replikleri) ----------
++// Biçim: Opus çalabilen tarayıcıda .ogg, değilse .m4a (AAC; iOS). Biri çözülemezse öbürü denenir; ikisi de olmazsa sentez ses kalır.
++// Kapatma: ?v51ses=0 ya da localStorage dd_v51ses='0' (bütün sesler eski sentez/eski müziğe döner).
++export const DOSYA_UZ = (() => { try { if (typeof Audio !== 'function') return []; const a = new Audio(), r = []; if (a.canPlayType('audio/ogg; codecs=opus')) r.push('.ogg'); if (a.canPlayType('audio/mp4; codecs="mp4a.40.2"')) r.push('.m4a'); return r.length ? r : ['.ogg', '.m4a']; } catch { return []; } })();
++const V51_ON = (() => { try { return !(/[?&]v51ses=0/.test(globalThis.location?.search || '') || globalThis.localStorage?.getItem('dd_v51ses') === '0'); } catch { return true; } })();
++export const filesOn = () => V51_ON && DOSYA_UZ.length > 0;
++// Tek dosya içindeki parça: "taban#bas,sure" (sn). Önbellek anahtarı tabandır; parça çalınırken kesilir.
++const parca = f => { const i = f.indexOf('#'); if (i < 0) return [f, 0, 0]; const [b, d] = f.slice(i + 1).split(',').map(Number); return [f.slice(0, i), b || 0, d || 0]; };
++const BUF = new Map(), BAD = new Set(); // taban → { buf, p, at, boy }
++const BUF_SINIR = 64e6; // çözülmüş PCM (bayt): aşınca en uzun süre kullanılmayan atılır (ortam döngüsü ~12 MB)
++let fetchFn = (...a) => globalThis.fetch(...a);
++export const fileStats = () => ({ uz: DOSYA_UZ, on: filesOn(), n: BUF.size, bayt: [...BUF.values()].reduce((t, e) => t + e.boy, 0), hazir: [...BUF].filter(([, e]) => e.buf).map(([k, e]) => k + (e.uz || '')), bozuk: [...BAD] });
++export function fileBuf(f) { const e = BUF.get(parca(f)[0]); if (e?.buf) { e.at = clockMs(); return e.buf; } return null; }
++export function loadFile(f) {
++  const base = parca(f)[0];
++  if (!filesOn() || !ac || BAD.has(base)) return Promise.resolve(null);
++  let e = BUF.get(base); if (e) return e.p;
++  e = { buf: null, at: clockMs(), boy: 0, uz: '' }; BUF.set(base, e);
++  e.p = (async () => {
++    for (const x of DOSYA_UZ) {
++      try {
++        const r = await fetchFn(base + x); if (!r.ok) continue;
++        const ab = await r.arrayBuffer();
++        const b = await new Promise((ok, no) => { let q; try { q = ac.decodeAudioData(ab, ok, no); } catch (err) { no(err); } q?.catch?.(no); });
++        e.buf = b; e.boy = b.length * b.numberOfChannels * 4; e.uz = x; sinirla(base); return b;
++      } catch { /* sıradaki biçim */ }
++    }
++    BUF.delete(base); BAD.add(base); return null;
++  })();
++  return e.p;
++}
++function sinirla(yeni) {
++  let top = 0; for (const e of BUF.values()) top += e.boy;
++  const L = [...BUF].filter(([k, e]) => e.buf && k !== yeni).sort((a, b) => a[1].at - b[1].at);
++  while (top > BUF_SINIR && L.length) { const [k, e] = L.shift(); top -= e.boy; BUF.delete(k); }
++}
++function makeFileVoice(g, P, buf, t0, dest, o) {
++  const ctx = g.ctx, [, bas, sure] = parca(P.file), vg = ctx.createGain(), src = ctx.createBufferSource(), rate = o.pitch || 1;
++  src.buffer = buf; src.playbackRate.value = rate;
++  vg.gain.value = (P.fg ?? 0.8) * (o.gain ?? 1);
++  let tail = vg, send = null;
++  src.connect(vg);
++  if (o.pan && ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = Math.max(-1, Math.min(1, o.pan)); vg.connect(tail); }
++  tail.connect(dest.dry);
++  const rv = P.rv ?? 0;
++  if (rv > 0 && dest.wet) { send = ctx.createGain(); send.gain.value = rv; tail.connect(send); send.connect(dest.wet); }
++  const d = (sure || buf.duration - bas) / rate;
++  if (sure) src.start(t0, bas, sure); else src.start(t0, bas);
++  const v = { bus: P.b, prio: P.pr ?? 1, end: t0 + d + 0.05 + (rv > 0 ? 0.6 : 0), vg, srcs: [src], name: '', dosya: true };
++  v.free = () => { try { src.disconnect(); vg.disconnect(); if (tail !== vg) tail.disconnect(); send?.disconnect(); } catch { } };
++  return v;
++}
++// Döngünün dosya katmanı: dikişsiz (loop=true). Varsa sentez katmanları (sg) aynı sürede söner, seyrek olaylar durur.
++function dosyaDongu(g, st, buf, t, fade) {
++  const ctx = g.ctx, src = ctx.createBufferSource(), fg = ctx.createGain();
++  src.buffer = buf; src.loop = true;
++  fg.gain.setValueAtTime(0, t); fg.gain.linearRampToValueAtTime(st.P.fg ?? 1, t + fade);
++  src.connect(fg); fg.connect(st.lg);
++  src.start(t, (g.rand() * buf.duration * 0.5) % Math.max(0.1, buf.duration)); // aynı ortam her girişte aynı noktadan başlamasın
++  st.nodes.push(src); st.dosya = true; st.evNext = [];
++  try { st.sg.gain.setValueAtTime(st.sg.gain.value, t); st.sg.gain.linearRampToValueAtTime(0, t + fade); } catch { }
++}
++// NPC repliği gibi TEKİL sesler: aynı kümeden yeni ses gelince önceki susar. Dosya inmemişse inince çalar (en çok bekle ms).
++const TEKIL = new Map();
++export async function playFile(f, { bus = 'ui', gain = 1, tekil = '', bekle = 2500, metin = '' } = {}) {
++  if (!filesOn() || !ac) return null;
++  const tok = {}; if (tekil) { const eski = TEKIL.get(tekil); if (eski?.v && G) killVoice(G, eski.v, 0.15); TEKIL.set(tekil, tok); }
++  const t0 = clockMs(); let b = fileBuf(f); if (!b) b = await loadFile(f);
++  if (!b || (tekil && TEKIL.get(tekil) !== tok) || clockMs() - t0 > bekle || !live() || S.mute[bus]) return null;
++  if (playHook) try { playHook('dosya:' + f, metin); } catch { }
++  const v = makeFileVoice(G, { file: f, b: bus, fg: 1, pr: 2 }, b, ac.currentTime + 0.01, G.bus[bus], { gain });
++  v.name = 'dosya:' + parca(f)[0]; tok.v = v; freeList.push(v); stats.played++;
++  return v;
++}
++export function stopFile(tekil, fade = 0.15) { const e = TEKIL.get(tekil); if (e?.v && G) killVoice(G, e.v, fade); TEKIL.delete(tekil); }
++// Arka planda önden indir (tek seferlik seslerin tek dosyası gibi küçük olanlar): bağlam açıldıktan sonra çağrılır
++export function preloadFiles(list) { if (!filesOn() || !ac) return; for (const f of list) loadFile(f); }
+ function killVoice(g, v, fade = 0.03) {
+   const t = g.ctx.currentTime;
+   try { v.vg.gain.cancelScheduledValues(t); v.vg.gain.setTargetAtTime(0, t, fade / 3); for (const s of v.srcs) s.stop(t + fade + 0.05); } catch { }
+@@ -235,6 +312,8 @@ export function configure(o = {}) {
+   if ('AudioContext' in o) AC = o.AudioContext;
+   if (o.gate) gate = new Gate(o.gate);
+   if ('clock' in o) clockMs = o.clock || wallMs;
++  if (o.fetch) fetchFn = o.fetch;
++  if (o.reset) { BUF.clear(); BAD.clear(); TEKIL.clear(); }
+ }
+ const wallMs = () => (globalThis.performance?.now ? performance.now() : Date.now());
+ let clockMs = wallMs;
+@@ -313,7 +392,10 @@ export function play(name, opts) {
+   reap(now);
+   let v = null;
+   try {
+-    v = makeVoice(G, P, o.v ?? pickVariant(name, P.n ?? 3), now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k });
++    const fb = P.file && filesOn() ? fileBuf(P.file) : null; // V51: kayıtlı ses dosyası inmişse o çalar; inmediyse sentez çalar, dosya iner
++    if (P.file && !fb) loadFile(P.file);
++    v = fb ? makeFileVoice(G, P, fb, now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k })
++      : makeVoice(G, P, o.v ?? pickVariant(name, P.n ?? 3), now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k });
+     v.name = name;
+     const r = gate.admit(v, now);
+     if (!r.ok) { killVoice(G, v, 0.001); v.free(); stats.dropped++; stats.ms += clockMs() - t0; return null; }
+@@ -348,8 +430,11 @@ function startLoop(g, name, t, o = NO_OPTS) {
+   const P = REG.loops[name], ctx = g.ctx, lg = ctx.createGain(), wet = ctx.createGain(), nodes = [];
+   lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime((P.g ?? 1) * (o.gain ?? 1), t + (P.fade ?? 1.5));
+   lg.connect(g.bus[P.b].dry); wet.gain.value = P.rv ?? 0; lg.connect(wet); wet.connect(g.bus[P.b].wet);
++  // V51: ortam dosyası (dikişsiz döngü, AudioBuffer). Önbellekteyse sentez hiç kurulmaz; değilse sentez çalar, dosya inince 1,5 sn'de geçilir.
++  const fb = P.file && filesOn() ? fileBuf(P.file) : null;
++  const sg = ctx.createGain(); sg.connect(lg);
+   // Sürekli katmanlar: döngüsel gürültü ya da osilatör → süzgeç → kazanç; yavaş salınımlar (lfo) kazancı ve süzgeci oynatır
+-  for (const L of P.beds || []) {
++  for (const L of fb ? [] : P.beds || []) {
+     let src, node;
+     if (L.o) { src = ctx.createOscillator(); src.type = WAVE[L.o] || 'sine'; src.frequency.value = L.f; if (L.det) src.detune.value = L.det; }
+     else { src = ctx.createBufferSource(); src.buffer = noiseBuf(g, L.n); src.loop = true; }
+@@ -362,11 +447,13 @@ function startLoop(g, name, t, o = NO_OPTS) {
+     const gn = ctx.createGain(); gn.gain.value = L.g ?? 0.2;
+     if (L.lfo) { const lf = ctx.createOscillator(), lgn = ctx.createGain(); lf.frequency.value = L.lfo[0]; lgn.gain.value = (L.g ?? 0.2) * L.lfo[1]; lf.connect(lgn); lgn.connect(gn.gain); lf.start(t); nodes.push(lf); }
+     node.connect(gn);
+-    if (L.pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = L.pan; gn.connect(pn); pn.connect(lg); } else gn.connect(lg);
++    if (L.pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = L.pan; gn.connect(pn); pn.connect(sg); } else gn.connect(sg);
+     if (L.o) src.start(t); else src.start(t, (L.g ?? 0.2) * 3.1 % 1.9);
+     nodes.push(src);
+   }
+-  const st = { name, P, lg, wet, nodes, dest: { dry: lg, wet: null }, evNext: (P.ev || []).map(e => t + e.every[0] * (0.3 + g.rand())), seq: null, dying: 0 };
++  const st = { name, P, lg, wet, sg, nodes, dest: { dry: sg, wet: null }, evNext: (fb ? [] : P.ev || []).map(e => t + e.every[0] * (0.3 + g.rand())), seq: null, dying: 0, dosya: false };
++  if (fb) dosyaDongu(g, st, fb, t, 0.05);
++  else if (P.file && filesOn()) loadFile(P.file).then(b => { if (b && loops.get(name) === st && !st.dying && ac) dosyaDongu(g, st, b, ac.currentTime + 0.02, 1.5); });
+   if (P.seq) st.seq = { t0: t + (P.seq.lead ?? 0.3), bar: -1, notes: null, ni: 0, barDur: P.seq.beats * 60 / P.seq.bpm };
+   // Dosyadan çalan müzik (P28 yuk-2): dosya bütünüyle indirilip çözülmez; HTMLAudioElement akışla (Range istekleri) çalar,
+   // createMediaElementSource ile döngünün kazancına (lg → veri yolu → ana çıkış, sıkıştırıcı) bağlanır. Yalnız o an çalan parça iner.
+@@ -374,7 +461,7 @@ function startLoop(g, name, t, o = NO_OPTS) {
+     // Aynı parça sönmekte olan döngüdeyse (yer değişince baştan başlatma) öğe devralınır: dosya ikinci kez inmez
+     const d = [...dead].find(x => x.media?.url === P.url);
+     if (d) { const m = d.media; d.media = null; try { m.src.disconnect(); m.src.connect(lg); m.el.currentTime = 0; m.el.play()?.catch?.(() => { }); st.media = m; } catch { mediaRelease(m); } }
+-    else st.media = mediaPlay(ctx, P.url, lg);
++    else st.media = mediaPlay(ctx, P.url, lg, P.urls);
+   }
+   return st;
+ }
+@@ -408,9 +495,11 @@ function mediaRelease(m) {
+   try { m.src?.disconnect(); } catch { }
+   try { m.el.pause(); m.el.removeAttribute('src'); m.el.load(); } catch { }
+ }
+-function mediaPlay(ctx, url, lg) {
++function mediaPlay(ctx, url, lg, urls) {
+   const m = mediaSlot(url); if (!m) return null;
+   clearTimeout(m.tm); m.busy = 'play';
++  // V51: biçim yedeği. Öğe ilk adresi çözemezse (ör. Opus'u çalamayan iOS) aynı parçanın sıradaki biçimine geçer.
++  m.el.onerror = () => { const L = m.busy === 'play' && urls ? urls : null, i = L ? L.indexOf(m.url) : -1; if (i >= 0 && i + 1 < L.length) { m.url = L[i + 1]; m.el.src = m.url; m.el.play()?.catch?.(() => { }); } };
+   try {
+     if (m.url !== url) { m.url = url; m.el.src = url; }
+     m.el.loop = true;
+diff --git a/oyun-son/js/combat.js b/oyun-son/js/combat.js
+index e3a70e8..0f3e513 100644
+--- a/oyun-son/js/combat.js
++++ b/oyun-son/js/combat.js
+@@ -226,6 +226,7 @@ function bossCard(u) {
+ // coop (ortak savaş, coop.js): { me: oyuncu kimliği, getAct(i) → i. hamle (sunucudan, gelene dek bekler), putAct(i, c) → kabul edildi mi }
+ // Başka oyuncunun biriminin sırasında hamle sunucudan beklenir; kendi biriminde seçilen hamle sunucuya gönderilir (reddedilirse sunucununki alınır).
+ export function runBattle({ setup, env, title, auto = false, timer = 0, onDone, onExit, coop = null, fast = true, mode = '', faction = '' }) { // 23 Kas: arka plan kuralı için mod/halk
++  globalThis.DD_SAVAS = { mod: mode || 'stage', bolge: (mode || 'stage') === 'stage' ? (globalThis.DD_SAVAS_BOLGE || 0) : 0 }; // V51: savaş müziği seçimi (ui-ses.js okur; yalnız ses)
+   document.getElementById('bdwbar')?.remove();
+   ui.fast = fast && !coop; // 2x/3x yalnız PvE ve tek oyunculu savaşta (ortak savaş ve PvP'de 1x)
+   clearScene();
+diff --git a/oyun-son/js/npc-ses.js b/oyun-son/js/npc-ses.js
+new file mode 100644
+index 0000000..f8bc171
+--- /dev/null
++++ b/oyun-son/js/npc-ses.js
+@@ -0,0 +1,58 @@
++// V51 (Opus bağlama, 29.11): 36 Türkçe NPC repliği (2 halk × 6 kişi × karşılama/onay/veda) gerçek tetikleyicilere bağlı.
++// Dosyalar: audio/v51/npc-elentha|npc-kragmir (.ogg Opus / .m4a AAC), noktalar js/ses-v51-harita.js (v51-ses-hazirla.py).
++// Kurallar: yalnız oyun dili Türkçeyken (replikler Türkçe; EN'de dil bütünlüğü) · aynı anda tek replik (yenisi eskisini susturur) ·
++// karşılama aynı kişi için 120 sn'de bir · onay 8 sn'de bir · veda yalnız o ziyarette karşılama çaldıysa ve pencere kapanınca ·
++// ses kapalıysa ya da Arayüz kanalı kısıksa çalmaz (audio.js playFile) · kapatma: localStorage dd_npcses='0' ya da ?npcses=0.
++// Mekanik yok: yalnız arayüz olaylarını dinler (ACT.building, ACT.quests, işlem sonuçları, pencere kapanışı).
++import { ACT, hooks } from './ui-core.js';
++import { S, taps } from './api.js';
++import { lang } from './i18n.js';
++import { playFile, filesOn } from './audio.js';
++import { NPC, NPC_METIN } from './ses-v51-harita.js';
++
++const KAPALI = (() => { try { return /[?&]npcses=0/.test(location.search) || localStorage.getItem('dd_npcses') === '0'; } catch { return false; } })();
++// Bina kimliği → kişi (ui-hub.js HUB/CARSI/CARSI2/KLAN listeleri)
++export const BINA_KISI = { tuccar: 'tuccar', c_silah: 'tuccar', c_zirh: 'tuccar', c_taki: 'tuccar', c_sarf: 'tuccar', anvil: 'demirci', han: 'han_sahibi',
++  gate: 'muhafiz', clanhq: 'klan_yetkilisi', k_salon: 'klan_yetkilisi', k_hq: 'klan_yetkilisi' };
++// Başarılı işlem → onay repliği (yalnız o kişinin penceresi açıkken)
++export const ISLEM_KISI = { 'shop.buy': 'tuccar', 'item.sell': 'tuccar', 'anvil.craft': 'demirci', 'anvil.reforge': 'demirci', 'han.drink': 'han_sahibi',
++  'quest.claim': 'gorev_veren', 'weekly.claim': 'gorev_veren', 'quest.bonus': 'gorev_veren', 'clan.donate': 'klan_yetkilisi', 'clan.claim': 'klan_yetkilisi',
++  'clan.quest': 'klan_yetkilisi', 'battle.start': 'muhafiz' };
++const halk = () => (S?.faction === 'sancak' ? 'elentha' : S?.faction === 'ocak' ? 'kragmir' : null);
++const acik = () => !KAPALI && filesOn() && lang() === 'tr' && !!halk();
++const son = new Map(); let ziyaret = null; // { kisi, at, selam }
++export const npcDurum = () => ({ acik: acik(), ziyaret: ziyaret && { ...ziyaret }, son: Object.fromEntries(son) });
++/** Saf seçim (test edilir): bu an çalınacak replik kimliği ya da null. t: ms. */
++export function secReplik(h, kisi, cue, t, gecmis = son) {
++  if (!h || !kisi || !NPC[h]?.[`npc_${h}_${kisi}_${cue}`]) return null;
++  const k = `${h}:${kisi}:${cue}`, bekle = cue === 'karsilama' ? 120000 : cue === 'onay' ? 8000 : 4000;
++  if (t - (gecmis.get(k) ?? -1e12) < bekle) return null;
++  return `npc_${h}_${kisi}_${cue}`;
++}
++function cal(kisi, cue) {
++  if (!acik()) return null;
++  const h = halk(), id = secReplik(h, kisi, cue, performance.now()); if (!id) return null;
++  son.set(`${h}:${kisi}:${cue}`, performance.now());
++  const [b, d] = NPC[h][id];
++  playFile(`audio/v51/npc-${h}#${b},${d}`, { bus: 'ui', gain: 0.95, tekil: 'npc', metin: NPC_METIN[id] || '' });
++  return id;
++}
++function gir(kisi) { ziyaret = { kisi, at: performance.now(), selam: !!cal(kisi, 'karsilama') }; }
++function cik() { const z = ziyaret; ziyaret = null; if (z?.selam && performance.now() - z.at > 1500) cal(z.kisi, 'veda'); }
++// Binalar: ui-ses.js'teki tek ACT.building sarmalayıcısından (ikinci sarmalayıcı, sonradan yeniden tanımlamada ses kancasını düşürürdü)
++hooks.npcBina = id => { const k = BINA_KISI[id]; if (k) queueMicrotask(() => gir(k)); }; // ui-ses.js ACT.building sarmalayıcısı çağırır
++{
++  let fn = ACT.quests;
++  const sar = (...a) => { const r = fn?.(...a); queueMicrotask(() => gir('gorev_veren')); return r; };
++  Object.defineProperty(ACT, 'quests', { configurable: true, enumerable: true, get: () => sar, set: f => { fn = f; } });
++}
++taps.add((type, payload, p) => {
++  const k = ISLEM_KISI[type]; if (!k) return;
++  p.then(r => { if (r && ziyaret?.kisi === k && (type !== 'anvil.reforge' || r.ok !== false)) cal(k, 'onay'); if (type === 'battle.start') ziyaret = null; }, () => { }).catch(() => { }); // savaşa girerken ziyaret biter (veda çalmaz)
++});
++// Pencere / modal kapanınca veda. Önceki kancalar korunur (ui-ses.js ses kancası).
++{
++  const once = hooks.sfx;
++  hooks.sfx = (kind, a) => { once?.(kind, a); if ((kind === 'winClose' && a !== true) || kind === 'modalClose') queueMicrotask(() => { const w = document.getElementById('win'), m = document.getElementById('modal'); if ((!w || w.hidden) && (!m || m.hidden)) cik(); }); };
++}
++window.DD_NPCSES = { npcDurum, cal };
+diff --git a/oyun-son/js/ses-v51-harita.js b/oyun-son/js/ses-v51-harita.js
+new file mode 100644
+index 0000000..8c15293
+--- /dev/null
++++ b/oyun-son/js/ses-v51-harita.js
+@@ -0,0 +1,6 @@
++// OTOMATİK (_tasarim/araclar/v51-ses-hazirla.py) — elle düzenleme. V51 ses dosyaları: süreler ve tek dosya noktaları [başlangıç sn, süre sn].
++export const MUZIK = {"m01_elentha_baskent": 134.41, "m02_kragmir_baskent": 136.21, "m03_acik_dunya_kesif": 131.16, "m04_acik_dunya_karanlik": 133.81, "m05_pve_farm": 132.21, "m06_zindan": 132.71, "m07_boss": 132.01, "m08_dunya_baskini": 131.21, "m09_pvp_arena": 132.86, "m10_sancak_anit": 135.76, "m11_hisar_kusatma": 131.26, "m12_kristal_nobeti": 133.06, "m13_hikaye_destan": 129.21, "m14_han": 129.31, "s01_zafer": 9.51, "s02_yenilgi": 9.51, "s03_seviye_atlama": 9.51, "s04_cagri_borusu": 9.01};
++export const AMB = {"amb_acik_dunya_kesif": 32.01, "amb_ahir": 28.71, "amb_balikcilik": 32.01, "amb_elentha_gece": 32.01, "amb_elentha_gunduz": 32.01, "amb_han": 32.01, "amb_hava_ruzgar": 28.71, "amb_hava_sis": 32.01, "amb_hava_yagmur": 32.01, "amb_karaborsa": 32.01, "amb_klan_karargahi": 32.01, "amb_kragmir_gece": 32.01, "amb_kragmir_gunduz": 32.01, "amb_maden": 32.01, "amb_ors": 32.01, "amb_taht_salonu": 25.31, "amb_yemin_pazari": 28.61, "amb_zindan_zkule": 25.31, "amb_zindan_zkuyu": 32.01, "amb_zindan_zmuhur": 32.01, "amb_zindan_zocak": 32.01, "amb_zindan_zyarik": 28.71};
++export const SFX = {"sfx_ayak_su": [0.3, 0.22], "sfx_ayak_tahta": [0.82, 0.22], "sfx_ayak_tas": [1.34, 0.22], "sfx_ayak_toprak": [1.86, 0.22], "sfx_boss_faz_gecisi": [2.38, 1.65], "sfx_boss_kukreme": [4.33, 1.65], "sfx_boss_tehlike_uyari": [6.28, 1.3], "sfx_boss_yer_sarsintisi": [7.88, 1.35], "sfx_buyucu_ates_topu": [9.53, 1.05], "sfx_buyucu_buyu_odak": [10.88, 0.85], "sfx_buyucu_buz_patlamasi": [12.03, 0.9], "sfx_buyucu_karanlik_lanet": [13.23, 1.1], "sfx_buyucu_mana_kalkan": [14.63, 0.9], "sfx_buyucu_yildirim_carp": [15.83, 1.1], "sfx_oyuncu_olum_dirilis": [17.23, 1.5], "sfx_rahip_diriltme": [19.03, 1.45], "sfx_rahip_grup_sifa": [20.78, 1.45], "sfx_rahip_kutsal_darbe": [22.53, 0.85], "sfx_rahip_kutsama": [23.68, 1.0], "sfx_rahip_sifa_isigi": [24.98, 1.0], "sfx_rahip_temizle": [26.28, 1.0], "sfx_savasci_agir_darbe": [27.58, 0.75], "sfx_savasci_hucum": [28.63, 0.85], "sfx_savasci_kalkan_blok": [29.78, 0.65], "sfx_savasci_kilic_kesik": [30.73, 0.45], "sfx_savasci_savas_narasi": [31.48, 1.15], "sfx_savasci_zirh_darbe": [32.93, 0.5], "sfx_suikastci_cift_darbe": [33.73, 0.5], "sfx_suikastci_golge_gizlen": [34.53, 0.95], "sfx_suikastci_hancer_kesik": [35.78, 0.32], "sfx_suikastci_kacinma": [36.4, 0.38], "sfx_suikastci_kritik_sapla": [37.08, 0.55], "sfx_suikastci_zehir_uygula": [37.93, 0.85], "sfx_ui_altin_ganimet": [39.08, 0.55], "sfx_ui_gorev_tamam": [39.93, 1.05], "sfx_ui_klan_bildirim": [41.28, 0.75], "sfx_ui_kusanim": [42.33, 0.35], "sfx_ui_menu_ac": [42.98, 0.28], "sfx_ui_menu_kapa": [43.56, 0.24], "sfx_ui_nadir_dusus": [44.1, 1.1], "sfx_ui_ors_basari": [45.5, 1.1], "sfx_ui_ors_basarisiz": [46.9, 0.85], "sfx_ui_ors_gerilim": [48.05, 1.2], "sfx_ui_pazar_islem": [49.55, 0.55], "sfx_ui_yetersiz_mana": [50.4, 0.32], "sfx_yaratik_olum": [51.02, 0.7], "sfx_yaratik_saldiri": [52.02, 0.7], "sfx_yaratik_vurulma": [53.02, 0.7]};
++export const NPC = {"elentha": {"npc_elentha_demirci_karsilama": [0.3, 3.9764], "npc_elentha_demirci_onay": [4.5764, 2.7503], "npc_elentha_demirci_veda": [7.6266, 2.4695], "npc_elentha_gorev_veren_karsilama": [10.3961, 2.3419], "npc_elentha_gorev_veren_onay": [13.038, 3.0703], "npc_elentha_gorev_veren_veda": [16.4083, 1.7509], "npc_elentha_han_sahibi_karsilama": [18.4591, 3.4929], "npc_elentha_han_sahibi_onay": [22.2521, 2.9899], "npc_elentha_han_sahibi_veda": [25.5419, 1.9595], "npc_elentha_klan_yetkilisi_karsilama": [27.8014, 2.3454], "npc_elentha_klan_yetkilisi_onay": [30.4468, 2.2385], "npc_elentha_klan_yetkilisi_veda": [32.9853, 3.6149], "npc_elentha_muhafiz_karsilama": [36.9002, 2.38], "npc_elentha_muhafiz_onay": [39.5802, 3.0285], "npc_elentha_muhafiz_veda": [42.9087, 1.765], "npc_elentha_tuccar_karsilama": [44.9737, 4.1657], "npc_elentha_tuccar_onay": [49.4394, 3.5034], "npc_elentha_tuccar_veda": [53.2428, 3.2159]}, "kragmir": {"npc_kragmir_demirci_karsilama": [0.3, 3.6502], "npc_kragmir_demirci_onay": [4.2502, 1.9623], "npc_kragmir_demirci_veda": [6.5124, 2.2985], "npc_kragmir_gorev_veren_karsilama": [9.111, 2.1265], "npc_kragmir_gorev_veren_onay": [11.5374, 2.2268], "npc_kragmir_gorev_veren_veda": [14.0642, 1.4889], "npc_kragmir_han_sahibi_karsilama": [15.8531, 2.2715], "npc_kragmir_han_sahibi_onay": [18.4246, 1.4578], "npc_kragmir_han_sahibi_veda": [20.1824, 1.9695], "npc_kragmir_klan_yetkilisi_karsilama": [22.4519, 1.7474], "npc_kragmir_klan_yetkilisi_onay": [24.4993, 3.193], "npc_kragmir_klan_yetkilisi_veda": [27.9924, 2.2654], "npc_kragmir_muhafiz_karsilama": [30.5578, 2.1479], "npc_kragmir_muhafiz_onay": [33.0056, 1.9281], "npc_kragmir_muhafiz_veda": [35.2337, 2.0546], "npc_kragmir_tuccar_karsilama": [37.5884, 3.8233], "npc_kragmir_tuccar_onay": [41.7117, 2.2507], "npc_kragmir_tuccar_veda": [44.2624, 2.124]}};
++export const NPC_METIN = {"npc_elentha_tuccar_karsilama": "Hoş geldin yolcu, en temiz mallar burada.", "npc_elentha_tuccar_onay": "Altının bereketli olsun, güle güle kullan.", "npc_elentha_tuccar_veda": "Yolun açık olsun, yine uğra.", "npc_elentha_demirci_karsilama": "Örs sıcak, silahını getir bakalım.", "npc_elentha_demirci_onay": "Çeliği dövdük, artık daha güçlü.", "npc_elentha_demirci_veda": "Savaşta seni yarı yolda bırakmasın.", "npc_elentha_han_sahibi_karsilama": "Ocak yanıyor, soluklan biraz.", "npc_elentha_han_sahibi_onay": "Afiyet olsun, gücün yerine gelsin.", "npc_elentha_han_sahibi_veda": "Huzurlu geceler yolcu.", "npc_elentha_gorev_veren_karsilama": "Elentha senin yardımını bekliyor.", "npc_elentha_gorev_veren_onay": "Görevini aldın, vaktin kısıtlı.", "npc_elentha_gorev_veren_veda": "Başarıyla dön kahraman.", "npc_elentha_muhafiz_karsilama": "Elentha surları güvende.", "npc_elentha_muhafiz_onay": "Tetikte ol, sınır hareketli.", "npc_elentha_muhafiz_veda": "Nöbetimiz devam ediyor.", "npc_elentha_klan_yetkilisi_karsilama": "Klan divanına hoş geldin.", "npc_elentha_klan_yetkilisi_onay": "Kaydın işlenmiştir, başarılar.", "npc_elentha_klan_yetkilisi_veda": "Birlikte daha güçlüyüz.", "npc_kragmir_tuccar_karsilama": "Kragmir pazarına hoş geldin, ne ararsın?", "npc_kragmir_tuccar_onay": "Sağlam ticaret, işine yarasın.", "npc_kragmir_tuccar_veda": "Kılıcın keskin kalsın.", "npc_kragmir_demirci_karsilama": "Ateş harlı, demirini koy bakalım.", "npc_kragmir_demirci_onay": "Kragmir çeliği böyle olur!", "npc_kragmir_demirci_veda": "Kalkanın kırılmasın savaşçı.", "npc_kragmir_han_sahibi_karsilama": "Otur, ateş başında dinlen.", "npc_kragmir_han_sahibi_onay": "İç de kanın ısınsın.", "npc_kragmir_han_sahibi_veda": "Yarın yeni av var, dinlen.", "npc_kragmir_gorev_veren_karsilama": "Kragmir için yeni bir emir var.", "npc_kragmir_gorev_veren_onay": "Sözünü tut, zaferle dön.", "npc_kragmir_gorev_veren_veda": "Güç seninle olsun.", "npc_kragmir_muhafiz_karsilama": "Kragmir kapılarından selam.", "npc_kragmir_muhafiz_onay": "Gözünü açık tut savaşçı.", "npc_kragmir_muhafiz_veda": "Sancağımız yere düşmez.", "npc_kragmir_klan_yetkilisi_karsilama": "Oba birliğine hoş geldin.", "npc_kragmir_klan_yetkilisi_onay": "Yeminin yazıldı, savaşa hazırlan.", "npc_kragmir_klan_yetkilisi_veda": "Klanın adı yücelsin."};
+diff --git a/oyun-son/js/sfx.js b/oyun-son/js/sfx.js
+index 34fd6ec..66753d8 100644
+--- a/oyun-son/js/sfx.js
++++ b/oyun-son/js/sfx.js
+@@ -13,7 +13,8 @@
+ // DÖNGÜ: { b, g, rv, fade, beds: sürekli katmanlar (süzgeç: [frekans, Q]; lfo: [hız, oran] kazancı, flfo: [hız, Hz] süzgeci oynatır),
+ //   ev: seyrek rastgele sesler [{ s: yama, every: [en az, en çok] sn, g: [..], pan, pj: perde oynaması }],
+ //   seq: ezgi { bpm, beats: ölçüdeki vuruş, bar(i) → [{ t: vuruş, L: katmanlar, g }] } }
+-import { register, play, stop, hasSound, hasLoop } from './audio.js';
++import { register, play, stop, hasSound, hasLoop, filesOn, DOSYA_UZ } from './audio.js';
++import { SFX as V51_SFX, MUZIK as V51_MUZIK } from './ses-v51-harita.js';
+ // V51 F-013 (kullanıcı kararı 29.11: müzik kalitesi düşürülür): Opus 32 kbps (.ogg); Opus çalamayan tarayıcıda 64 kbps MP3 yedeği
+ const MUZ = (() => { try { return typeof Audio === 'function' && new Audio().canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3'; } catch { return '.mp3'; } })();
+ export const MUSIC_URL = 'audio/kizil-goz' + MUZ; // 22 Kas: tema müziği (şehir, pazar, fragman)
+@@ -309,6 +310,12 @@ export const PATCHES = {
+   'amb.drip': { b: 'amb', pr: 0, L: [O('sine', [1400, 900], 0.001, 0, 0.03, 0.2), click(0.16, 3500, 0, 0.008)] },
+   'amb.chime': { b: 'amb', pr: 0, L: ting(1568, 0.2, 0.9) },
+ };
++// V51: yaratık saldırı/vurulma/ölüm ve kahraman ölümü için ayrı adlar (dosyası yoksa en yakın sentez sesle çalar)
++Object.assign(PATCHES, {
++  'mob.attack': { ...PATCHES['swing.axe'] }, 'mob.hit': { ...PATCHES['hit.mace'], g: (PATCHES['hit.mace'].g ?? 1) * 0.6, pr: 0 },
++  'mob.death': { ...PATCHES['bt.death'] }, 'hero.death': { ...PATCHES['bt.death'] },
++  'hero.hit': { ...PATCHES['hit.mace'], g: (PATCHES['hit.mace'].g ?? 1) * 0.5, pr: 0 }, 'bt.buff.golge': { ...PATCHES['bt.buff'] },
++});
+ 
+ // ======================= Döngüler =======================
+ const seq = key => ({ bpm: BEDS[key].bpm, beats: BEDS[key].beats, bar: i => bedBar(key, i) });
+@@ -362,6 +369,44 @@ export const LOOPS = {
+   'mus.battle': { b: 'music', g: 1.15, rv: 0.2, fade: 0.8, seq: seq('mus.battle') },
+   'mus.boss': { b: 'music', g: 0.8, rv: 0, fade: 0.8, url: BOSS_URL }, // dosyadan; seq('mus.boss') üreteci artık kullanılmıyor
+ };
++// ======================= V51 ses dosyaları: tetikleyici eşlemesi (Opus bağlama, 29.11) =======================
++// Dosyalar audio/v51/ (araç: _tasarim/araclar/v51-ses-hazirla.py). Bir ad dosyaya bağlıysa o dosya çalar; dosya inmemişse,
++// çözülemiyorsa ya da ?v51ses=0 ise aynı adın sentez sesi çalar (yedek). Neon son ses düzeltmesi: aynı kimlikle dosya değişir,
++// eşleme aşağıdaki tablolarda kalır. fg = dosyanın kazancı (sentez yamasının g'si dosyaya uygulanmaz).
++const V = 'audio/v51/', sp = id => (V51_SFX[id] ? `${V}sfx#${V51_SFX[id][0]},${V51_SFX[id][1]}` : null);
++export const V51_SFX_ESLEME = {
++  'hit.sword': 'sfx_savasci_kilic_kesik', 'hit.axe': 'sfx_savasci_agir_darbe', 'hit.mace': 'sfx_savasci_agir_darbe', 'bt.absorb': 'sfx_savasci_kalkan_blok',
++  'bt.taunt': 'sfx_savasci_savas_narasi', 'bt.special': 'sfx_savasci_hucum', 'hit.dagger': 'sfx_suikastci_hancer_kesik', 'bt.crit': 'sfx_suikastci_kritik_sapla',
++  'bt.poison': 'sfx_suikastci_zehir_uygula', 'bt.resist': 'sfx_suikastci_kacinma', 'cast.fire': 'sfx_buyucu_ates_topu', 'cast.ice': 'sfx_buyucu_buz_patlamasi',
++  'cast.bolt': 'sfx_buyucu_yildirim_carp', 'bt.debuff': 'sfx_buyucu_karanlik_lanet', 'bt.shield': 'sfx_buyucu_mana_kalkan', 'cast.arcane': 'sfx_buyucu_buyu_odak',
++  'cast.heal': 'sfx_rahip_sifa_isigi', 'bt.heal': 'sfx_rahip_grup_sifa', 'cast.buff': 'sfx_rahip_kutsama', 'imp.arcane': 'sfx_rahip_kutsal_darbe',
++  'bt.revive': 'sfx_rahip_diriltme', 'bt.cleanse': 'sfx_rahip_temizle', 'mob.attack': 'sfx_yaratik_saldiri', 'mob.hit': 'sfx_yaratik_vurulma',
++  'mob.death': 'sfx_yaratik_olum', 'hero.death': 'sfx_oyuncu_olum_dirilis', 'hero.hit': 'sfx_savasci_zirh_darbe', 'swing.dagger': 'sfx_suikastci_cift_darbe',
++  'bt.buff.golge': 'sfx_suikastci_golge_gizlen', 'bt.boss': 'sfx_boss_kukreme', 'bt.phase': 'sfx_boss_faz_gecisi',
++  'bt.enrage': 'sfx_boss_tehlike_uyari', 'bt.stomp': 'sfx_boss_yer_sarsintisi',
++  'ui.open': 'sfx_ui_menu_ac', 'ui.close': 'sfx_ui_menu_kapa', 'ui.equip': 'sfx_ui_kusanim', 'ui.reward': 'sfx_ui_altin_ganimet', 'rar.1': 'sfx_ui_nadir_dusus',
++  'rar.2': 'sfx_ui_nadir_dusus', 'anvil.tension': 'sfx_ui_ors_gerilim', 'anvil.ok': 'sfx_ui_ors_basari', 'anvil.fail': 'sfx_ui_ors_basarisiz', 'ui.quest': 'sfx_ui_gorev_tamam',
++  'ui.bell': 'sfx_ui_klan_bildirim', 'ui.coins': 'sfx_ui_pazar_islem', 'ui.sale': 'sfx_ui_pazar_islem', 'ui.error': 'sfx_ui_yetersiz_mana',
++};
++// Tetikleyicisi olmayan (oyunda yürüme yok): sfx_ayak_tas|toprak|tahta|su — bağlanmadı, rapora yazıldı.
++export const V51_TEK_MUZIK = { 'bt.victory': 's01_zafer', 'bt.defeat': 's02_yenilgi', 'ui.levelup': 's03_seviye_atlama', 'ui.horn': 's04_cagri_borusu', 'id.siege': 's04_cagri_borusu' };
++const FG = { ui: 0.55, battle: 0.75, amb: 0.7, music: 0.9 };
++for (const [n, id] of Object.entries(V51_SFX_ESLEME)) { const f = sp(id); if (f && PATCHES[n]) PATCHES[n] = { ...PATCHES[n], file: f, fg: FG[PATCHES[n].b] ?? 0.7 }; }
++for (const [n, id] of Object.entries(V51_TEK_MUZIK)) if (V51_MUZIK[id] && PATCHES[n]) PATCHES[n] = { ...PATCHES[n], file: `${V}muzik/${id}`, fg: 0.8 };
++// Ortam döngüleri: dosya gelince sentez katmanları söner (dikişsiz AudioBuffer döngüsü)
++export const V51_AMB_ESLEME = {
++  'amb.sancak.day': 'amb_elentha_gunduz', 'amb.sancak.night': 'amb_elentha_gece', 'amb.ocak.day': 'amb_kragmir_gunduz', 'amb.ocak.night': 'amb_kragmir_gece',
++  'amb.wx.rain': 'amb_hava_yagmur', 'amb.wx.wind': 'amb_hava_ruzgar', 'amb.wx.fog': 'amb_hava_sis', 'amb.market': 'amb_yemin_pazari', 'amb.battle': 'amb_acik_dunya_kesif',
++  'amb.icm.han': 'amb_han', 'amb.icm.ahir': 'amb_ahir', 'amb.icm.ors': 'amb_ors', 'amb.icm.maden': 'amb_maden', 'amb.icm.klan': 'amb_klan_karargahi',
++  'amb.icm.taht': 'amb_taht_salonu', 'amb.icm.karaborsa': 'amb_karaborsa', 'amb.icm.balik': 'amb_balikcilik',
++  'amb.z.zkuyu': 'amb_zindan_zkuyu', 'amb.z.zyarik': 'amb_zindan_zyarik', 'amb.z.zmuhur': 'amb_zindan_zmuhur', 'amb.z.zkule': 'amb_zindan_zkule', 'amb.z.zocak': 'amb_zindan_zocak',
++};
++// Yeni iç mekânların sentez yedeği (dosya inene kadar): en yakın mevcut ortam
++LOOPS['amb.icm.taht'] = { ...LOOPS['amb.icm.klan'] }; LOOPS['amb.icm.karaborsa'] = { ...LOOPS['amb.z.zmuhur'] }; LOOPS['amb.icm.balik'] = { ...LOOPS['amb.wx.rain'], g: 0.5 };
++for (const [n, id] of Object.entries(V51_AMB_ESLEME)) if (LOOPS[n]) LOOPS[n] = { ...LOOPS[n], file: `${V}amb/${id}`, fg: 1 };
++// 18 müzik: akışla çalar (HTMLAudioElement, Range); Opus 32 kbps .ogg, çalamayan cihazda AAC 64 kbps .m4a (sıra DOSYA_UZ)
++const muzUrls = id => (DOSYA_UZ.length ? DOSYA_UZ : ['.ogg', '.m4a']).map(x => `${V}muzik/${id}${x}`);
++for (const id of Object.keys(V51_MUZIK)) if (/^m\d/.test(id)) { const u = muzUrls(id); LOOPS[`mus.v51.${id}`] = { b: 'music', g: 0.93, rv: 0, fade: 2.5, url: u[0], urls: u }; } // g: eski tema (−12,5 LUFS × 0,62) ile aynı algılanan düzey (yeni −16 LUFS)
+ register({ patches: PATCHES, loops: LOOPS });
+ // P28 yuk-2: müzik önden indirilmez; çalınacağı an audio.js akışla (HTMLAudioElement, Range) çalar, yalnız o parça iner.
+ 
+@@ -476,17 +521,34 @@ export function actionSounds(type, r, payload) {
+ const Z = z => (typeof z === 'string' && Object.hasOwn(REG_LOOPS_Z, z) ? `amb.z.${z}` : 'amb.battle'); // P33: zindan zemini → kendi ortamı
+ const REG_LOOPS_Z = { zkuyu: 1, zyarik: 1, zmuhur: 1, zkule: 1, zocak: 1 };
+ // Yer → çalacak döngüler. place: 'loading' | 'title' | 'hub' | 'battle' | 'boss' | 'result' | 'none'
+-export function sceneLoops({ place, faction, phase, weather, tur, zemin } = {}) {
++// V51 müzik seçimi (dosyalar açıksa): yer, halk, savaş kipi ve bölge → parça. Kipler ui-battle.js / ui-nobet.js startBattle args.mode.
++export const V51_MOD_MUZIK = { arena: 'm09_pvp_arena', live: 'm09_pvp_arena', feud: 'm09_pvp_arena', duel: 'm09_pvp_arena', pk: 'm09_pvp_arena',
++  banner: 'm10_sancak_anit', anit: 'm10_sancak_anit', siege: 'm11_hisar_kusatma', nobet: 'm12_kristal_nobeti', baskin: 'm08_dunya_baskini', clanboss: 'm08_dunya_baskini',
++  destan: 'm13_hikaye_destan', yemin: 'm13_hikaye_destan', worm: 'm13_hikaye_destan', depth: 'm06_zindan', rift: 'm06_zindan', seal: 'm06_zindan', kule: 'm06_zindan',
++  well: 'm03_acik_dunya_kesif', akin: 'm03_acik_dunya_kesif' };
++export function v51Muzik({ place, faction, phase, tur, zemin, mod, bolge } = {}) {
++  if (!filesOn()) return null;
++  const f = faction === 'sancak' ? 'sancak' : 'ocak', night = phase === 'night' || phase === 'dusk';
++  switch (place) {
++    case 'hub': case 'carsi': return f === 'sancak' ? 'm01_elentha_baskent' : 'm02_kragmir_baskent';
++    case 'icm': return tur === 'han' ? 'm14_han' : f === 'sancak' ? 'm01_elentha_baskent' : 'm02_kragmir_baskent';
++    case 'boss': return mod && V51_MOD_MUZIK[mod] && !['depth', 'rift', 'kule', 'well', 'akin'].includes(mod) ? V51_MOD_MUZIK[mod] : 'm07_boss';
++    case 'battle': return V51_MOD_MUZIK[mod] || (zemin ? 'm06_zindan' : bolge >= 4 || night ? 'm04_acik_dunya_karanlik' : 'm05_pve_farm');
++    default: return null;
++  }
++}
++export function sceneLoops({ place, faction, phase, weather, tur, zemin, mod, bolge } = {}) {
+   const f = faction === 'sancak' ? 'sancak' : 'ocak', night = phase === 'night' || phase === 'dusk', wx = ['rain', 'wind', 'fog'].includes(weather) ? [`amb.wx.${weather}`] : [];
++  const m51 = v51Muzik({ place, faction, phase, tur, zemin, mod, bolge }), M = old => (m51 ? `mus.v51.${m51}` : old);
+   switch (place) {
+     case 'loading': return ['mus.intro'];
+     case 'title': return ['amb.title'];
+     case 'fragman': return ['mus.fragman'];
+-    case 'hub': return [`amb.${f}.${night ? 'night' : 'day'}`, 'amb.portal', ...wx, 'mus.tema'];
+-    case 'carsi': return ['amb.market', ...wx, 'mus.tema'];
+-    case 'icm': return [`amb.icm.${tur}`, 'mus.tema']; // P33: iç mekân (han|ahir|ors|maden|klan; tek müzik: tema sürer) // Yemin Pazarı: kalabalık uğultusu, tezgâh sesleri; ezgi oyuncunun ırkınınki
+-    case 'battle': return [Z(zemin), ...wx, 'mus.battle'];
+-    case 'boss': return [Z(zemin), ...wx, 'mus.boss'];
++    case 'hub': return [`amb.${f}.${night ? 'night' : 'day'}`, 'amb.portal', ...wx, M('mus.tema')];
++    case 'carsi': return ['amb.market', ...wx, M('mus.tema')];
++    case 'icm': return [`amb.icm.${tur}`, M('mus.tema')]; // P33: iç mekân (han|ahir|ors|maden|klan; tek müzik: tema sürer) // Yemin Pazarı: kalabalık uğultusu, tezgâh sesleri; ezgi oyuncunun ırkınınki
++    case 'battle': return [Z(zemin), ...wx, M('mus.battle')];
++    case 'boss': return [Z(zemin), ...wx, M('mus.boss')];
+     case 'result': return [Z(zemin), ...wx];
+     default: return [];
+   }
+@@ -501,18 +563,22 @@ export const SFX = {
+   // Sahneye konan birim: animasyon çağrıları (savurma, ok, büyü…) sesini kendisi çalar
+   actor(a) {
+     const c = a?.char; if (!c) return;
+-    c.sfxPan = panOf(a);
++    c.sfxPan = panOf(a); c.sfxMob = !!a.unit?.mob && !a.unit?.cls; // V51: yaratık saldırısı kendi sesiyle (silah savurma yerine)
+     for (const m of MOTIONS) {
+       const f = c[m];
+       if (typeof f !== 'function' || f.sfx) continue;
+-      const w = function (...args) { const ns = motionSounds(m, SFX.ctx); for (let i = 0; i < ns.length; i++) say(ns[i], this.sfxPan, i * 0.22); return f.apply(this, args); };
++      const w = function (...args) { const ns = this.sfxMob && (m === 'swing' || m === 'shoot') ? ['mob.attack'] : motionSounds(m, SFX.ctx); for (let i = 0; i < ns.length; i++) say(ns[i], this.sfxPan, i * 0.22); return f.apply(this, args); };
+       w.sfx = true; c[m] = w;
+     }
+   },
+   // Yetenek başlar: bağlam (silah türü, element) kurulur; özel yeteneklerde kısa yükseliş
+   skill(ev, unit, S, speed = 1) { this.speed = speed; this.ctx = skillCtx(S, unit); if (this.ctx.special) say('bt.special'); },
+   // Etki uygulanır (hasar, şifa, durum…): a = hedef aktör
+-  fx(f, a) { const ns = fxSounds(f, this.ctx), pan = a?.char?.sfxPan ?? 0; for (let i = 0; i < ns.length; i++) say(ns[i], pan, ns[i] === 'bt.death' ? 0.12 : 0); },
++  fx(f, a) {
++    const ns = fxSounds(f, this.ctx), pan = a?.char?.sfxPan ?? 0, mob = !!a?.char?.sfxMob, hero = !!a?.unit?.cls;
++    for (let i = 0; i < ns.length; i++) { let n = ns[i]; if (n === 'bt.death') n = mob ? 'mob.death' : hero ? 'hero.death' : n; else if (n === 'bt.buff' && this.ctx.wt === 'dagger') n = 'bt.buff.golge'; say(n, pan, n.endsWith('.death') ? 0.12 : 0); }
++    if (f?.k === 'dmg' && !(f.abs >= f.amt) && !f.killed) { if (mob) say('mob.hit', pan, 0.05, 0.8); else if (hero && !this.ctx.mag) say('hero.hit', pan, 0.05, 0.7); } // V51: yaratığın vurulma / kahramanın zırh sesi isabetin üstüne
++  },
+   // Olay akışı: dalga (boss girişi), tur başı (zehir/yanık, sersemleme, öfke)
+   event(ev, battle, speed = 1) {
+     this.speed = speed;
+diff --git a/oyun-son/js/ui-battle.js b/oyun-son/js/ui-battle.js
+index c542269..277a0ac 100644
+--- a/oyun-son/js/ui-battle.js
++++ b/oyun-son/js/ui-battle.js
+@@ -214,7 +214,7 @@ ACT.liveFind = async () => { const r = await run('live.find'); if (!r) return; c
+ // ---------- Savaşı başlat ve sonucu göster ----------
+ // 2x/3x hız yalnız PvE ve tek oyunculu savaşta (kullanıcı 19 Kas): oyuncuya karşı modlarda kapalı (ortak savaş combat.js'te coop ile kapanır)
+ const FAST_OFF = new Set(['arena', 'live', 'banner', 'siege', 'feud', 'duel', 'pk', 'anit']);
+-export async function startBattle(args, auto = false) { savasOnYukle();
++export async function startBattle(args, auto = false) { savasOnYukle(); globalThis.DD_SAVAS_BOLGE = args?.stage ? parseInt(args.stage, 10) || 0 : 0; // V51: bölge → savaş müziği (yalnız ses)
+   const r = await run('battle.start', args);
+   if (!r) return;
+   const b = r.battle;
+diff --git a/oyun-son/js/ui-erisim.js b/oyun-son/js/ui-erisim.js
+index 7ec120b..b2a6de4 100644
+--- a/oyun-son/js/ui-erisim.js
++++ b/oyun-son/js/ui-erisim.js
+@@ -58,9 +58,10 @@ const CAP = {
+   'id.plus10': '♪ +10!', 'id.siege': '♪ Kuşatma borusu', 'id.ocak': '♪ Ork davulu', 'id.sancak': '♪ İnsan borusu', 'ann.ping': '♪ Sunucu duyurusu', 'ui.horn': '♪ Boru çaldı',
+ };
+ let capEl = null, capT = 0;
+-setPlayHook(name => {
+-  if (!A.captions || !CAP[name]) return;
++setPlayHook((name, metin) => { // V51: dosyadan çalan NPC repliği metnini kendisi verir (audio.js playFile)
++  const yazi = CAP[name] || metin;
++  if (!A.captions || !yazi) return;
+   if (!capEl) { capEl = document.createElement('div'); capEl.id = 'aecap'; capEl.setAttribute('aria-live', 'polite'); (document.getElementById('game') || document.body).appendChild(capEl); }
+-  capEl.textContent = CAP[name]; capEl.classList.add('on');
++  capEl.textContent = yazi; capEl.classList.add('on');
+   clearTimeout(capT); capT = setTimeout(() => capEl.classList.remove('on'), 1800);
+ });
+diff --git a/oyun-son/js/ui-ses.js b/oyun-son/js/ui-ses.js
+index 030ef4e..8958483 100644
+--- a/oyun-son/js/ui-ses.js
++++ b/oyun-son/js/ui-ses.js
+@@ -11,7 +11,7 @@ import { S, onState, taps, onLock } from './api.js';
+ import './ui-hub.js'; // ACT.building tanımlandıktan sonra sarılır
+ import { phaseNow, weatherNow } from './daylight.js';
+ import { icmTur } from './ic-mekan.js'; // P33: iç mekân ortam sesi (GPT ses bağlamları)
+-import { initAudio, play, stop, hold, setLoops, mute, isMuted, onAudio, getAudio } from './audio.js';
++import { initAudio, play, stop, hold, setLoops, mute, isMuted, onAudio, getAudio, preloadFiles, fileStats } from './audio.js';
+ import { SFX, tapSound, buildingSound, actionSounds, anvilSounds, errorSound, sceneLoops, ANVIL_TENSION_MS, setRace } from './sfx.js';
+ 
+ initAudio();
+@@ -82,7 +82,7 @@ onState(s => {
+ // ACT.building bir erişimciyle sarılır; başka bir modül işlevi yeniden tanımlasa da ses yerinde kalır.
+ {
+   let fn = ACT.building;
+-  const wrapped = (d, b) => { ui(buildingSound(d?.id), 3); return fn?.(d, b); };
++  const wrapped = (d, b) => { ui(buildingSound(d?.id), 3); const r = fn?.(d, b); try { hooks.npcBina?.(d?.id); } catch { } return r; }; // V51: NPC karşılama repliği (npc-ses.js)
+   Object.defineProperty(ACT, 'building', { configurable: true, enumerable: true, get: () => wrapped, set: f => { fn = f; } });
+ }
+ // Savaş arayüzünün düğmeleri (hız, oto, çekil, yetenekler) data-a kullanmaz
+@@ -116,7 +116,8 @@ function scene() {
+   if (document.getElementById('loading')) return { place: 'loading' };
+   if (document.getElementById('fragman')) return { place: 'fragman' }; // 22 Kas: fragmanda tema müziği çalar
+   const wx = { phase: phaseNow(), weather: weatherNow() };
+-  if (battleUI && !battleUI.hidden) { wasBattle = true; return { place: SFX.over ? 'result' : SFX.boss ? 'boss' : 'battle', zemin: globalThis.DD_ZEMIN?.aktif, ...wx }; }
++  if (battleUI && !battleUI.hidden) { wasBattle = true; return { place: SFX.over ? 'result' : SFX.boss ? 'boss' : 'battle', zemin: globalThis.DD_ZEMIN?.aktif, mod: globalThis.DD_SAVAS?.mod, bolge: globalThis.DD_SAVAS?.bolge, faction: S?.faction, ...wx }; }
++  if (ICM_EK && !hud.hidden && S) { wasBattle = false; return { place: 'icm', tur: ICM_EK, faction: S.faction, ust: root.dataset.place === 'carsi' ? 'carsi' : 'hub', ...wx }; } // V51: karaborsa, balık, taht ortamı
+   { const it = icmTur(); if (S && ['han', 'ahir', 'ors', 'maden', 'klan'].includes(it)) { wasBattle = false; return { place: 'icm', tur: it, faction: S.faction, ust: root.dataset.place === 'carsi' ? 'carsi' : 'hub', ...wx }; } }
+   if (!hud.hidden && S) { wasBattle = false; return { place: document.documentElement.dataset.place === 'carsi' ? 'carsi' : 'hub', faction: S.faction, ...wx }; }
+   if (S) return wasBattle ? { place: 'result', ...wx } : null; // geçiş anı (savaş kuruluyor): olduğu gibi kalsın
+@@ -129,6 +130,16 @@ function refresh() {
+   if (key !== sceneKey || place !== scenePlace) { const moved = !!scenePlace && place !== scenePlace; sceneKey = key; scenePlace = place; setLoops(list, moved); } // yer değişince ezgi baştan
+ }
+ SFX.onScene = refresh;
++// V51: pencere/diyalog tabanlı yerlerin ortam sesi. Açan eylem sarılır; pencere ya da diyalog kapanınca ortam eski yerine döner.
++let ICM_EK = '';
++for (const [act, tur] of [['karaborsa', 'karaborsa'], ['balik', 'balik'], ['npcKing', 'taht'], ['otag', 'taht']]) {
++  let fn = ACT[act];
++  const sar = (...a) => { const r = fn?.(...a); ICM_EK = tur; queueMicrotask(refresh); return r; };
++  Object.defineProperty(ACT, act, { configurable: true, enumerable: true, get: () => sar, set: f => { fn = f; } });
++}
++{ const once = hooks.sfx; hooks.sfx = (kind, a) => { once?.(kind, a); if (ICM_EK && (kind === 'winClose' || kind === 'modalClose')) queueMicrotask(() => { const w = document.getElementById('win'), m = document.getElementById('modal'); if ((!w || w.hidden) && (!m || m.hidden)) { ICM_EK = ''; refresh(); } }); }; }
++// V51: küçük tek seferlik ses dosyası (48 ses tek dosyada) bağlam açıldıktan sonra arka planda iner
++{ let ok = false; const yukle = () => { if (ok) return; ok = true; setTimeout(() => preloadFiles(['audio/v51/sfx']), 1500); }; for (const ev of ['pointerup', 'touchend', 'keydown', 'click']) window.addEventListener(ev, yukle, { once: true, passive: true }); }
+ hooks.sesSahne = refresh; // P33: iç mekân açılıp kapanınca (ic-mekan.js)
+ {
+   const mo = new MutationObserver(refresh);
+@@ -152,4 +163,5 @@ ACT.sesToggle = () => { mute(!isMuted()); if (!isMuted()) play('ui.toggle'); };
+ onAudio(() => { for (const b of document.querySelectorAll('.sesbtn')) { b.classList.toggle('off', isMuted()); b.title = sesLabel(); b.setAttribute('aria-label', sesLabel()); b.innerHTML = SPK(!isMuted()); } });
+ 
+ // Hata ayıklama ve otomatik denemeler için (kural içermez)
+-window.DD_AUDIO = { getAudio, scene: () => sceneKey };
++window.DD_AUDIO = { getAudio, scene: () => sceneKey, files: fileStats };
++import('./npc-ses.js').catch(() => { }); // V51: NPC replikleri (ses kancaları kurulduktan sonra)
+diff --git a/oyun-son/js/yaratik2d.js b/oyun-son/js/yaratik2d.js
+index ac1a1a5..23344ea 100644
+--- a/oyun-son/js/yaratik2d.js
++++ b/oyun-son/js/yaratik2d.js
+@@ -2,6 +2,7 @@
+ // hem arayüz (ui-core mobImg: Ansiklopedi, VS, rapor, heykel…) buradan okur. Paketler (b2d-*.js) tembel yüklenir.
+ const off = (() => { try { return /[?&]b2d=0/.test(location.search) || localStorage.getItem('dd_b2d') === '0'; } catch { return false; } })();
+ export const B2D = { on: !off };
++const V51Y = (() => { try { return !(/[?&]v51y=0/.test(location.search) || localStorage.getItem('dd_v51y') === '0'); } catch { return true; } })();
+ 
+ // Yaratık → çizim: [paket, tür, renk çarpanı]. Paketler: 'halk' (oyuncunun halk dosyası; G2 bandikutları), G3 bölgeleri
+ // y1 Vahran, y2 Kül Geçidi, y3 Kızıl Bahar, y4 Sisli Çukur, yb ana bosslar (_tasarim/araclar/b2d-g3-gom.py).
+@@ -40,6 +41,21 @@ export const YARATIK = {
+   // P26 (K3): iki bölge boss'unun yeni çizimi (p26-savas-png.js). Kül Lordu -> Kül Geçidi Dev Golem; Kadim Orman Gölgesi ->
+   // Sisli Çukur'un ilk bölge boss'u Mana Avcısı (bölgede orman/ağaç boss'u yok; mavi ışıklı boynuzlu gölge en yakın eşleşme).
+   ...Y('p26', 'giant_golem:kul-lordu mana_predator:kadim'),
++  // V51 (29.11): 39 türün ÖZGÜN çizimi (Gemini 35 yaratık + 4 ejder REV2.1; _tasarim/araclar/v51-b2d-gom.py → b2d-o1…o4, ob).
++  // Yukarıdaki geçici ortak eşlemelerin (renk çarpanlı) ÜSTÜNE yazar; ortak anahtarlar (kul-muhafizi, dragon_fire …) diğer türler
++  // için olduğu gibi kalır. Renk çarpanı yok (0xffffff). Kapatma: ?v51y=0 / localStorage dd_v51y='0' (eski geçici eşlemeye döner).
++  ...(V51Y ? {
++    ...Y('o1', 'lycan:lycan loup_garou:loup_garou'),
++    ...Y('o2', 'man_eating_tarantula:man_eating_tarantula'),
++    ...Y('o3', `machairodus:machairodus troll_shaman:troll_shaman troll_witch_doctor:troll_witch_doctor half_troll_warrior:half_troll_warrior
++      troll_captain:troll_captain half_troll_captain:half_troll_captain centaur_sniper:centaur_sniper twin_ape:twin_ape stegodon:stegodon`),
++    ...Y('o4', `specter:specter phantom:phantom shadow:shadow red_ghost:red_ghost wandering_spectre:wandering_spectre shadow_spectre:shadow_spectre
++      mana_spectre:mana_spectre mage_ghost:mage_ghost wandering_knight_ghost:wandering_knight_ghost dark_soldier:dark_soldier black_guard:black_guard
++      doom_soldier:doom_soldier shade_knight:shade_knight shadow_knight:shadow_knight dread_knight:dread_knight doom_knight:doom_knight
++      revenge_knight:revenge_knight death_wizard:death_wizard screamer:screamer lamentation:lamentation death_mare:death_mare dread_mare:dread_mare
++      nightmare:nightmare`),
++    ...Y('ob', 'red_dragon_hatchling:red_dragon_hatchling red_dragon:red_dragon bone_dragon:bone_dragon gold_dragon:gold_dragon'),
++  } : {}),
+ };
+ export const halkAd = () => document.documentElement.dataset.faction === 'sancak' ? 'sancak' : 'ocak';
+ 
+@@ -53,10 +69,12 @@ let P26P = null;
+ export const p26Paket = () => (P26P ||= import('./p26-savas-png.js').then(m => (P26_HAM = m.default)).catch(() => null));
+ /** Paket indiyse ham anahtarlar, inmediyse null (eşzamanlı okuma). */
+ export let P26_HAM = null;
++const p26Ek = (P, k, o) => { for (const p of ['saldiri', 'vurulma', 'bekleme2', 'saldiri2', 'vurulma2']) if (P[`${k}_${p}`]) o[p] = P[`${k}_${p}`]; return o; };
+ // Birim2D'nin poz biçimi: tek kare (bekleme); saldırı/vurulma pozları yoksa Birim2D beklemeyi kullanır, hareket kanvastan gelir.
+ const p26Poz = P => ({
+-  'kul-lordu': { bekleme: P.boss_kul_lordu, portre: P.boss_kul_lordu_p },
+-  kadim: { bekleme: P.boss_kadim, portre: P.boss_kadim_p },
++  // V51 (eksik poz 16): saldırı/vurulma + 2. evre pozları (v51-b2d-gom.py; yoksa Birim2D beklemeyi kullanır)
++  'kul-lordu': p26Ek(P, 'boss_kul_lordu', { boss: 1, bekleme: P.boss_kul_lordu, portre: P.boss_kul_lordu_p }),
++  kadim: p26Ek(P, 'boss_kadim', { boss: 1, bekleme: P.boss_kadim, portre: P.boss_kadim_p }),
+   't3-ocak': { bekleme: P.t3_ocak }, 't3-sancak': { bekleme: P.t3_sancak },
+ });
+ /** G1: yüksek kademe (Sv.45+) görünümünün seviye eşiği ve GERÇEKTEN çizimi olan halk → sınıf → cinsiyet listesi.
+diff --git a/test/birim/v51_ses.mjs b/test/birim/v51_ses.mjs
+new file mode 100644
+index 0000000..c63229b
+--- /dev/null
++++ b/test/birim/v51_ses.mjs
+@@ -0,0 +1,71 @@
++// V51 ses bağlama birim testi (Opus, 29.11). node --experimental-default-type=module test/birim/v51_ses.mjs <oyun-son>
++// Denetler: 18 müzik/22 ortam/48 SFX/36 NPC kaydı; her eşleme hedefi kayıtlı ve dosyası iki biçimde diskte; sahne → döngü adları
++// kayıtlı; kip/bölge → müzik seçimi; ?v51ses=0 ve biçim yoksa eski adlara dönüş; sprite noktaları dosya süresi içinde;
++// açılış müziği (audio/intro.*) değişmedi; ffprobe ile her çalışma zamanı dosyasının codec/bit hızı.
++import { existsSync, statSync, readFileSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++import { execFileSync } from 'node:child_process';
++const OYUN = process.argv[2] || 'oyun-son', K = `${process.cwd()}/${OYUN}`;
++let ok = 0, bad = 0; const t = (k, m) => { if (k) ok++; else { bad++; console.log('KALDI', m); } };
++const kur = (q, opus = true, aac = true) => {
++  globalThis.location = { search: q }; globalThis.localStorage = { getItem: () => null, setItem() {} };
++  globalThis.Audio = class { canPlayType(x) { return (/opus/.test(x) && opus) || (/mp4a/.test(x) && aac) ? 'probably' : ''; } };
++};
++const KIP = process.argv[3] || '';
++if (KIP === 'kapali' || KIP === 'aac') { // ayrı süreç: bayraklar modül yüklenirken okunur
++  kur(KIP === 'kapali' ? '?v51ses=0' : '', KIP !== 'aac', true);
++  const X = await import(`${K}/js/sfx.js`), A = await import(`${K}/js/audio.js`);
++  const hub = X.sceneLoops({ place: 'hub', faction: 'sancak' }), sv = X.sceneLoops({ place: 'battle' });
++  const r = KIP === 'kapali' ? !A.filesOn() && hub.includes('mus.tema') && sv.includes('mus.battle') : A.DOSYA_UZ.join() === '.m4a' && X.LOOPS['mus.v51.m01_elentha_baskent'].url.endsWith('.m4a');
++  console.log(KIP, r ? 'GECTI' : 'KALDI', hub.join(), sv.join()); process.exit(r ? 0 : 1);
++}
++kur('');
++const H = await import(`${K}/js/ses-v51-harita.js`);
++const X = await import(`${K}/js/sfx.js`), A = await import(`${K}/js/audio.js`);
++t(Object.keys(H.MUZIK).length === 18 && Object.keys(H.AMB).length === 22 && Object.keys(H.SFX).length === 48, 'sayılar 18/22/48');
++t(Object.keys(H.NPC.elentha).length === 18 && Object.keys(H.NPC.kragmir).length === 18 && Object.keys(H.NPC_METIN).length === 36, 'NPC 36');
++t(A.DOSYA_UZ.join() === '.ogg,.m4a', 'biçim sırası ogg,m4a ' + A.DOSYA_UZ);
++const var2 = b => ['.ogg', '.m4a'].every(x => existsSync(`${K}/${b}${x}`) && statSync(`${K}/${b}${x}`).size > 1000);
++// SFX ve tek müzik eşlemesi
++for (const [n, id] of Object.entries(X.V51_SFX_ESLEME)) { t(A.hasSound(n), `yama ${n}`); t(!!H.SFX[id], `sfx ${id}`); }
++t(new Set(Object.values(X.V51_SFX_ESLEME)).size === 44 && Object.keys(H.SFX).filter(k => !Object.values(X.V51_SFX_ESLEME).includes(k)).every(k => k.startsWith('sfx_ayak_')), 'bağlı SFX 44 (yalnız 4 ayak sesi tetikleyicisiz)');
++for (const [n, id] of Object.entries(X.V51_TEK_MUZIK)) { t(A.hasSound(n), `yama ${n}`); t(var2(`audio/v51/muzik/${id}`), `dosya ${id}`); }
++t(var2('audio/v51/sfx') && var2('audio/v51/npc-elentha') && var2('audio/v51/npc-kragmir'), 'sprite dosyaları iki biçimde');
++// Ortam
++for (const [n, id] of Object.entries(X.V51_AMB_ESLEME)) { t(A.hasLoop(n), `döngü ${n}`); t(!!H.AMB[id] && var2(`audio/v51/amb/${id}`), `amb ${id}`); }
++t(Object.keys(X.V51_AMB_ESLEME).length === 22, 'ortam 22');
++for (const id of Object.keys(H.MUZIK).filter(i => /^m\d/.test(i))) { t(A.hasLoop(`mus.v51.${id}`), `müzik döngüsü ${id}`); t(var2(`audio/v51/muzik/${id}`), `müzik dosyası ${id}`); }
++// Sahne → döngüler
++const yerler = [{ place: 'loading' }, { place: 'title' }, { place: 'hub', faction: 'sancak' }, { place: 'hub', faction: 'ocak', phase: 'night', weather: 'rain' }, { place: 'carsi', faction: 'ocak' },
++  ...['han', 'ahir', 'ors', 'maden', 'klan', 'taht', 'karaborsa', 'balik'].map(tur => ({ place: 'icm', tur, faction: 'sancak' })),
++  ...[undefined, 'arena', 'banner', 'siege', 'nobet', 'baskin', 'destan', 'depth', 'well', 'kule'].map(mod => ({ place: 'battle', mod, bolge: 2 })),
++  { place: 'battle', bolge: 4 }, { place: 'battle', zemin: 'zkuyu' }, { place: 'boss' }, { place: 'boss', mod: 'siege' }, { place: 'result' }];
++const bek = { hub: 'm01_elentha_baskent', ocakHub: 'm02_kragmir_baskent' };
++for (const y of yerler) { const L = X.sceneLoops(y); for (const n of L) t(A.hasLoop(n), `${JSON.stringify(y)} → ${n} kayıtlı`); }
++const m = y => X.sceneLoops(y).find(n => n.startsWith('mus.'));
++t(m({ place: 'hub', faction: 'sancak' }) === 'mus.v51.' + bek.hub && m({ place: 'hub', faction: 'ocak' }) === 'mus.v51.' + bek.ocakHub, 'başkent müzikleri halka göre');
++t(m({ place: 'loading' }) === 'mus.intro', 'yükleme = özgün açılış');
++t(m({ place: 'icm', tur: 'han', faction: 'ocak' }) === 'mus.v51.m14_han', 'han müziği');
++t(m({ place: 'battle', mod: 'arena' }) === 'mus.v51.m09_pvp_arena' && m({ place: 'battle', mod: 'siege' }) === 'mus.v51.m11_hisar_kusatma' && m({ place: 'battle', mod: 'nobet' }) === 'mus.v51.m12_kristal_nobeti', 'kip müzikleri');
++t(m({ place: 'battle', bolge: 1 }) === 'mus.v51.m05_pve_farm' && m({ place: 'battle', bolge: 4 }) === 'mus.v51.m04_acik_dunya_karanlik' && m({ place: 'battle', zemin: 'zkule' }) === 'mus.v51.m06_zindan', 'bölge/zindan müzikleri');
++t(m({ place: 'boss' }) === 'mus.v51.m07_boss' && m({ place: 'boss', mod: 'baskin' }) === 'mus.v51.m08_dunya_baskini', 'boss müzikleri');
++const kullanilan = new Set(yerler.map(m).filter(Boolean));
++for (const id of Object.keys(H.MUZIK).filter(i => /^m\d/.test(i))) t(kullanilan.has('mus.v51.' + id), `müzik ${id} bir sahnede çalıyor`);
++// Yedek: ?v51ses=0 → eski adlar; Opus yoksa yalnız m4a (ayrı süreçler)
++for (const k of ['kapali', 'aac']) { let r = true; try { console.log(execFileSync(process.execPath, ['--experimental-default-type=module', process.argv[1], OYUN, k]).toString().trim()); } catch (e) { r = false; console.log(String(e.stdout)); } t(r, `yedek kip ${k}`); }
++// Sprite noktaları dosya süresi içinde
++const sure = f => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
++const ss = sure(`${K}/audio/v51/sfx.ogg`); t(Object.values(H.SFX).every(([b, d]) => b > 0 && b + d < ss), `SFX noktaları ${ss}s içinde`);
++for (const h of ['elentha', 'kragmir']) { const s2 = sure(`${K}/audio/v51/npc-${h}.ogg`); t(Object.values(H.NPC[h]).every(([b, d]) => b > 0 && b + d < s2 && d > 1), `NPC ${h} noktaları`); }
++// Codec / bit hızı
++const pr = f => execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,channels,sample_rate:format=bit_rate', '-of', 'json', f]).toString();
++for (const id of Object.keys(H.MUZIK)) {
++  const o = JSON.parse(pr(`${K}/audio/v51/muzik/${id}.ogg`)), a = JSON.parse(pr(`${K}/audio/v51/muzik/${id}.m4a`));
++  t(o.streams[0].codec_name === 'opus' && +o.format.bit_rate < 45000, `${id}.ogg opus ~32k (${o.format.bit_rate})`);
++  t(a.streams[0].codec_name === 'aac' && +a.format.bit_rate < 80000, `${id}.m4a aac ~64k (${a.format.bit_rate})`);
++}
++// Açılış müziği değişmedi (kullanıcı kararının dosyaları)
++const sha = f => createHash('sha256').update(readFileSync(`${K}/${f}`)).digest('hex');
++t(sha('audio/intro.mp3') === 'e4faf0703861fc3428ce82d62a425b45f0bc03efe86baba0aee2710156cb64ce' && sha('audio/intro.ogg') === 'de50b1ccb14b2957908bca365dff6dd1f70fe74cf3d5f25197404fdf83c4f604', 'audio/intro.* aynı');
++console.log(`${ok} geçti, ${bad} kaldı`);
++process.exit(bad ? 1 : 0);
+diff --git a/test/birim/v51_yaratik.mjs b/test/birim/v51_yaratik.mjs
+new file mode 100644
+index 0000000..d6b0c31
+--- /dev/null
++++ b/test/birim/v51_yaratik.mjs
+@@ -0,0 +1,62 @@
++// V51 yaratık bağlama birim testi (Opus, 29.11). node --experimental-default-type=module test/birim/v51_yaratik.mjs <oyun-son>
++// Denetler: (1) YARATIK tablosundaki her tür gerçek bir paket anahtarına ve bekleme pozuna çözülür; (2) 39 özgün tür kendi
++// b2d-o* anahtarına, renk çarpanı olmadan bağlı ve 4 pozu (ejderlerde 7) var; (3) eski ortak anahtarlar duruyor ve başka türler
++// onları kullanmaya devam ediyor; (4) 37 düzeltme alanı rapordaki yeni SHA-256 ile paketlerde; (5) P26 bağdaştırıcısı kadim/kul-lordu
++// için saldırı/vurulma/2. evre pozlarını veriyor; (6) ?v51y=0 eski geçici eşlemeye döner; (7) bestiary'deki her tür 2B çizime çözülüyor.
++import { readFileSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++const OYUN = process.argv[2] || 'oyun-son';
++let ok = 0, bad = 0; const t = (k, m) => { if (k) ok++; else { bad++; console.log('KALDI', m); } };
++const kur = (q, ls = {}) => { globalThis.location = { search: q }; globalThis.localStorage = { getItem: k => ls[k] ?? null };
++  globalThis.document = { documentElement: { dataset: { faction: 'ocak' }, classList: { contains: () => false } }, querySelectorAll: () => [] }; };
++kur('');
++const Y = await import(`${process.cwd()}/${OYUN}/js/yaratik2d.js?a`);
++const pk = {}; const P = async a => (pk[a] ||= (await import(`${process.cwd()}/${OYUN}/js/b2d-${a}.js`)).B);
++const V51 = `lycan loup_garou man_eating_tarantula machairodus troll_shaman troll_witch_doctor half_troll_warrior troll_captain half_troll_captain
++ centaur_sniper twin_ape stegodon specter phantom shadow red_ghost wandering_spectre shadow_spectre mana_spectre mage_ghost wandering_knight_ghost
++ dark_soldier black_guard doom_soldier shade_knight shadow_knight dread_knight doom_knight revenge_knight death_wizard screamer lamentation death_mare
++ dread_mare nightmare red_dragon_hatchling red_dragon bone_dragon gold_dragon`.trim().split(/\s+/);
++t(V51.length === 39, 'özgün tür sayısı 39');
++const webp = b => typeof b === 'string' && Buffer.from(b.slice(0, 24), 'base64').toString('latin1').startsWith('RIFF') && Buffer.from(b.slice(0, 24), 'base64').toString('latin1').slice(8, 12) === 'WEBP';
++// (1)
++let n = 0;
++for (const [id, [ad, an]] of Object.entries(Y.YARATIK)) {
++  if (ad === 'p26') continue; const B = await P(ad === 'halk' ? 'ocak' : ad); n++;
++  t(B[an] && webp(B[an].bekleme), `${id} → ${ad}/${an} bekleme`);
++}
++// (2)
++for (const id of V51) {
++  const e = Y.YARATIK[id]; t(e && /^o[1-4b]$/.test(e[0]) && e[1] === id && e[2] === 0xffffff, `${id} özgün eşleme ${e}`);
++  const d = (await P(e[0]))[id]; const poz = ['bekleme', 'saldiri', 'vurulma', 'portre', ...(e[0] === 'ob' ? ['bekleme2', 'saldiri2', 'vurulma2'] : [])];
++  for (const p of poz) t(d && webp(d[p]), `${id}.${p}`);
++}
++// (3) ortak anahtarlar korunuyor
++for (const [a, an, kullanan] of [['y4', 'kul-muhafizi', '(yalnız ?v51y=0)'], ['yb', 'dragon_fire', 'red_dragon'], ['y4', 'yas-ruhu', 'wraith'], ['y3', 'trol', 'troll'], ['y4', 'kara-sovalye', 'dark_knight'], ['yb', 'dragon_ice', 'blue_dragon'], ['yb', 'dragon_shadow', 'dark_dragon']]) {
++  t(webp((await P(a))[an]?.bekleme), `ortak anahtar ${a}/${an} duruyor`);
++  const diger = Object.entries(Y.YARATIK).filter(([i, v]) => v[0] === a && v[1] === an).map(([i]) => i);
++  t(['dragon_fire', 'kul-muhafizi'].includes(an) ? true : diger.length > 0, `${a}/${an} hâlâ kullanılıyor: ${diger.join(',')}`);
++}
++// (4) düzeltmeler
++const R = JSON.parse(readFileSync(`${OYUN}/_tasarim/v51-teknik/b2d_gom_raporu.json`, 'utf8'));
++const sha = s => createHash('sha256').update(s).digest('hex');
++const p26 = (await import(`${process.cwd()}/${OYUN}/js/p26-savas-png.js`)).default;
++for (const d of R.duzeltmeler) {
++  let v; if (d.js.endsWith('p26-savas-png.js')) v = p26[d.alan]; else { const [an, p] = d.alan.split(/\.(?=[^.]+$)/); v = (await P(d.js.match(/b2d-(\w+)\.js/)[1]))[an]?.[p]; }
++  t(v && sha(v) === d.yeni_sha256 && d.eski_sha256 !== d.yeni_sha256, `düzeltme ${d.js} ${d.alan}`);
++}
++t(R.duzeltmeler.length === 37 && R.atlanan.length === 2, `düzeltme 37 + atlanan 2 (${R.duzeltmeler.length}/${R.atlanan.length})`);
++// (5) P26 bağdaştırıcı
++await Y.p26Paket(); await Y.paket('p26'); const H = Y.HAZIR.p26;
++for (const k of ['kul-lordu', 'kadim']) for (const p of ['bekleme', 'saldiri', 'vurulma', 'bekleme2', 'saldiri2', 'vurulma2', 'portre']) t(webp(H?.[k]?.[p]), `p26 ${k}.${p}`);
++// (6) kapatma bayrağı
++kur('?v51y=0');
++const Y0 = await import(`${process.cwd()}/${OYUN}/js/yaratik2d.js?b`);
++t(Y0.YARATIK.black_guard[0] === 'y4' && Y0.YARATIK.black_guard[1] === 'kul-muhafizi' && Y0.YARATIK.gold_dragon[1] === 'dragon_lightning', '?v51y=0 eski eşleme');
++// (7) bestiary kapsamı
++const BE = await import(`${process.cwd()}/${OYUN}/shared/bestiary.js`);
++const liste = [...BE.FAMILIES.flatMap(f => [...f.m.map(x => x[0]), ...(f.gate ? [f.gate[0]] : [])]), ...BE.WORLD_BOSSES.map(x => x[0]), ...BE.FOREST_MOBS];
++const eksik = liste.filter(id => !Y.YARATIK[id]);
++console.log('bestiary tür', liste.length, 'çizimsiz', eksik.length, eksik.join(' '));
++t(liste.length > 100 && eksik.length === 0, 'bestiary her tür 2B');
++console.log(`YARATIK ${n} kayıt; ${ok} geçti, ${bad} kaldı`);
++process.exit(bad ? 1 : 0);
+diff --git a/test/tarayici/v51_ses_yaratik.js b/test/tarayici/v51_ses_yaratik.js
+new file mode 100644
+index 0000000..1fee8d6
+--- /dev/null
++++ b/test/tarayici/v51_ses_yaratik.js
+@@ -0,0 +1,67 @@
++// V51 gerçek tarayıcı testi: ses dosyaları + özgün yaratık çizimleri (Playwright Chromium). Opus, 29.11.
++// Kullanım: python3 -m http.server 8765 -d oyun-son &  ;  node test/tarayici/v51_ses_yaratik.js <sancak|ocak> <çıktı.json> [ekran.png]
++// Ölçer: başkent müziği gerçekten akıyor mu (öğe src, currentTime ilerliyor), ortam dosyası çözüldü mü, 48 SFX tek dosyası çözüldü mü,
++// NPC karşılama/veda (Örs = demirci), dil EN iken replik çalmaz, 1-1 savaşında savaş müziği + yaratık sesleri + zafer, Ansiklopedi'de
++// özgün yaratık resimleri (o-paketlerinden), ejder portresi, ?v51y=0 değil iken eşleme. Kanıt: JSON + ekran görüntüsü.
++const { chromium } = require('playwright'); const fs = require('fs');
++const [, , race = 'sancak', out = 'v51.json', png = ''] = process.argv;
++(async () => {
++  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
++  const ctx = await b.newContext({ viewport: { width: 880, height: 406 }, deviceScaleFactor: 1 });
++  const p = await ctx.newPage(); const err = []; const ag = [];
++  p.on('pageerror', e => err.push('JS: ' + e.message.slice(0, 200))); p.on('console', m => { if (m.type() === 'error') err.push('C: ' + m.text().slice(0, 200)); });
++  p.on('requestfinished', r => { const u = r.url(); if (/audio\/v51|b2d-o/.test(u)) ag.push(u.replace(/^.*\/(audio|js)\//, '$1/')); });
++  p.on('requestfailed', r => { if (!/favicon/.test(r.url())) err.push('AĞ: ' + r.url().slice(-80) + ' ' + (r.failure()?.errorText || '')); });
++  const tk = async (sel, ms = 8000) => { try { await p.waitForSelector(sel, { timeout: ms }); await p.evaluate(s => document.querySelector(s).click(), sel); return true; } catch { return false; } };
++  const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a);
++  const R = { race, adim: {} };
++  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/'); await w(2500);
++  R.adim.giris = await tk('.ld-go', 15000); await tk('.sv-go', 6000); await w(1000);
++  R.adim.olustur = !!(await p.waitForSelector('[data-o="race"]', { timeout: 20000 }).catch(() => null));
++  await ev(r => [...document.querySelectorAll('[data-o="race"]')][r === 'ocak' ? 1 : 0].click(), race);
++  await p.fill('#olzname', 'Ses' + (race === 'ocak' ? 'O' : 'S')); await tk('#olzgo'); await w(2500);
++  await tk('#tkenter', 12000); await w(2000);
++  await ev(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Geç')?.click()); await w(1500);
++  await ev(() => document.querySelector('.tskip')?.click()); await w(1000);
++  for (let i = 0; i < 4; i++) { await ev(() => { for (const b of document.querySelectorAll('button')) { if (/^(Atla|Evet|Tamam|Onayla|Evet, atla|Öğreticiyi atla)$/.test(b.textContent.trim()) && b.offsetParent) { b.click(); break; } } document.querySelector('.p26o-x')?.click(); }); await w(1500); }
++  await ev(() => { const m = document.querySelector('#modal'); if (m && !m.hidden) m.querySelector('[data-a="closeModal"]')?.click(); });
++  await p.mouse.click(440, 30); await w(6000); // dokunuş: ses bağlamı açılır; müzik akışı ve dosyalar iner
++  const durum = () => ev(async () => { const A = await import('/js/audio.js'); const s = A.audioState(); return { ctx: s.state, scene: window.DD_AUDIO.scene(), loops: s.loops, media: s.media.filter(m => m.busy === 'play').map(m => ({ src: m.src.replace(/^.*\/audio\//, ''), t: +m.t.toFixed(2), paused: m.paused, ready: m.ready })), files: A.fileStats(), recent: s.recent }; });
++  const d1 = await durum(); await w(2500); const d1b = await durum();
++  R.hub = { ...d1, ilerledi: d1b.media.some(m => d1.media.some(n => n.src === m.src && m.t > n.t + 1)) };
++  // NPC: Örs (demirci) — karşılama, sonra pencereyi kapat → veda
++  await ev(async () => { const C = await import('/js/ui-core.js'); C.ACT.building({ id: 'anvil' }); }); await w(3000);
++  R.npc = { acilis: await ev(() => window.DD_NPCSES?.npcDurum()) };
++  await ev(async () => { const C = await import('/js/ui-core.js'); C.closeWin(); }); await w(1500);
++  R.npc.kapanis = await ev(() => window.DD_NPCSES?.npcDurum());
++  R.npc.dosya = (await durum()).files.hazir.filter(x => /npc/.test(x));
++  // Dil EN: replik çalmamalı
++  R.npcEn = await ev(async () => { const I = await import('/js/i18n.js'); const eski = I.lang(); try { localStorage.setItem('dd_lang', 'en'); } catch { } const M = await import('/js/i18n.js'); const setL = M.setLang || M.setLanguage; if (setL) setL('en'); const once = JSON.stringify(window.DD_NPCSES.npcDurum().son); const C = await import('/js/ui-core.js'); C.ACT.building({ id: 'han' }); await new Promise(r => setTimeout(r, 600)); const r2 = { dil: M.lang(), acik: window.DD_NPCSES.npcDurum().acik, degisti: JSON.stringify(window.DD_NPCSES.npcDurum().son) !== once }; C.closeWin(true); if (setL) setL(eski); return r2; });
++  await w(800);
++  // Ansiklopedi / arayüz: özgün yaratık resimleri
++  R.yaratik = await ev(async () => {
++    const Y = await import('/js/yaratik2d.js'); const sonuc = {};
++    for (const id of ['black_guard', 'lycan', 'man_eating_tarantula', 'troll_shaman', 'gold_dragon', 'dark_soldier']) {
++      const e = Y.YARATIK[id]; let u = Y.mobResim(id, true); for (let i = 0; i < 40 && !u; i++) { await new Promise(r => setTimeout(r, 100)); u = Y.mobResim(id, true); }
++      const P = Y.HAZIR[e[0]]; sonuc[id] = { paket: e[0], anahtar: e[1], tint: e[2], resim: !!u && u === 'data:image/webp;base64,' + P?.[e[1]]?.bekleme, portre: !!P?.[e[1]]?.portre };
++    }
++    const B = await import('/js/savas-birim2d.js'); sonuc.cozum = B.cozum({ mob: 'gold_dragon', boss: true }); sonuc.cozumEski = B.cozum({ mob: 'wraith' });
++    await Y.paket('p26'); sonuc.p26 = Object.keys(Y.HAZIR.p26?.['kul-lordu'] || {});
++    return sonuc;
++  });
++  if (png) { await ev(async () => { const C = await import('/js/ui-core.js'); await C.ACT.codex?.({}); }); await w(2500); await p.screenshot({ path: png.replace(/\.png$/, '_ansiklopedi.png') }); await ev(async () => { const C = await import('/js/ui-core.js'); C.closeWin(true); }); }
++  // Gerçek savaş 1-1 (OTO): savaş müziği ve yaratık sesleri
++  await ev(() => localStorage.setItem('dd_oto', '1'));
++  await ev(async () => { const C = await import('/js/ui-core.js'); await C.ACT.stage({ id: '1-1' }); }); await w(1500);
++  await ev(async () => { const C = await import('/js/ui-core.js'); C.ACT.vsStart(); }); await w(5000);
++  const ds = await durum(); if (png) await p.screenshot({ path: png });
++  let son = false; for (let i = 0; i < 50 && !son; i++) { await w(1000); son = await ev(() => !!document.querySelector('.p25bres')); }
++  await w(1500); const dz = await durum();
++  R.savas = { scene: ds.scene, media: ds.media, mod: await ev(() => window.DD_SAVAS), sonuc: son, zafer: await ev(() => !!document.querySelector('.p25bres.zafer')), sesler: [...new Set([...ds.recent, ...dz.recent].filter(Boolean))], files: dz.files.hazir };
++  R.ag = [...new Set(ag)]; R.err = [...new Set(err)];
++  fs.writeFileSync(out, JSON.stringify(R, null, 1));
++  const ok = R.hub.scene.includes(race === 'ocak' ? 'mus.v51.m02' : 'mus.v51.m01') && R.hub.ilerledi && R.hub.files.hazir.some(x => x.startsWith('audio/v51/sfx')) && R.npc.acilis?.ziyaret?.selam && R.npc.kapanis?.son && Object.keys(R.npc.kapanis.son).some(k => k.endsWith(':veda'))
++    && !R.npcEn.degisti && Object.values(R.yaratik).filter(x => x && 'resim' in x).every(x => x.resim) && R.savas.scene.includes('mus.v51.m05_pve_farm') && R.savas.sonuc && R.err.length === 0;
++  console.log(JSON.stringify({ ok, hub: { scene: R.hub.scene, media: R.hub.media, ilerledi: R.hub.ilerledi, hazir: R.hub.files.hazir, uz: R.hub.files.uz }, npc: R.npc, npcEn: R.npcEn, yaratik: R.yaratik, savas: { ...R.savas, files: undefined }, err: R.err }, null, 0));
++  await b.close(); process.exit(ok ? 0 : 1);
++})();
