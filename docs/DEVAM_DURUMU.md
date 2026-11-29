@@ -2,6 +2,16 @@
 
 Her tamamlanan iş, değişiklik, test sonucu ve devam noktası buraya eklenir (yeniden eskiden yeniye). Ayrıntılı oturum hafızası: `CLAUDE.md`.
 
+## 29.11 (devam) — kullanıcı kararları ve ilerleme
+**Kararlar (29.11):** çok oyunculu testler ATLANDI · Android mağaza derleme profili ATLANDI · Şatom VAZGEÇİLDİ (yapılan değişiklik `384391a` ile geri alındı; Kapı eski hâlinde) · müzik kalitesi düşürüldü · P35'te adım adım görsel onay YOK, referanslara göre ilerlenir.
+- `6273ac8`+`384391a` K-02/F-020 tek terim XP/Deneyim (XP); müzik Opus 48 kbps + 64 kbps MP3 yedeği → başkent yükü **13,2 MB** (28,8'den).
+- `ce8dba9` P35 v2 UI kiti (26 parça, 164 KB) kabuk değişkenlerine bağlandı (`css/p35-kit.css`, kapatma `?p35=0`); P24 dilimleri değişkene çevrildi.
+- `2b651f5` F-004 EN kalan TR 457 → 53 (`test/dil/F004_KALAN_53.json`).
+- `0bd8e52` F-005 11 px altı yazı 45 → 0. `ceaef16` F-006 44 px altı hedef 42 → 20 (kalan yoğun ızgara).
+- `docs/GEMINI_EKSIK_VARLIK_LISTESI.md/.json` kullanıcıya gönderildi.
+**SIRADAKİ:** F-013 son 1,2 MB (12 MB hedefi) · P35 ekran bazlı yerleşim (başlık şeridi, referans düzenleri) · !important temizliği (K-08) · F-004 kalan 53 · teslim ZIP. Astra A03 hâlâ yüklenmedi.
+Bilgi: Elentha'da Örs iç mekânı Yemin Pazarı ortak demircisini (kızıl göz sancaklı) kullanıyor — P30 onaylı sahne kararı, değiştirilmedi.
+
 ## 29.11 — V51 ana yazılım geliştirme ve entegrasyon (Opus)
 Girdi: 13 ZIP + V50 nihai hedefler (scratchpad `gelen/`, kaynak `/root/.claude/uploads/e80ade2a-…/`). MEVCUT_OYUN 3 parça = depo `oyun-son/` ile birebir (467 dosya).
 **Commit'ler (dal claude/add-skill-repos-rne7at, push edildi):**
