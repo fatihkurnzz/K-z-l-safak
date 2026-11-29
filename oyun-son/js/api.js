@@ -22,7 +22,8 @@ export let DEV = false;   // test komutları açık mı
 export const storeBuild = () => window.DD_STORE === true || params.get('store') === '1';
 /** Tek kapı: test araçları ve DENEME rozeti görünsün mü (yalnız ?dev=1 / dd_dev='1', mağaza derlemesinde asla). Yalnız GÖRÜNÜR arayüzü yönetir; dev.* eylemleri yerel kipte çalışmaya devam eder. */
 // 24 Kas gece (kullanıcı): test paneli GERİ GELDİ — varsayılanda görünür; ?dev=0 ya da dd_dev='0' gizler. Mağaza derlemesinde asla.
-export const devUI = () => !storeBuild() && params.get('dev') !== '0' && ls.get('dd_dev') !== '0';
+// V51 (F-002): sunucuya bağlı derlemede panel yalnız sunucu geliştirici kipini açtıysa (DEV) görünür; yetkili sunucu dev.* işlemlerini zaten reddeder.
+export const devUI = () => !storeBuild() && (LOCAL || DEV) && params.get('dev') !== '0' && ls.get('dd_dev') !== '0';
 let offset = 0;
 export const now = () => Date.now() + offset;
 const subs = new Set();
@@ -96,7 +97,8 @@ const remote = {
 let W = null, G = null, N = null, AC = null, store = null, pid = null, saveT = null;
 const SAVE_V = 2, K_WORLD = 'dd_local_world_v2';
 const local = {
-  env: () => ({ now: Date.now(), rand: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, dev: true, bots: true }),
+  // V51 (F-002): mağaza profilinde (DD_STORE / ?store=1) geliştirici işlemleri (dev.*) kurallarda da kapalı; yalnız arayüzü gizlemek yetmiyordu
+  env: () => ({ now: Date.now(), rand: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, dev: !storeBuild(), bots: true }),
   async boot() {
     let M;
     try { [W, M, G, N, AC] = await Promise.all([import('../shared/world.js'), import('../shared/memstore.js'), import('../shared/game.js'), import('../shared/nufus.js'), import('../shared/account.js')]); }

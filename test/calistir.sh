@@ -31,7 +31,13 @@ timeout 120 $NODE "$KOK/test/kabul/a01/P35_TEST/test/r5_kabul.mjs" "$TMP/eski/oy
 for t in "$KOK"/test/birim/*.mjs; do [ -e "$t" ] || continue; b=$(basename "$t" .mjs)
   timeout 170 $NODE "$t" "$OYUN" >"$LOG/$b.log" 2>&1 && sonuc "birim/$b" GECTI || sonuc "birim/$b" KALDI; done
 
-# 6) İsteğe bağlı tarayıcı turu
+# 6) Sunucu + PostgreSQL (çoklu sunucu). PostgreSQL kurulamazsa ATLANDI yazılır (geçti sayılmaz).
+[ -d "$KOK/sunucu/node_modules/pg" ] || (cd "$KOK/sunucu" && npm install --no-audit --no-fund >/dev/null 2>&1)
+if DBU=$(bash "$KOK/test/sunucu/pg-hazirla.sh" 2>"$LOG/pg.txt"); then
+  (cd "$KOK/sunucu" && DATABASE_URL="$DBU" timeout 170 node --test --test-concurrency=1 "$KOK/test/sunucu/sunucu.test.mjs") >"$LOG/sunucu.log" 2>&1 && sonuc "Sunucu + PostgreSQL (6 test)" GECTI || sonuc "Sunucu + PostgreSQL" KALDI
+else printf '%-44s %s\n' "Sunucu + PostgreSQL" "ATLANDI (PostgreSQL yok)" | tee -a "$LOG/ozet.txt"; HATA=1; fi
+
+# 7) İsteğe bağlı tarayıcı turu
 if [ "${1:-}" = tarayici ]; then
   python3 -m http.server 8765 -d "$OYUN" >/dev/null 2>&1 & SRV=$!; sleep 1
   for r in sancak ocak; do timeout 175 node "$KOK/test/tarayici/duman.js" $r "$LOG/duman_$r.json" 880 406 yok >"$LOG/duman_$r.txt" 2>&1

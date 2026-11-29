@@ -13,11 +13,20 @@ const EKRAN = only === 'yok' ? [] : only === 'hepsi' ? HEPSI : only.split(',');
   cdp.on('Network.loadingFinished', e => { if (olcuyor) { net.bayt += e.encodedDataLength; net.istek++; } });
   cdp.on('Network.responseReceived', e => { if (olcuyor) { const t = e.type || 'Other'; net.tur[t] = (net.tur[t] || 0) + 1; } });
   const err = []; p.on('pageerror', e => err.push('JS: ' + e.message.slice(0, 200))); p.on('console', m => { if (m.type() === 'error') err.push('C: ' + m.text().slice(0, 200)); });
+  p.on('response', async r => { if (r.status() >= 400 && /\/api\//.test(r.url())) { let b = ''; try { b = (await r.text()).slice(0, 160); } catch { } err.push('API ' + r.status() + ' ' + r.url().replace(/^.*\/api/, '/api') + ' ' + (r.request().postData() || '').slice(0, 80) + ' → ' + b); } });
   p.on('requestfailed', r => { if (!/favicon/.test(r.url())) err.push('AĞ: ' + r.url().slice(-80) + ' ' + (r.failure()?.errorText || '')); });
   const tk = async (sel, ms = 8000) => { try { await p.waitForSelector(sel, { timeout: ms }); await p.evaluate(s => document.querySelector(s).click(), sel); return true; } catch { return false; } };
   const t0 = Date.now(); const adim = {};
   await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + (gfx ? '?gfx=' + gfx : '')); await p.waitForTimeout(2500);
   adim.giris = await tk('.ld-go', 15000); await tk('.sv-go', 6000); await p.waitForTimeout(1000);
+  // Sunucuya bağlı derleme (DD_LOCAL=false): giriş ekranında hesap aç (SUNUCU_KULLANICI ortam değişkeni ya da rastgele)
+  if (await p.waitForSelector('#giris form', { timeout: 4000 }).catch(() => null)) {
+    const u = process.env.SUNUCU_KULLANICI || ('t' + Date.now().toString(36)).slice(0, 20);
+    await p.evaluate(() => document.querySelector('#giris [data-m="register"]').click()); await p.waitForTimeout(300);
+    await p.fill('#giris [name=user]', u); await p.fill('#giris [name=pass]', 'gizli1234'); await p.fill('#giris [name=pass2]', 'gizli1234');
+    await p.evaluate(() => document.querySelector('#giris .gr-go').click()); await p.waitForTimeout(2000);
+    adim.sunucuGiris = !(await p.$('#giris')); await tk('.ld-go', 4000); await tk('.sv-go', 4000);
+  }
   adim.olustur = !!(await p.waitForSelector('[data-o="race"]', { timeout: 20000 }).catch(() => null));
   await p.evaluate(r => [...document.querySelectorAll('[data-o="race"]')][r === 'ocak' ? 1 : 0].click(), race);
   await p.fill('#olzname', 'Duman' + (race === 'ocak' ? 'O' : 'S')); await tk('#olzgo'); await p.waitForTimeout(2500);

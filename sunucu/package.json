@@ -1,0 +1,14 @@
+{
+  "name": "korant-sunucu",
+  "private": true,
+  "version": "0.51.0",
+  "type": "module",
+  "description": "Korant Online yetkili oyun sunucusu: shared/ kurallarını çalıştırır; MemoryStore/FileStore (geliştirme) ve PgStore (PostgreSQL).",
+  "scripts": {
+    "start": "node sunucu.mjs",
+    "test": "node --test ../test/sunucu/"
+  },
+  "dependencies": {
+    "pg": "8.13.1"
+  }
+}
