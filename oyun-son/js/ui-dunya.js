@@ -273,7 +273,7 @@ function mapImg(zs) {
   const labels = zs.map(z => { const [lx, ly] = ZPIN[z.id] || [0, 0];
     // P24: bölge pini (ırk imzası sivri damla); P28: pin Kapı'yı o bölgeyle açar; P29: ad kurdelesi kalktı (ad haritada yazılı; aria-label kalır)
     return `<g class="mpin-g" data-a="gate" data-tab="zones" data-zone="${z.id}" role="button" aria-label="${esc(z.name)}" transform="translate(${lx} ${ly}) scale(${k})"><circle class="mhit" cx="0" cy="-2" r="54" fill="transparent"/><path d="M0 -22 c-9 0 -14 6 -14 13 c0 9 14 22 14 22 s14 -13 14 -22 c0 -7 -5 -13 -14 -13z" class="mpin" fill="${fcol(z.owner)}" stroke="#f2cf6a" stroke-width="1.6"/><circle cx="0" cy="-9" r="4.2" fill="#120c08"/>${z.owner ? `<g class="mo-own">${SIGN_SVG[z.owner](0, 25)}</g>` : ''}</g>`; }).join('');
-  return `<svg class="dmap fancy img" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diyar Haritası"><image href="${DIYAR_IMG}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>${lands}${labels}</svg>`;
+  return `<svg class="dmap fancy img i18n" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diyar Haritası"><image href="${DIYAR_IMG}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>${lands}${labels}</svg>`;
 }
 function mapSvg(zs) {
   const hub = [198, 172];
@@ -285,7 +285,7 @@ function mapSvg(zs) {
   const labels = zs.map(z => { const M = MAP_SHAPE[z.id], w = Math.max(56, z.name.length * 6.6);
     return `${RIBBON(M.lx, M.ly - 14, esc(z.name), w)}<g class="mo-own">${z.owner ? SIGN_SVG[z.owner](M.lx - 30, M.ly + 8) : ''}<text x="${M.lx + (z.owner ? 6 : 0)}" y="${M.ly + 12}" class="mo">${z.owner ? fname(z.owner) : 'Sahipsiz'}</text></g>`; }).join('');
   const waves = Array.from({ length: 14 }, (_, k) => `<path d="M${(k * 61) % 380 + 8} ${k % 2 ? 14 + (k % 3) * 4 : 286 - (k % 3) * 4} q6 -4 12 0 t12 0" class="wave"/>`).join('');
-  return `<svg class="dmap fancy" viewBox="0 0 400 300" role="img" aria-label="Diyar Haritası"><defs>${defs}
+  return `<svg class="dmap fancy i18n" viewBox="0 0 400 300" role="img" aria-label="Diyar Haritası"><defs>${defs}
       <radialGradient id="mvig" cx="50%" cy="50%" r="65%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#2a1608" stop-opacity=".55"/></radialGradient>
       <linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d6c"/><stop offset="1" stop-color="#1c3a46"/></linearGradient></defs>
     <rect x="0" y="0" width="400" height="300" rx="14" fill="url(#msea)"/>${waves}

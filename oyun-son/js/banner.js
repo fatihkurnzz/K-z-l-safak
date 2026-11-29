@@ -8,7 +8,7 @@ const ok = b => validBanner(b) && !!EMBLEM_PATHS[b.s];
 export function bannerSvg(b, cls = 'sm') {
   if (!ok(b)) return '';
   const [bg, fg] = BANNER_PAIRS[b.a];
-  return `<svg class="bnr ${cls}" viewBox="0 0 64 80" role="img" aria-label="${EMBLEMS[b.s]} sancağı"><path d="M5 3h54v54L32 77 5 57z" fill="${bg}" stroke="#1a1208" stroke-width="3" stroke-linejoin="round"/><path d="M10.5 8.5h43v45.5L32 70 10.5 54z" fill="none" stroke="${fg}" stroke-width="1.8" opacity=".8"/><path transform="translate(15 12) scale(.0664)" d="${EMBLEM_PATHS[b.s]}" fill="${fg}"/></svg>`;
+  return `<svg class="bnr i18n ${cls}" viewBox="0 0 64 80" role="img" aria-label="${EMBLEMS[b.s]} sancağı"><path d="M5 3h54v54L32 77 5 57z" fill="${bg}" stroke="#1a1208" stroke-width="3" stroke-linejoin="round"/><path d="M10.5 8.5h43v45.5L32 70 10.5 54z" fill="none" stroke="${fg}" stroke-width="1.8" opacity=".8"/><path transform="translate(15 12) scale(.0664)" d="${EMBLEM_PATHS[b.s]}" fill="${fg}"/></svg>`;
 }
 // Tek başına amblem (seçim ızgarası)
 export const emblemSvg = (id, color = 'currentColor') => (EMBLEM_PATHS[id] ? `<svg viewBox="0 0 512 512" aria-hidden="true"><path d="${EMBLEM_PATHS[id]}" fill="${color}"/></svg>` : '');

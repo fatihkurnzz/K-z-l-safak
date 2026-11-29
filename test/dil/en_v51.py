@@ -197,6 +197,14 @@ T.update({
  'Kritik vuruş, Boss ve büyü sarsıntıları.': 'Shake from critical hits, Bosses and spells.', 'Düğmeler en az 44 piksel olur (kaynak +, kapatma düğmesi…).': 'Buttons become at least 44 pixels (stat +, close button…).',
  'Tepegöz': 'Cyclops',
 })
+
+T.update({
+ '{0} sancağı': '{0} banner', 'Boynuz': 'Horn', 'Mızraklar': 'Spears', 'Miğfer': 'Helm', 'Temren': 'Arrowhead', 'Güneş': 'Sun', 'Örs': 'Anvil',
+ 'Hafta {0} sonra biter; puanı yüksek ırk gelecek hafta bölgeyi alır.': 'The week ends in {0}; the race with more points takes the zone next week.',
+ 'Bir Mühür Taşı harcar; rastgele bir Boss çıkar. Eşsiz şansı 3 kat.': 'Spends a Seal Stone; a random Boss appears. Triple Unique chance.',
+ 'Klanımıza alım var, seviye 30 üstü': 'Our clan is recruiting, level 30+', 'Tepegöz avına 5 dk kala': '5 minutes until the Cyclops hunt',
+ 'Sisli Çukur 20 için ateş büyücüsü şart': 'You need a fire mage for Misty Hollow 20', 'Yalın Akıncıları': 'Yalın Raiders',
+})
 if __name__ == '__main__':
     import sys, re
     f = sys.argv[1]; s = open(f, encoding='utf8').read()

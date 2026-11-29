@@ -1,0 +1,1 @@
+{ "name": "korant-css-arac", "private": true, "type": "commonjs", "dependencies": { "postcss": "8.4.49" } }
