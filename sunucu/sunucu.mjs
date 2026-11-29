@@ -109,7 +109,16 @@ export function createServer(store, opts = {}) {
       // F-013: metin türleri (JS, CSS, gömülü base64 paketleri) brotli/gzip ile; sıkıştırılmış hâl dosya+değişim zamanına göre bellekte saklanır
       const enc = SIKISTIR.has(ext) && st.size > 1024 ? (/\bbr\b/.test(req.headers['accept-encoding'] || '') ? 'br' : /\bgzip\b/.test(req.headers['accept-encoding'] || '') ? 'gzip' : null) : null;
       if (enc) { const buf = sikistir(f, st, enc); res.writeHead(200, { ...hdr, 'Content-Encoding': enc, 'Content-Length': buf.length }); return res.end(req.method === 'HEAD' ? undefined : buf); }
-      res.writeHead(200, { ...hdr, 'Content-Length': st.size });
+      // Range (ses/video akışı, iOS Safari şartı): yalnız istenen bayt aralığı gönderilir
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (rg && (rg[1] || rg[2])) {
+        let a = rg[1] ? +rg[1] : Math.max(0, st.size - +rg[2]), b = rg[1] && rg[2] ? Math.min(+rg[2], st.size - 1) : st.size - 1;
+        if (a > b || a >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}`, ...SEC }); return res.end(); }
+        res.writeHead(206, { ...hdr, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
+        if (req.method === 'HEAD') return res.end();
+        return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+      }
+      res.writeHead(200, { ...hdr, 'Accept-Ranges': 'bytes', 'Content-Length': st.size });
       if (req.method === 'HEAD') return res.end();
       fs.createReadStream(f).pipe(res);
     });

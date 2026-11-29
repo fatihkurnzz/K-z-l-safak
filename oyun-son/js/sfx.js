@@ -14,7 +14,7 @@
 //   ev: seyrek rastgele sesler [{ s: yama, every: [en az, en çok] sn, g: [..], pan, pj: perde oynaması }],
 //   seq: ezgi { bpm, beats: ölçüdeki vuruş, bar(i) → [{ t: vuruş, L: katmanlar, g }] } }
 import { register, play, stop, hasSound, hasLoop } from './audio.js';
-// V51 F-013 (kullanıcı kararı 29.11: müzik kalitesi düşürülür): Opus 48 kbps (.ogg); Opus çalamayan tarayıcıda 64 kbps MP3 yedeği
+// V51 F-013 (kullanıcı kararı 29.11: müzik kalitesi düşürülür): Opus 32 kbps (.ogg); Opus çalamayan tarayıcıda 64 kbps MP3 yedeği
 const MUZ = (() => { try { return typeof Audio === 'function' && new Audio().canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3'; } catch { return '.mp3'; } })();
 export const MUSIC_URL = 'audio/kizil-goz' + MUZ; // 22 Kas: tema müziği (şehir, pazar, fragman)
 export const INTRO_URL = 'audio/intro' + MUZ; // yükleme ekranı müziği
