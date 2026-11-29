@@ -62,3 +62,9 @@ html.p35[data-faction] :is(#win, #modal) .in span { font-size: max(11px, 1em); }
   html.p35[data-faction] #win button.icm-goz::after, html.p35[data-faction] #modal button.pp-gear::after { content: ''; position: absolute; inset: -5px; }
   html.p35[data-faction] #modal .box > .x.mx::after { inset: -8px; }
 }
+/* ===== V51 P35: pencere başlığı onaylı arma şeridinde (elentha/kragmir_header_ribbon). Şerit en/boy oranı korunur
+   (9 dilime bölünmez: ortadaki arma bozulmasın); başlık şeridin ortasındaki plakaya oturur. P24 başlık bandı kapanır. */
+html.p35[data-faction="sancak"] { --k-title-bg: url(../img/p35/elentha_header_ribbon.webp) center top / auto 100% no-repeat; }
+html.p35[data-faction="ocak"] { --k-title-bg: url(../img/p35/kragmir_header_ribbon.webp) center top / auto 100% no-repeat; }
+html.p35[data-faction] { --k-title: none; }
+html.p35[data-faction] #win .frame > header h2 { min-width: 260px; height: 54px; margin-top: -16px; margin-bottom: -6px; display: flex; align-items: flex-end; justify-content: center; text-align: center; white-space: nowrap; }

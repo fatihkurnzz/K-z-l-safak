@@ -22,7 +22,7 @@ html.k24[data-faction] #win .frame {
 }
 /* Başlık şeridi: uçları sivri kalsın diye yalnız yan dilimler (80px) sabit, orta uzar */
 html.k24[data-faction] #win .frame > header h2 {
-  background: none !important; border: 0 solid transparent !important; border-width: 0 26px !important;
+  background: var(--k-title-bg, none) !important; border: 0 solid transparent !important; border-width: 0 26px !important;
   border-image: var(--k-title) 0 80 fill / 0 26px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   padding: 4px 4px !important; margin-left: 2px; font-family: Cinzel, Georgia, serif; font-size: 16px; line-height: 24px; letter-spacing: .5px;
   color: #ffe2a8 !important; text-shadow: 0 1px 2px #000, 0 0 8px #0008;
