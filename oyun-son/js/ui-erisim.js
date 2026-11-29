@@ -58,9 +58,10 @@ const CAP = {
   'id.plus10': '♪ +10!', 'id.siege': '♪ Kuşatma borusu', 'id.ocak': '♪ Ork davulu', 'id.sancak': '♪ İnsan borusu', 'ann.ping': '♪ Sunucu duyurusu', 'ui.horn': '♪ Boru çaldı',
 };
 let capEl = null, capT = 0;
-setPlayHook(name => {
-  if (!A.captions || !CAP[name]) return;
+setPlayHook((name, metin) => { // V51: dosyadan çalan NPC repliği metnini kendisi verir (audio.js playFile)
+  const yazi = CAP[name] || metin;
+  if (!A.captions || !yazi) return;
   if (!capEl) { capEl = document.createElement('div'); capEl.id = 'aecap'; capEl.setAttribute('aria-live', 'polite'); (document.getElementById('game') || document.body).appendChild(capEl); }
-  capEl.textContent = CAP[name]; capEl.classList.add('on');
+  capEl.textContent = yazi; capEl.classList.add('on');
   clearTimeout(capT); capT = setTimeout(() => capEl.classList.remove('on'), 1800);
 });

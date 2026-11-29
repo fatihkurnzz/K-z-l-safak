@@ -226,6 +226,7 @@ function bossCard(u) {
 // coop (ortak savaş, coop.js): { me: oyuncu kimliği, getAct(i) → i. hamle (sunucudan, gelene dek bekler), putAct(i, c) → kabul edildi mi }
 // Başka oyuncunun biriminin sırasında hamle sunucudan beklenir; kendi biriminde seçilen hamle sunucuya gönderilir (reddedilirse sunucununki alınır).
 export function runBattle({ setup, env, title, auto = false, timer = 0, onDone, onExit, coop = null, fast = true, mode = '', faction = '' }) { // 23 Kas: arka plan kuralı için mod/halk
+  globalThis.DD_SAVAS = { mod: mode || 'stage', bolge: (mode || 'stage') === 'stage' ? (globalThis.DD_SAVAS_BOLGE || 0) : 0 }; // V51: savaş müziği seçimi (ui-ses.js okur; yalnız ses)
   document.getElementById('bdwbar')?.remove();
   ui.fast = fast && !coop; // 2x/3x yalnız PvE ve tek oyunculu savaşta (ortak savaş ve PvP'de 1x)
   clearScene();

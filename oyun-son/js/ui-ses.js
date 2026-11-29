@@ -11,7 +11,7 @@ import { S, onState, taps, onLock } from './api.js';
 import './ui-hub.js'; // ACT.building tanımlandıktan sonra sarılır
 import { phaseNow, weatherNow } from './daylight.js';
 import { icmTur } from './ic-mekan.js'; // P33: iç mekân ortam sesi (GPT ses bağlamları)
-import { initAudio, play, stop, hold, setLoops, mute, isMuted, onAudio, getAudio } from './audio.js';
+import { initAudio, play, stop, hold, setLoops, mute, isMuted, onAudio, getAudio, preloadFiles, fileStats } from './audio.js';
 import { SFX, tapSound, buildingSound, actionSounds, anvilSounds, errorSound, sceneLoops, ANVIL_TENSION_MS, setRace } from './sfx.js';
 
 initAudio();
@@ -82,7 +82,7 @@ onState(s => {
 // ACT.building bir erişimciyle sarılır; başka bir modül işlevi yeniden tanımlasa da ses yerinde kalır.
 {
   let fn = ACT.building;
-  const wrapped = (d, b) => { ui(buildingSound(d?.id), 3); return fn?.(d, b); };
+  const wrapped = (d, b) => { ui(buildingSound(d?.id), 3); const r = fn?.(d, b); try { hooks.npcBina?.(d?.id); } catch { } return r; }; // V51: NPC karşılama repliği (npc-ses.js)
   Object.defineProperty(ACT, 'building', { configurable: true, enumerable: true, get: () => wrapped, set: f => { fn = f; } });
 }
 // Savaş arayüzünün düğmeleri (hız, oto, çekil, yetenekler) data-a kullanmaz
@@ -116,7 +116,8 @@ function scene() {
   if (document.getElementById('loading')) return { place: 'loading' };
   if (document.getElementById('fragman')) return { place: 'fragman' }; // 22 Kas: fragmanda tema müziği çalar
   const wx = { phase: phaseNow(), weather: weatherNow() };
-  if (battleUI && !battleUI.hidden) { wasBattle = true; return { place: SFX.over ? 'result' : SFX.boss ? 'boss' : 'battle', zemin: globalThis.DD_ZEMIN?.aktif, ...wx }; }
+  if (battleUI && !battleUI.hidden) { wasBattle = true; return { place: SFX.over ? 'result' : SFX.boss ? 'boss' : 'battle', zemin: globalThis.DD_ZEMIN?.aktif, mod: globalThis.DD_SAVAS?.mod, bolge: globalThis.DD_SAVAS?.bolge, faction: S?.faction, ...wx }; }
+  if (ICM_EK && !hud.hidden && S) { wasBattle = false; return { place: 'icm', tur: ICM_EK, faction: S.faction, ust: root.dataset.place === 'carsi' ? 'carsi' : 'hub', ...wx }; } // V51: karaborsa, balık, taht ortamı
   { const it = icmTur(); if (S && ['han', 'ahir', 'ors', 'maden', 'klan'].includes(it)) { wasBattle = false; return { place: 'icm', tur: it, faction: S.faction, ust: root.dataset.place === 'carsi' ? 'carsi' : 'hub', ...wx }; } }
   if (!hud.hidden && S) { wasBattle = false; return { place: document.documentElement.dataset.place === 'carsi' ? 'carsi' : 'hub', faction: S.faction, ...wx }; }
   if (S) return wasBattle ? { place: 'result', ...wx } : null; // geçiş anı (savaş kuruluyor): olduğu gibi kalsın
@@ -129,6 +130,16 @@ function refresh() {
   if (key !== sceneKey || place !== scenePlace) { const moved = !!scenePlace && place !== scenePlace; sceneKey = key; scenePlace = place; setLoops(list, moved); } // yer değişince ezgi baştan
 }
 SFX.onScene = refresh;
+// V51: pencere/diyalog tabanlı yerlerin ortam sesi. Açan eylem sarılır; pencere ya da diyalog kapanınca ortam eski yerine döner.
+let ICM_EK = '';
+for (const [act, tur] of [['karaborsa', 'karaborsa'], ['balik', 'balik'], ['npcKing', 'taht'], ['otag', 'taht']]) {
+  let fn = ACT[act];
+  const sar = (...a) => { const r = fn?.(...a); ICM_EK = tur; queueMicrotask(refresh); return r; };
+  Object.defineProperty(ACT, act, { configurable: true, enumerable: true, get: () => sar, set: f => { fn = f; } });
+}
+{ const once = hooks.sfx; hooks.sfx = (kind, a) => { once?.(kind, a); if (ICM_EK && (kind === 'winClose' || kind === 'modalClose')) queueMicrotask(() => { const w = document.getElementById('win'), m = document.getElementById('modal'); if ((!w || w.hidden) && (!m || m.hidden)) { ICM_EK = ''; refresh(); } }); }; }
+// V51: küçük tek seferlik ses dosyası (48 ses tek dosyada) bağlam açıldıktan sonra arka planda iner
+{ let ok = false; const yukle = () => { if (ok) return; ok = true; setTimeout(() => preloadFiles(['audio/v51/sfx']), 1500); }; for (const ev of ['pointerup', 'touchend', 'keydown', 'click']) window.addEventListener(ev, yukle, { once: true, passive: true }); }
 hooks.sesSahne = refresh; // P33: iç mekân açılıp kapanınca (ic-mekan.js)
 {
   const mo = new MutationObserver(refresh);
@@ -152,4 +163,5 @@ ACT.sesToggle = () => { mute(!isMuted()); if (!isMuted()) play('ui.toggle'); };
 onAudio(() => { for (const b of document.querySelectorAll('.sesbtn')) { b.classList.toggle('off', isMuted()); b.title = sesLabel(); b.setAttribute('aria-label', sesLabel()); b.innerHTML = SPK(!isMuted()); } });
 
 // Hata ayıklama ve otomatik denemeler için (kural içermez)
-window.DD_AUDIO = { getAudio, scene: () => sceneKey };
+window.DD_AUDIO = { getAudio, scene: () => sceneKey, files: fileStats };
+import('./npc-ses.js').catch(() => { }); // V51: NPC replikleri (ses kancaları kurulduktan sonra)

@@ -1,0 +1,308 @@
+{
+ "muzik": {
+  "m01_elentha_baskent": {
+   "sure": 134.41,
+   "ogg": 633100,
+   "m4a": 1107803,
+   "kaynak_ogg_sha256": "1085105ebd0c7706d1a404831a622bdea59316388692cce79d368948f1380a00",
+   "kaynak_m4a_sha256": "2b2213f3541f22021ad7633b66528de92ce5f1859223a8f846364a8516e20bd3"
+  },
+  "m02_kragmir_baskent": {
+   "sure": 136.21,
+   "ogg": 568683,
+   "m4a": 1130285,
+   "kaynak_ogg_sha256": "d916e5347bdc96e733dbbd63a33f2d7c00bf9119a8dba3837d3b7509ca43ebdc",
+   "kaynak_m4a_sha256": "ab54954f9c2d0368394a9acf5e6352b888a3625f9145a35beac5f8da8cb7d8ad"
+  },
+  "m03_acik_dunya_kesif": {
+   "sure": 131.16,
+   "ogg": 569730,
+   "m4a": 1084298,
+   "kaynak_ogg_sha256": "a48f3cb863af404f4b83c8427b70b55be61a197396b65c439ba8bcb1a039cfbc",
+   "kaynak_m4a_sha256": "ee2f389e3b565ab507853195f2d685bf627f213a826cc467985cf7d7cbbcd8ea"
+  },
+  "m04_acik_dunya_karanlik": {
+   "sure": 133.81,
+   "ogg": 568345,
+   "m4a": 1108274,
+   "kaynak_ogg_sha256": "78a538daa9032d710bc5a685846a3d0e741719d14807799c0bbbf08ed5778aac",
+   "kaynak_m4a_sha256": "1d26d51033a0045b21fae67081e4b89bc85346e0c1372cb889441724d4f0cd3d"
+  },
+  "m05_pve_farm": {
+   "sure": 132.21,
+   "ogg": 521143,
+   "m4a": 1096646,
+   "kaynak_ogg_sha256": "ee84062933683c0783737c6ed0dc71dc60d2ff1f6210e5ef75ac53564a93c2f0",
+   "kaynak_m4a_sha256": "1269182904aae3b93a4dad26bfbc378a37dcc13eda920ec7f0aa6610224646fc"
+  },
+  "m06_zindan": {
+   "sure": 132.71,
+   "ogg": 552869,
+   "m4a": 1098383,
+   "kaynak_ogg_sha256": "10face688218be4f2cb7cbe33ba697c0436aa0c3253184344bd01038a6960861",
+   "kaynak_m4a_sha256": "201e6e37456525d45efe4e5c997990e2af56f2660e286fb9bbcb2aae0ea9fb84"
+  },
+  "m07_boss": {
+   "sure": 132.01,
+   "ogg": 541832,
+   "m4a": 1093442,
+   "kaynak_ogg_sha256": "cb049bf4355d2b9147fda6a261e05e5232c98b5ef38a3d6c2fa6ff428cfba6ba",
+   "kaynak_m4a_sha256": "7c581cce6ffb4412eae83514775131898439bb82b73ebbf1c0c5fdd15f393a9e"
+  },
+  "m08_dunya_baskini": {
+   "sure": 131.21,
+   "ogg": 555284,
+   "m4a": 1085037,
+   "kaynak_ogg_sha256": "a8d92ae663932867b0de2fb8e31bb90be1fa1382a157f4a110047593b239d6af",
+   "kaynak_m4a_sha256": "5a486641524b315e08d12ac5a6c1eb949a96a1ec5072d6638484a9354b05cf1c"
+  },
+  "m09_pvp_arena": {
+   "sure": 132.86,
+   "ogg": 581447,
+   "m4a": 1098897,
+   "kaynak_ogg_sha256": "6c14e1915e0c0f0cbd12b754b7cd09003b396a723bd896e21a80fa750822791a",
+   "kaynak_m4a_sha256": "00a1fbca4f656aeb0438a05c2f98bb165762887d4de64482b4b560ebd80eda39"
+  },
+  "m10_sancak_anit": {
+   "sure": 135.76,
+   "ogg": 575243,
+   "m4a": 1122535,
+   "kaynak_ogg_sha256": "7ee7cde9e298dc4924ffcae4746f06af66abf9c17b6286e9a560435319ade760",
+   "kaynak_m4a_sha256": "b0faaf4bd10a8803e85c0e1661b7c40ad84c43031befc127514468ebb849d77c"
+  },
+  "m11_hisar_kusatma": {
+   "sure": 131.26,
+   "ogg": 542479,
+   "m4a": 1086056,
+   "kaynak_ogg_sha256": "b7dc805481e806100454d2323197d41b3151b6fc5ba54c3b69427d62800f19ac",
+   "kaynak_m4a_sha256": "44adfd24da2220b4751af9419a577408d93111f2b59642e56a50643ef49088da"
+  },
+  "m12_kristal_nobeti": {
+   "sure": 133.06,
+   "ogg": 525496,
+   "m4a": 1102100,
+   "kaynak_ogg_sha256": "6bbefbc18eadb7d89327d34623cd06a2d6607f315f545e9b9c90763dd140d4ac",
+   "kaynak_m4a_sha256": "278b5db422919646d24127e0ef31d0608e2870124f538a03e34f2c7a81e481c7"
+  },
+  "m13_hikaye_destan": {
+   "sure": 129.21,
+   "ogg": 551513,
+   "m4a": 1069250,
+   "kaynak_ogg_sha256": "e9abe65f6ed4d281abc0500e488ff35ad30e9896b9a34a4faa7c0d859c400ad9",
+   "kaynak_m4a_sha256": "3d6f85dbce60e2367902654fa66f309fbf376e8dea650295e61955992460a8d6"
+  },
+  "m14_han": {
+   "sure": 129.31,
+   "ogg": 586671,
+   "m4a": 1071288,
+   "kaynak_ogg_sha256": "bfea7272b0d3b72d54961d20a3c3a6cfd607fd39261359b70dd14acc8162f79d",
+   "kaynak_m4a_sha256": "f176112501de685a304e5d5864ee9837837a5201727a7a9a8d21b06327982b1c"
+  },
+  "s01_zafer": {
+   "sure": 9.51,
+   "ogg": 42590,
+   "m4a": 78975,
+   "kaynak_ogg_sha256": "c467bcf57aae8541de610c787c9a1a6a0cdb8c91650a207b4f0da29dfd2a1983",
+   "kaynak_m4a_sha256": "0ddbc8c2f42a1803ee974fea567b50ebd159e94b0cc513b4ff9d1566b88950e4"
+  },
+  "s02_yenilgi": {
+   "sure": 9.51,
+   "ogg": 41388,
+   "m4a": 78951,
+   "kaynak_ogg_sha256": "fa2e198883a361bf28fa9fa6f55afe1a954bd1e06d308e48c5767f40fb0afc5c",
+   "kaynak_m4a_sha256": "e3f318980a31d1558f934292d5f763ffc5e310f35a03b03335269dc244a70a88"
+  },
+  "s03_seviye_atlama": {
+   "sure": 9.51,
+   "ogg": 45570,
+   "m4a": 78691,
+   "kaynak_ogg_sha256": "b56096d876eab4c743691dbfa3387a60588971af82b5db91e103d3567120b111",
+   "kaynak_m4a_sha256": "e4a78361ed4a7260b0a869eefd15696bb8ea9cd405285a993e0393142b326292"
+  },
+  "s04_cagri_borusu": {
+   "sure": 9.01,
+   "ogg": 36550,
+   "m4a": 74744,
+   "kaynak_ogg_sha256": "7fa7fe4559cd9cc3ba66fd83fc43c0ad92de156a79e9cc2c8bdbfa4fb9da34c8",
+   "kaynak_m4a_sha256": "675bde95e7ee51f0d29e24df7faea395e155f8d8cd63f330739cc43c0470e909"
+  }
+ },
+ "amb": {
+  "amb_acik_dunya_kesif": {
+   "sure": 32.01,
+   "ogg": 285923,
+   "m4a": 391536,
+   "ogg_sha256": "18d6b0c51f0e70826e60a70b199e5269b7f34ff33e3335f57d24421e3fc949fd",
+   "m4a_sha256": "44e9529bee912ab119045880222aa5251739ff91c9e55e0bfacaf613dbe1cc16"
+  },
+  "amb_ahir": {
+   "sure": 28.71,
+   "ogg": 362399,
+   "m4a": 354107,
+   "ogg_sha256": "d5fabd972e281955ebc602e8988b72b8706cff1f390ab8e77acbbfe6c1b0035c",
+   "m4a_sha256": "be8833a2b9e38f8a2c14a1248d9ffb10e6cd98994a2fe55dc027e2996b028511"
+  },
+  "amb_balikcilik": {
+   "sure": 32.01,
+   "ogg": 287042,
+   "m4a": 391634,
+   "ogg_sha256": "fd66006711a940c343a1b11744d090df63a131fda9b3876163645c25d41938f6",
+   "m4a_sha256": "ddd4927ac44fb77840a607aea5f65cf830173dcf63850d45246028d1a21aee86"
+  },
+  "amb_elentha_gece": {
+   "sure": 32.01,
+   "ogg": 535492,
+   "m4a": 398131,
+   "ogg_sha256": "3591f79fd59f50fedace3df8e63d4fc15f0dc00e7860dbf2165f829a6aec6ec2",
+   "m4a_sha256": "00b00646f8b82477af52408f1cd94f308b82f7bd64b4e997c351eae374f96e76"
+  },
+  "amb_elentha_gunduz": {
+   "sure": 32.01,
+   "ogg": 279172,
+   "m4a": 392118,
+   "ogg_sha256": "a06783f6e35773642115180d7651f56b544d41eedff48568765d9b4992e5b519",
+   "m4a_sha256": "5e00a68bfaef389fabfdc37415667f3ef12ca8dbd544b38cb9c233a72e3a7dce"
+  },
+  "amb_han": {
+   "sure": 32.01,
+   "ogg": 482069,
+   "m4a": 407945,
+   "ogg_sha256": "6787c10b16f3c47983a13d6c227236aa54d2705d8a9c1a27787557cd8f36e1e6",
+   "m4a_sha256": "e715e2470e4de884179c15ecb7afccab4c8229281057b89ec104a8f5115d0469"
+  },
+  "amb_hava_ruzgar": {
+   "sure": 28.71,
+   "ogg": 256847,
+   "m4a": 351149,
+   "ogg_sha256": "316d6340510938dd9a3d31a0bf8dc16415b504edff92ce10dca7452ca2a2bf9c",
+   "m4a_sha256": "0cbcf78a2dd6bd816b13484be1ec55a6d1d04ef12ac26a083297e8c37474cb2a"
+  },
+  "amb_hava_sis": {
+   "sure": 32.01,
+   "ogg": 295373,
+   "m4a": 391800,
+   "ogg_sha256": "ca0210b72410d66dcf84aa4ea76ae21979762473dc9b8833dc40bf82c107f87d",
+   "m4a_sha256": "de1df7c9e3c1a77d5e181be1c3961d92b0379f4a4b6eed00bae145b9235f7f69"
+  },
+  "amb_hava_yagmur": {
+   "sure": 32.01,
+   "ogg": 300951,
+   "m4a": 392228,
+   "ogg_sha256": "f207983b049457b50f310fcb2a14444124a4cfeedd640ce3e87d73f8a122f91b",
+   "m4a_sha256": "fd467190432e85146066b305086d6dd2f97f32a6b176a70c90ac51d7c97b43f4"
+  },
+  "amb_karaborsa": {
+   "sure": 32.01,
+   "ogg": 300117,
+   "m4a": 391411,
+   "ogg_sha256": "476d8e0dfa59c1f1c866c4d4b88af2c29241e4fcbca0c5c4b50689be9de03c31",
+   "m4a_sha256": "9c425281228557882b8413bdb6b2ea44c4d941f2a2f9fce25e69154dc2bde0cf"
+  },
+  "amb_klan_karargahi": {
+   "sure": 32.01,
+   "ogg": 503036,
+   "m4a": 404253,
+   "ogg_sha256": "4af77f3c05bb28f0d75301e77d5c4d484cb5681da273a7d14e96e164253b02d3",
+   "m4a_sha256": "a7c54241bad3e2e2a4071d84c75e09eb8838a469f1e4752de805299cea4ee344"
+  },
+  "amb_kragmir_gece": {
+   "sure": 32.01,
+   "ogg": 511803,
+   "m4a": 406853,
+   "ogg_sha256": "a6bcbdec11991f808265f55772057ed009a254cbf9540ba120909c70fd5b5c61",
+   "m4a_sha256": "4cfd99d50eb17a82edd767d43b2b35c31f1942b3b50dec24595acc0f7ae680f6"
+  },
+  "amb_kragmir_gunduz": {
+   "sure": 32.01,
+   "ogg": 277988,
+   "m4a": 392275,
+   "ogg_sha256": "6edccb6e0291f2b964b4b162a18aba43bafadaa3c38b4bade44e0f3b220fbde5",
+   "m4a_sha256": "47e14c9dee3825375c5452bb9d7c273d66a645d8f6d6fe1df06d802b47b6c1dd"
+  },
+  "amb_maden": {
+   "sure": 32.01,
+   "ogg": 377862,
+   "m4a": 396535,
+   "ogg_sha256": "6b7cf8ed48a574831159b767de49a5b177b7ce1225c0bd4547096809f19df37d",
+   "m4a_sha256": "bdbacec6507cd8312bebf0ce77dfdd434c0aa46d37d116d9b3ffabb045a31179"
+  },
+  "amb_ors": {
+   "sure": 32.01,
+   "ogg": 517739,
+   "m4a": 402185,
+   "ogg_sha256": "c07fb6ed50d79039936ddcbfb0e70fcd3cdf24c308bcf7a06e336558e1b28aad",
+   "m4a_sha256": "23415ea904ce970e4c868265081ad02350f1804a11d1763f9f34a4245f61d441"
+  },
+  "amb_taht_salonu": {
+   "sure": 25.31,
+   "ogg": 385335,
+   "m4a": 320295,
+   "ogg_sha256": "4f8ad33b353941133c3a4fd9010c8ae66bf2ad8a153b72364b3932b116f069a5",
+   "m4a_sha256": "390700f0c9d1f9b3187bd5bd1607f8f92f3d527d63af6c0a0ebaa64b698b7e7c"
+  },
+  "amb_yemin_pazari": {
+   "sure": 28.61,
+   "ogg": 270270,
+   "m4a": 350033,
+   "ogg_sha256": "d4dc194510b37ae98e4857b182cb3c210b0cf941b3513d64be173a89b0d343d9",
+   "m4a_sha256": "036b425463d6a82f865f72f063b545050872864f9d376d97225cee930dd2a160"
+  },
+  "amb_zindan_zkule": {
+   "sure": 25.31,
+   "ogg": 294413,
+   "m4a": 310592,
+   "ogg_sha256": "16aeb01814e1324eaff13106207d490157bfced058a1622de769afdeed49e192",
+   "m4a_sha256": "e9456f23ed4ef0f1ff8f7e1ae05dc732a6af1a516f7080b1a242d5a9651a365d"
+  },
+  "amb_zindan_zkuyu": {
+   "sure": 32.01,
+   "ogg": 446700,
+   "m4a": 397316,
+   "ogg_sha256": "f8061382863446c84436257efb51a8cb94913969c32f291794a153ad97497d9e",
+   "m4a_sha256": "637d057cc50706cbfb3d6da6c08fad2c408e931fe6ebabd841c902761440fb24"
+  },
+  "amb_zindan_zmuhur": {
+   "sure": 32.01,
+   "ogg": 302618,
+   "m4a": 391252,
+   "ogg_sha256": "5cde67f85212e4b975c671d9ac00db3c5fe759ce3827a002f075473d3ff98372",
+   "m4a_sha256": "fdc15b91913196cbef7a08bba914aca55248f9e93a1d1baba5652f3efbd169fe"
+  },
+  "amb_zindan_zocak": {
+   "sure": 32.01,
+   "ogg": 540276,
+   "m4a": 405738,
+   "ogg_sha256": "7fe3250ae0ef281e30a39d5fd04bc4911d2bbaedcdfff868add7fb6af13f4f8c",
+   "m4a_sha256": "527082e225aef7e7e3ab8d2b0b5b5e224cff46a192a3fde41e274842bfb0e1b2"
+  },
+  "amb_zindan_zyarik": {
+   "sure": 28.71,
+   "ogg": 256318,
+   "m4a": 351331,
+   "ogg_sha256": "5acc04de9b5cf75404aba57410b9bb9c5c0dbc9ee3b987a48def24b413e83e47",
+   "m4a_sha256": "ba6ead2af9c57aab7835d5e14ad58e67dae64bcc774fc38bbdf3620ca0a3ce05"
+  }
+ },
+ "sfx": {
+  "sfx": {
+   "ogg": 623993,
+   "m4a": 736576,
+   "sure": 54.02,
+   "parca": 48
+  }
+ },
+ "npc": {
+  "npc-elentha": {
+   "ogg": 477145,
+   "m4a": 657368,
+   "sure": 56.76,
+   "parca": 18
+  },
+  "npc-kragmir": {
+   "ogg": 387624,
+   "m4a": 530393,
+   "sure": 46.69,
+   "parca": 18
+  }
+ }
+}

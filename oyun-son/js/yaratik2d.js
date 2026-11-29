@@ -2,6 +2,7 @@
 // hem arayüz (ui-core mobImg: Ansiklopedi, VS, rapor, heykel…) buradan okur. Paketler (b2d-*.js) tembel yüklenir.
 const off = (() => { try { return /[?&]b2d=0/.test(location.search) || localStorage.getItem('dd_b2d') === '0'; } catch { return false; } })();
 export const B2D = { on: !off };
+const V51Y = (() => { try { return !(/[?&]v51y=0/.test(location.search) || localStorage.getItem('dd_v51y') === '0'); } catch { return true; } })();
 
 // Yaratık → çizim: [paket, tür, renk çarpanı]. Paketler: 'halk' (oyuncunun halk dosyası; G2 bandikutları), G3 bölgeleri
 // y1 Vahran, y2 Kül Geçidi, y3 Kızıl Bahar, y4 Sisli Çukur, yb ana bosslar (_tasarim/araclar/b2d-g3-gom.py).
@@ -40,6 +41,21 @@ export const YARATIK = {
   // P26 (K3): iki bölge boss'unun yeni çizimi (p26-savas-png.js). Kül Lordu -> Kül Geçidi Dev Golem; Kadim Orman Gölgesi ->
   // Sisli Çukur'un ilk bölge boss'u Mana Avcısı (bölgede orman/ağaç boss'u yok; mavi ışıklı boynuzlu gölge en yakın eşleşme).
   ...Y('p26', 'giant_golem:kul-lordu mana_predator:kadim'),
+  // V51 (29.11): 39 türün ÖZGÜN çizimi (Gemini 35 yaratık + 4 ejder REV2.1; _tasarim/araclar/v51-b2d-gom.py → b2d-o1…o4, ob).
+  // Yukarıdaki geçici ortak eşlemelerin (renk çarpanlı) ÜSTÜNE yazar; ortak anahtarlar (kul-muhafizi, dragon_fire …) diğer türler
+  // için olduğu gibi kalır. Renk çarpanı yok (0xffffff). Kapatma: ?v51y=0 / localStorage dd_v51y='0' (eski geçici eşlemeye döner).
+  ...(V51Y ? {
+    ...Y('o1', 'lycan:lycan loup_garou:loup_garou'),
+    ...Y('o2', 'man_eating_tarantula:man_eating_tarantula'),
+    ...Y('o3', `machairodus:machairodus troll_shaman:troll_shaman troll_witch_doctor:troll_witch_doctor half_troll_warrior:half_troll_warrior
+      troll_captain:troll_captain half_troll_captain:half_troll_captain centaur_sniper:centaur_sniper twin_ape:twin_ape stegodon:stegodon`),
+    ...Y('o4', `specter:specter phantom:phantom shadow:shadow red_ghost:red_ghost wandering_spectre:wandering_spectre shadow_spectre:shadow_spectre
+      mana_spectre:mana_spectre mage_ghost:mage_ghost wandering_knight_ghost:wandering_knight_ghost dark_soldier:dark_soldier black_guard:black_guard
+      doom_soldier:doom_soldier shade_knight:shade_knight shadow_knight:shadow_knight dread_knight:dread_knight doom_knight:doom_knight
+      revenge_knight:revenge_knight death_wizard:death_wizard screamer:screamer lamentation:lamentation death_mare:death_mare dread_mare:dread_mare
+      nightmare:nightmare`),
+    ...Y('ob', 'red_dragon_hatchling:red_dragon_hatchling red_dragon:red_dragon bone_dragon:bone_dragon gold_dragon:gold_dragon'),
+  } : {}),
 };
 export const halkAd = () => document.documentElement.dataset.faction === 'sancak' ? 'sancak' : 'ocak';
 
@@ -53,10 +69,12 @@ let P26P = null;
 export const p26Paket = () => (P26P ||= import('./p26-savas-png.js').then(m => (P26_HAM = m.default)).catch(() => null));
 /** Paket indiyse ham anahtarlar, inmediyse null (eşzamanlı okuma). */
 export let P26_HAM = null;
+const p26Ek = (P, k, o) => { for (const p of ['saldiri', 'vurulma', 'bekleme2', 'saldiri2', 'vurulma2']) if (P[`${k}_${p}`]) o[p] = P[`${k}_${p}`]; return o; };
 // Birim2D'nin poz biçimi: tek kare (bekleme); saldırı/vurulma pozları yoksa Birim2D beklemeyi kullanır, hareket kanvastan gelir.
 const p26Poz = P => ({
-  'kul-lordu': { bekleme: P.boss_kul_lordu, portre: P.boss_kul_lordu_p },
-  kadim: { bekleme: P.boss_kadim, portre: P.boss_kadim_p },
+  // V51 (eksik poz 16): saldırı/vurulma + 2. evre pozları (v51-b2d-gom.py; yoksa Birim2D beklemeyi kullanır)
+  'kul-lordu': p26Ek(P, 'boss_kul_lordu', { boss: 1, bekleme: P.boss_kul_lordu, portre: P.boss_kul_lordu_p }),
+  kadim: p26Ek(P, 'boss_kadim', { boss: 1, bekleme: P.boss_kadim, portre: P.boss_kadim_p }),
   't3-ocak': { bekleme: P.t3_ocak }, 't3-sancak': { bekleme: P.t3_sancak },
 });
 /** G1: yüksek kademe (Sv.45+) görünümünün seviye eşiği ve GERÇEKTEN çizimi olan halk → sınıf → cinsiyet listesi.

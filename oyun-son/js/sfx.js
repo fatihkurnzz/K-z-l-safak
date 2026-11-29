@@ -13,7 +13,8 @@
 // DÖNGÜ: { b, g, rv, fade, beds: sürekli katmanlar (süzgeç: [frekans, Q]; lfo: [hız, oran] kazancı, flfo: [hız, Hz] süzgeci oynatır),
 //   ev: seyrek rastgele sesler [{ s: yama, every: [en az, en çok] sn, g: [..], pan, pj: perde oynaması }],
 //   seq: ezgi { bpm, beats: ölçüdeki vuruş, bar(i) → [{ t: vuruş, L: katmanlar, g }] } }
-import { register, play, stop, hasSound, hasLoop } from './audio.js';
+import { register, play, stop, hasSound, hasLoop, filesOn, DOSYA_UZ } from './audio.js';
+import { SFX as V51_SFX, MUZIK as V51_MUZIK } from './ses-v51-harita.js';
 // V51 F-013 (kullanıcı kararı 29.11: müzik kalitesi düşürülür): Opus 32 kbps (.ogg); Opus çalamayan tarayıcıda 64 kbps MP3 yedeği
 const MUZ = (() => { try { return typeof Audio === 'function' && new Audio().canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3'; } catch { return '.mp3'; } })();
 export const MUSIC_URL = 'audio/kizil-goz' + MUZ; // 22 Kas: tema müziği (şehir, pazar, fragman)
@@ -309,6 +310,12 @@ export const PATCHES = {
   'amb.drip': { b: 'amb', pr: 0, L: [O('sine', [1400, 900], 0.001, 0, 0.03, 0.2), click(0.16, 3500, 0, 0.008)] },
   'amb.chime': { b: 'amb', pr: 0, L: ting(1568, 0.2, 0.9) },
 };
+// V51: yaratık saldırı/vurulma/ölüm ve kahraman ölümü için ayrı adlar (dosyası yoksa en yakın sentez sesle çalar)
+Object.assign(PATCHES, {
+  'mob.attack': { ...PATCHES['swing.axe'] }, 'mob.hit': { ...PATCHES['hit.mace'], g: (PATCHES['hit.mace'].g ?? 1) * 0.6, pr: 0 },
+  'mob.death': { ...PATCHES['bt.death'] }, 'hero.death': { ...PATCHES['bt.death'] },
+  'hero.hit': { ...PATCHES['hit.mace'], g: (PATCHES['hit.mace'].g ?? 1) * 0.5, pr: 0 }, 'bt.buff.golge': { ...PATCHES['bt.buff'] },
+});
 
 // ======================= Döngüler =======================
 const seq = key => ({ bpm: BEDS[key].bpm, beats: BEDS[key].beats, bar: i => bedBar(key, i) });
@@ -362,6 +369,44 @@ export const LOOPS = {
   'mus.battle': { b: 'music', g: 1.15, rv: 0.2, fade: 0.8, seq: seq('mus.battle') },
   'mus.boss': { b: 'music', g: 0.8, rv: 0, fade: 0.8, url: BOSS_URL }, // dosyadan; seq('mus.boss') üreteci artık kullanılmıyor
 };
+// ======================= V51 ses dosyaları: tetikleyici eşlemesi (Opus bağlama, 29.11) =======================
+// Dosyalar audio/v51/ (araç: _tasarim/araclar/v51-ses-hazirla.py). Bir ad dosyaya bağlıysa o dosya çalar; dosya inmemişse,
+// çözülemiyorsa ya da ?v51ses=0 ise aynı adın sentez sesi çalar (yedek). Neon son ses düzeltmesi: aynı kimlikle dosya değişir,
+// eşleme aşağıdaki tablolarda kalır. fg = dosyanın kazancı (sentez yamasının g'si dosyaya uygulanmaz).
+const V = 'audio/v51/', sp = id => (V51_SFX[id] ? `${V}sfx#${V51_SFX[id][0]},${V51_SFX[id][1]}` : null);
+export const V51_SFX_ESLEME = {
+  'hit.sword': 'sfx_savasci_kilic_kesik', 'hit.axe': 'sfx_savasci_agir_darbe', 'hit.mace': 'sfx_savasci_agir_darbe', 'bt.absorb': 'sfx_savasci_kalkan_blok',
+  'bt.taunt': 'sfx_savasci_savas_narasi', 'bt.special': 'sfx_savasci_hucum', 'hit.dagger': 'sfx_suikastci_hancer_kesik', 'bt.crit': 'sfx_suikastci_kritik_sapla',
+  'bt.poison': 'sfx_suikastci_zehir_uygula', 'bt.resist': 'sfx_suikastci_kacinma', 'cast.fire': 'sfx_buyucu_ates_topu', 'cast.ice': 'sfx_buyucu_buz_patlamasi',
+  'cast.bolt': 'sfx_buyucu_yildirim_carp', 'bt.debuff': 'sfx_buyucu_karanlik_lanet', 'bt.shield': 'sfx_buyucu_mana_kalkan', 'cast.arcane': 'sfx_buyucu_buyu_odak',
+  'cast.heal': 'sfx_rahip_sifa_isigi', 'bt.heal': 'sfx_rahip_grup_sifa', 'cast.buff': 'sfx_rahip_kutsama', 'imp.arcane': 'sfx_rahip_kutsal_darbe',
+  'bt.revive': 'sfx_rahip_diriltme', 'bt.cleanse': 'sfx_rahip_temizle', 'mob.attack': 'sfx_yaratik_saldiri', 'mob.hit': 'sfx_yaratik_vurulma',
+  'mob.death': 'sfx_yaratik_olum', 'hero.death': 'sfx_oyuncu_olum_dirilis', 'hero.hit': 'sfx_savasci_zirh_darbe', 'swing.dagger': 'sfx_suikastci_cift_darbe',
+  'bt.buff.golge': 'sfx_suikastci_golge_gizlen', 'bt.boss': 'sfx_boss_kukreme', 'bt.phase': 'sfx_boss_faz_gecisi',
+  'bt.enrage': 'sfx_boss_tehlike_uyari', 'bt.stomp': 'sfx_boss_yer_sarsintisi',
+  'ui.open': 'sfx_ui_menu_ac', 'ui.close': 'sfx_ui_menu_kapa', 'ui.equip': 'sfx_ui_kusanim', 'ui.reward': 'sfx_ui_altin_ganimet', 'rar.1': 'sfx_ui_nadir_dusus',
+  'rar.2': 'sfx_ui_nadir_dusus', 'anvil.tension': 'sfx_ui_ors_gerilim', 'anvil.ok': 'sfx_ui_ors_basari', 'anvil.fail': 'sfx_ui_ors_basarisiz', 'ui.quest': 'sfx_ui_gorev_tamam',
+  'ui.bell': 'sfx_ui_klan_bildirim', 'ui.coins': 'sfx_ui_pazar_islem', 'ui.sale': 'sfx_ui_pazar_islem', 'ui.error': 'sfx_ui_yetersiz_mana',
+};
+// Tetikleyicisi olmayan (oyunda yürüme yok): sfx_ayak_tas|toprak|tahta|su — bağlanmadı, rapora yazıldı.
+export const V51_TEK_MUZIK = { 'bt.victory': 's01_zafer', 'bt.defeat': 's02_yenilgi', 'ui.levelup': 's03_seviye_atlama', 'ui.horn': 's04_cagri_borusu', 'id.siege': 's04_cagri_borusu' };
+const FG = { ui: 0.55, battle: 0.75, amb: 0.7, music: 0.9 };
+for (const [n, id] of Object.entries(V51_SFX_ESLEME)) { const f = sp(id); if (f && PATCHES[n]) PATCHES[n] = { ...PATCHES[n], file: f, fg: FG[PATCHES[n].b] ?? 0.7 }; }
+for (const [n, id] of Object.entries(V51_TEK_MUZIK)) if (V51_MUZIK[id] && PATCHES[n]) PATCHES[n] = { ...PATCHES[n], file: `${V}muzik/${id}`, fg: 0.8 };
+// Ortam döngüleri: dosya gelince sentez katmanları söner (dikişsiz AudioBuffer döngüsü)
+export const V51_AMB_ESLEME = {
+  'amb.sancak.day': 'amb_elentha_gunduz', 'amb.sancak.night': 'amb_elentha_gece', 'amb.ocak.day': 'amb_kragmir_gunduz', 'amb.ocak.night': 'amb_kragmir_gece',
+  'amb.wx.rain': 'amb_hava_yagmur', 'amb.wx.wind': 'amb_hava_ruzgar', 'amb.wx.fog': 'amb_hava_sis', 'amb.market': 'amb_yemin_pazari', 'amb.battle': 'amb_acik_dunya_kesif',
+  'amb.icm.han': 'amb_han', 'amb.icm.ahir': 'amb_ahir', 'amb.icm.ors': 'amb_ors', 'amb.icm.maden': 'amb_maden', 'amb.icm.klan': 'amb_klan_karargahi',
+  'amb.icm.taht': 'amb_taht_salonu', 'amb.icm.karaborsa': 'amb_karaborsa', 'amb.icm.balik': 'amb_balikcilik',
+  'amb.z.zkuyu': 'amb_zindan_zkuyu', 'amb.z.zyarik': 'amb_zindan_zyarik', 'amb.z.zmuhur': 'amb_zindan_zmuhur', 'amb.z.zkule': 'amb_zindan_zkule', 'amb.z.zocak': 'amb_zindan_zocak',
+};
+// Yeni iç mekânların sentez yedeği (dosya inene kadar): en yakın mevcut ortam
+LOOPS['amb.icm.taht'] = { ...LOOPS['amb.icm.klan'] }; LOOPS['amb.icm.karaborsa'] = { ...LOOPS['amb.z.zmuhur'] }; LOOPS['amb.icm.balik'] = { ...LOOPS['amb.wx.rain'], g: 0.5 };
+for (const [n, id] of Object.entries(V51_AMB_ESLEME)) if (LOOPS[n]) LOOPS[n] = { ...LOOPS[n], file: `${V}amb/${id}`, fg: 1 };
+// 18 müzik: akışla çalar (HTMLAudioElement, Range); Opus 32 kbps .ogg, çalamayan cihazda AAC 64 kbps .m4a (sıra DOSYA_UZ)
+const muzUrls = id => (DOSYA_UZ.length ? DOSYA_UZ : ['.ogg', '.m4a']).map(x => `${V}muzik/${id}${x}`);
+for (const id of Object.keys(V51_MUZIK)) if (/^m\d/.test(id)) { const u = muzUrls(id); LOOPS[`mus.v51.${id}`] = { b: 'music', g: 0.93, rv: 0, fade: 2.5, url: u[0], urls: u }; } // g: eski tema (−12,5 LUFS × 0,62) ile aynı algılanan düzey (yeni −16 LUFS)
 register({ patches: PATCHES, loops: LOOPS });
 // P28 yuk-2: müzik önden indirilmez; çalınacağı an audio.js akışla (HTMLAudioElement, Range) çalar, yalnız o parça iner.
 
@@ -476,17 +521,34 @@ export function actionSounds(type, r, payload) {
 const Z = z => (typeof z === 'string' && Object.hasOwn(REG_LOOPS_Z, z) ? `amb.z.${z}` : 'amb.battle'); // P33: zindan zemini → kendi ortamı
 const REG_LOOPS_Z = { zkuyu: 1, zyarik: 1, zmuhur: 1, zkule: 1, zocak: 1 };
 // Yer → çalacak döngüler. place: 'loading' | 'title' | 'hub' | 'battle' | 'boss' | 'result' | 'none'
-export function sceneLoops({ place, faction, phase, weather, tur, zemin } = {}) {
+// V51 müzik seçimi (dosyalar açıksa): yer, halk, savaş kipi ve bölge → parça. Kipler ui-battle.js / ui-nobet.js startBattle args.mode.
+export const V51_MOD_MUZIK = { arena: 'm09_pvp_arena', live: 'm09_pvp_arena', feud: 'm09_pvp_arena', duel: 'm09_pvp_arena', pk: 'm09_pvp_arena',
+  banner: 'm10_sancak_anit', anit: 'm10_sancak_anit', siege: 'm11_hisar_kusatma', nobet: 'm12_kristal_nobeti', baskin: 'm08_dunya_baskini', clanboss: 'm08_dunya_baskini',
+  destan: 'm13_hikaye_destan', yemin: 'm13_hikaye_destan', worm: 'm13_hikaye_destan', depth: 'm06_zindan', rift: 'm06_zindan', seal: 'm06_zindan', kule: 'm06_zindan',
+  well: 'm03_acik_dunya_kesif', akin: 'm03_acik_dunya_kesif' };
+export function v51Muzik({ place, faction, phase, tur, zemin, mod, bolge } = {}) {
+  if (!filesOn()) return null;
+  const f = faction === 'sancak' ? 'sancak' : 'ocak', night = phase === 'night' || phase === 'dusk';
+  switch (place) {
+    case 'hub': case 'carsi': return f === 'sancak' ? 'm01_elentha_baskent' : 'm02_kragmir_baskent';
+    case 'icm': return tur === 'han' ? 'm14_han' : f === 'sancak' ? 'm01_elentha_baskent' : 'm02_kragmir_baskent';
+    case 'boss': return mod && V51_MOD_MUZIK[mod] && !['depth', 'rift', 'kule', 'well', 'akin'].includes(mod) ? V51_MOD_MUZIK[mod] : 'm07_boss';
+    case 'battle': return V51_MOD_MUZIK[mod] || (zemin ? 'm06_zindan' : bolge >= 4 || night ? 'm04_acik_dunya_karanlik' : 'm05_pve_farm');
+    default: return null;
+  }
+}
+export function sceneLoops({ place, faction, phase, weather, tur, zemin, mod, bolge } = {}) {
   const f = faction === 'sancak' ? 'sancak' : 'ocak', night = phase === 'night' || phase === 'dusk', wx = ['rain', 'wind', 'fog'].includes(weather) ? [`amb.wx.${weather}`] : [];
+  const m51 = v51Muzik({ place, faction, phase, tur, zemin, mod, bolge }), M = old => (m51 ? `mus.v51.${m51}` : old);
   switch (place) {
     case 'loading': return ['mus.intro'];
     case 'title': return ['amb.title'];
     case 'fragman': return ['mus.fragman'];
-    case 'hub': return [`amb.${f}.${night ? 'night' : 'day'}`, 'amb.portal', ...wx, 'mus.tema'];
-    case 'carsi': return ['amb.market', ...wx, 'mus.tema'];
-    case 'icm': return [`amb.icm.${tur}`, 'mus.tema']; // P33: iç mekân (han|ahir|ors|maden|klan; tek müzik: tema sürer) // Yemin Pazarı: kalabalık uğultusu, tezgâh sesleri; ezgi oyuncunun ırkınınki
-    case 'battle': return [Z(zemin), ...wx, 'mus.battle'];
-    case 'boss': return [Z(zemin), ...wx, 'mus.boss'];
+    case 'hub': return [`amb.${f}.${night ? 'night' : 'day'}`, 'amb.portal', ...wx, M('mus.tema')];
+    case 'carsi': return ['amb.market', ...wx, M('mus.tema')];
+    case 'icm': return [`amb.icm.${tur}`, M('mus.tema')]; // P33: iç mekân (han|ahir|ors|maden|klan; tek müzik: tema sürer) // Yemin Pazarı: kalabalık uğultusu, tezgâh sesleri; ezgi oyuncunun ırkınınki
+    case 'battle': return [Z(zemin), ...wx, M('mus.battle')];
+    case 'boss': return [Z(zemin), ...wx, M('mus.boss')];
     case 'result': return [Z(zemin), ...wx];
     default: return [];
   }
@@ -501,18 +563,22 @@ export const SFX = {
   // Sahneye konan birim: animasyon çağrıları (savurma, ok, büyü…) sesini kendisi çalar
   actor(a) {
     const c = a?.char; if (!c) return;
-    c.sfxPan = panOf(a);
+    c.sfxPan = panOf(a); c.sfxMob = !!a.unit?.mob && !a.unit?.cls; // V51: yaratık saldırısı kendi sesiyle (silah savurma yerine)
     for (const m of MOTIONS) {
       const f = c[m];
       if (typeof f !== 'function' || f.sfx) continue;
-      const w = function (...args) { const ns = motionSounds(m, SFX.ctx); for (let i = 0; i < ns.length; i++) say(ns[i], this.sfxPan, i * 0.22); return f.apply(this, args); };
+      const w = function (...args) { const ns = this.sfxMob && (m === 'swing' || m === 'shoot') ? ['mob.attack'] : motionSounds(m, SFX.ctx); for (let i = 0; i < ns.length; i++) say(ns[i], this.sfxPan, i * 0.22); return f.apply(this, args); };
       w.sfx = true; c[m] = w;
     }
   },
   // Yetenek başlar: bağlam (silah türü, element) kurulur; özel yeteneklerde kısa yükseliş
   skill(ev, unit, S, speed = 1) { this.speed = speed; this.ctx = skillCtx(S, unit); if (this.ctx.special) say('bt.special'); },
   // Etki uygulanır (hasar, şifa, durum…): a = hedef aktör
-  fx(f, a) { const ns = fxSounds(f, this.ctx), pan = a?.char?.sfxPan ?? 0; for (let i = 0; i < ns.length; i++) say(ns[i], pan, ns[i] === 'bt.death' ? 0.12 : 0); },
+  fx(f, a) {
+    const ns = fxSounds(f, this.ctx), pan = a?.char?.sfxPan ?? 0, mob = !!a?.char?.sfxMob, hero = !!a?.unit?.cls;
+    for (let i = 0; i < ns.length; i++) { let n = ns[i]; if (n === 'bt.death') n = mob ? 'mob.death' : hero ? 'hero.death' : n; else if (n === 'bt.buff' && this.ctx.wt === 'dagger') n = 'bt.buff.golge'; say(n, pan, n.endsWith('.death') ? 0.12 : 0); }
+    if (f?.k === 'dmg' && !(f.abs >= f.amt) && !f.killed) { if (mob) say('mob.hit', pan, 0.05, 0.8); else if (hero && !this.ctx.mag) say('hero.hit', pan, 0.05, 0.7); } // V51: yaratığın vurulma / kahramanın zırh sesi isabetin üstüne
+  },
   // Olay akışı: dalga (boss girişi), tur başı (zehir/yanık, sersemleme, öfke)
   event(ev, battle, speed = 1) {
     this.speed = speed;

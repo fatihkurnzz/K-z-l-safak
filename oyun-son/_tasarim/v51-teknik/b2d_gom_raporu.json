@@ -1,0 +1,1129 @@
+{
+ "paketler": {
+  "o1": {
+   "dosya": "js/b2d-o1.js",
+   "bayt": 170201,
+   "sha256": "533e3c59852f3b556ad3a2706c7e37d4a722973ba6e0a75f6b4e6ec757493117",
+   "turler": [
+    "loup_garou",
+    "lycan"
+   ]
+  },
+  "o2": {
+   "dosya": "js/b2d-o2.js",
+   "bayt": 87198,
+   "sha256": "cfe657d599e7b6fc62ade2e3c98a94a3fd6145680fd1ea2d180fe76e831cd2af",
+   "turler": [
+    "man_eating_tarantula"
+   ]
+  },
+  "o3": {
+   "dosya": "js/b2d-o3.js",
+   "bayt": 815818,
+   "sha256": "d98c83010e8bdcefdd4d74c187463c54491a39594d5cfbd8cfc72afe1b46549b",
+   "turler": [
+    "centaur_sniper",
+    "half_troll_captain",
+    "half_troll_warrior",
+    "machairodus",
+    "stegodon",
+    "troll_captain",
+    "troll_shaman",
+    "troll_witch_doctor",
+    "twin_ape"
+   ]
+  },
+  "o4": {
+   "dosya": "js/b2d-o4.js",
+   "bayt": 2301223,
+   "sha256": "e8145a5997f56f43ea2e1714f3d92da1a9cc2fd29c6620700022535df3804a69",
+   "turler": [
+    "black_guard",
+    "dark_soldier",
+    "death_mare",
+    "death_wizard",
+    "doom_knight",
+    "doom_soldier",
+    "dread_knight",
+    "dread_mare",
+    "lamentation",
+    "mage_ghost",
+    "mana_spectre",
+    "nightmare",
+    "phantom",
+    "red_ghost",
+    "revenge_knight",
+    "screamer",
+    "shade_knight",
+    "shadow",
+    "shadow_knight",
+    "shadow_spectre",
+    "specter",
+    "wandering_knight_ghost",
+    "wandering_spectre"
+   ]
+  },
+  "ob": {
+   "dosya": "js/b2d-ob.js",
+   "bayt": 1173504,
+   "sha256": "591d3610169099bd692ee2c449ab1f8bbf7e09502ce329fd8c879f07bac99c12",
+   "turler": [
+    "bone_dragon",
+    "gold_dragon",
+    "red_dragon",
+    "red_dragon_hatchling"
+   ]
+  }
+ },
+ "duzeltmeler": [
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_p",
+   "eski_sha256": "962b6b543336c13dd60b3d7f4c04c7fbf6c6798d3aad79f233e44c5eca57d6d8",
+   "yeni_sha256": "31bfe0783c5897df1286d7d5fa7521afe2e0ce608c9e3c7f47f3fb5d756b7367",
+   "kaynak_sha256": "1c57e6c15a2fe10a6cbbf8df05a2050a38d051a959286db294e807278bdbda81",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_p",
+   "eski_sha256": "1d4447ef1115965406319267e3db4b96945608faec943f03a6875ae00057fbac",
+   "yeni_sha256": "8bb3f18b7f8365cc281ca384a5b4904593cbaddf5e4fe28325300d7484409403",
+   "kaynak_sha256": "5651c5551e4c7d0d921a8ee57270a74158a3167af65dea555c648ff98d6e69f4",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "werewolf_lycan_loup_garou",
+   "js": "js/b2d-y1.js",
+   "alan": "kurtadam.portre",
+   "eski_sha256": "ab8bef0d2b97a0977b86e1ed3490935751a4f174681b76a16c3a264680ceb73d",
+   "yeni_sha256": "018bed9c8b027deeee563fe38b48ce21948a51dd1a3d8bb2916646f78f25e2e2",
+   "kaynak_sha256": "c0690ef6ddb72c414d19419366b40307c9812a310273346b94c672d2d5b89e6a",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "tree_ghost_king",
+   "js": "js/b2d-y2.js",
+   "alan": "agac-hayaleti-krali.portre",
+   "eski_sha256": "1e5e8756de283ceb7b81afff4ad827eeea51f7bc682eb587a88af705243d935d",
+   "yeni_sha256": "ec5f19b5d447a94cf4fb2e43229fd10d516660f303d94b787ca3aede13db7a29",
+   "kaynak_sha256": "cdce4935bdbce459d21e7781255266d57521b7b0d9aadbc9b6965620215311c4",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "lizardman_captain",
+   "js": "js/b2d-y2.js",
+   "alan": "kertenkele-yuzbasi.portre",
+   "eski_sha256": "2117247ae0cff28a7da311082bac7910e9c55a91cf11e17758009c0db8d41aed",
+   "yeni_sha256": "5dbb3a2b7045edfa4fca77696014b93b7b3c8146e6d865390fd636346f403477",
+   "kaynak_sha256": "5bfedf8fe6cc4c147a2840fa397ba8694108d7f47e8cec0e66d00c261e24964d",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "harpy_queen",
+   "js": "js/b2d-y3.js",
+   "alan": "harpi-kralicesi.portre",
+   "eski_sha256": "0111988ceab46b0ff820c6678ae3fb392fa9ad262e3bc01aa9aab1039a95144c",
+   "yeni_sha256": "92004696c83c59f7c0a6ffac7c1d1a9149cf1df2dea02d27590b39749dd6fa55",
+   "kaynak_sha256": "4f5435afc1894ca798f8a50d0d7602c8c48868fe355c8dcdce24a28c0145e7a1",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "manticore",
+   "js": "js/b2d-y3.js",
+   "alan": "mantikor.portre",
+   "eski_sha256": "0a928cf2d766a83377b7b26b8defde67b24546573911a31c99d24a63982bbe29",
+   "yeni_sha256": "44188fdb67ba7b97bac022ff0e14f8528c9cb34fa8c7fc76506bf352ae95c393",
+   "kaynak_sha256": "6234cd934148375e6880a4fb38a7a6b199a75a83d835f1c8090a2e60b14c866e",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "meganthereon",
+   "js": "js/b2d-y3.js",
+   "alan": "megantereon.portre",
+   "eski_sha256": "7a671f748f3703b90f0001d7daa8e902071d2cd000a30b3632e68c01b453c0f1",
+   "yeni_sha256": "1c777e73eb4e578df86b2fe42d2fe49e77bfb88fbd6b253c251e702c070295cc",
+   "kaynak_sha256": "4c01e8af7bfd8a0d1fe3b8bf7372bd4935d33ea43ab1fb7d42c671d9b883ca9b",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "centaur_captain",
+   "js": "js/b2d-y3.js",
+   "alan": "sentor-yuzbasi.portre",
+   "eski_sha256": "997eaeed0f0859640b17088280940761cecdbf59ddea82af3520a675632d8270",
+   "yeni_sha256": "44478035624e3d7521d997096a320df753e4434d58f4e89fb6bca3293514b081",
+   "kaynak_sha256": "82eba5b7ac3463138fce3259b0a2b2d5bebc12dac9de0616fa0146552c699cf3",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "troll_king",
+   "js": "js/b2d-y3.js",
+   "alan": "trol-krali.portre",
+   "eski_sha256": "0022bc3b610a9b7e86e278716f08564c718e722ae15add1010eb3d1dfb0a023d",
+   "yeni_sha256": "13c0bfcbfd4d2878ede6a660d92ebca9590cdd2f6d901b838ed1a7c405ad412d",
+   "kaynak_sha256": "51d74f4efb1540da90b3aae439a01c5a136f9a9e79cb06a5a36d0ab284f6382c",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "bozdag",
+   "js": "js/b2d-y4.js",
+   "alan": "adsiz.portre",
+   "eski_sha256": "e3eda0aed6142b03517a8686a9a0939e20f1e2a8543d2dbed656ce7bfedd571c",
+   "yeni_sha256": "8adb6d8ec6e112e3b6a69fb14c566ae2e7ff6d2fdf4badedaed01fc25f219488",
+   "kaynak_sha256": "2f8d88ee485e4b7978da7beeb7f91ece96772f6d149301f75ef39b250d38577f",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "lich",
+   "js": "js/b2d-y4.js",
+   "alan": "lic.portre",
+   "eski_sha256": "87dd10f3ff3d87fe6d19b67247e141908a6bec2a7117151c81803ed5bc5fa746",
+   "yeni_sha256": "de1ce29780bde754d177dfd4026e37cfb23e3a669aa2454642f4ef90f17463a8",
+   "kaynak_sha256": "341ca162fe11957b682342c26193054763d740899fee5414a70500867c24ce59",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "erlik",
+   "js": "js/b2d-y4.js",
+   "alan": "maresal-marven.portre",
+   "eski_sha256": "806686ec738b82e0d51c36f4c4ab12d3d406894f6372708d50a83d0e17cd1082",
+   "yeni_sha256": "79482191ebe764ce3e71372654c860e18b25a9e5d87d9f140726dda4054617d0",
+   "kaynak_sha256": "44b995d70323709799876495b1571bfc2c5a5f1d0ce3cbddbfb0d6af723aa6d2",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "death_knight",
+   "js": "js/b2d-y4.js",
+   "alan": "olum-sovalyesi.portre",
+   "eski_sha256": "5e20a1053a3aaab1fbde7091ad0ea7ad5bb64b1c6f0e8b41452cb84b430be705",
+   "yeni_sha256": "8e7fa8c9abdc68230e3a08c80a1df91faecf412256997e0991a0bb30fb45198e",
+   "kaynak_sha256": "02b0a871c5a767a557d9753b2b3b6643dc780185f29a72d0d182f7bb1d6a27b5",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "devsolucan",
+   "js": "js/b2d-yb.js",
+   "alan": "dev-solucan.portre",
+   "eski_sha256": "8887bafd112a1d7f3adeca1a00a173f35d061245bae377ff6ddb58e2d0a707e3",
+   "yeni_sha256": "8216d2e702a9c8930782b705fabaf5be3262ff9faeb30f6a3048025e156e7a3f",
+   "kaynak_sha256": "118f68f7740992f9d5034afa5f3ee4d64af27184cfea925dfc2661f5121af9bb",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "kristalbekci",
+   "js": "js/b2d-yb.js",
+   "alan": "kristal-muhafizi.portre",
+   "eski_sha256": "c0432c6533130dcc7fb41719d242400cd0ef790e65b934ede8dfb33aea496162",
+   "yeni_sha256": "6da636366365ad07a8bd256fd63d2739e2e26bc3d138eb9eac14fc9f0e49a134",
+   "kaynak_sha256": "b3bda0d1d87c3cf110c2db1b92ffc390643d1ecba8f1c1cff2271f1d2028fcfa",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "karaduman",
+   "js": "js/b2d-yb.js",
+   "alan": "kul-agasi-karadun.portre",
+   "eski_sha256": "9daa76dec793f49eb79b4bc8f78598cfd9da712bbbec85e6acae0bb5c50f2557",
+   "yeni_sha256": "7adec37d31d526a477977859cb04b2df8ab642928a5cbfe51a6e64ff826f9cc0",
+   "kaynak_sha256": "fea45180bb593049a6f429a7c663fe34acec09979e3acbbbfd479d720fd1ce0e",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "hatali_alfa_18",
+   "oyun_id": "lavyurek",
+   "js": "js/b2d-yb.js",
+   "alan": "lav-yurek.portre",
+   "eski_sha256": "58aa9982545965043c7f90ea7754c9ac6445b5443698c2871d815c1f252a3f22",
+   "yeni_sha256": "b2195c192d58594b453a0344a9e66c456c0c999c460897bb6ddf0cdb5bc0b013",
+   "kaynak_sha256": "2f00b39a40974da3cc137197488991ca8569b15d9b9f502925e75481f8ad736b",
+   "boyut": [
+    128,
+    128
+   ]
+  },
+  {
+   "kategori": "kenar_kirpma_5",
+   "oyun_id": "sancak/buyucu-erkek",
+   "js": "js/b2d-sancak.js",
+   "alan": "buyucu-erkek.saldiri-vurus",
+   "eski_sha256": "9ca5a2aca6ffa7e172ff80a7322a28859071cd6747ec4544545ef755c9d80e81",
+   "yeni_sha256": "18712e2ec98818fdd2f37017e3fd2b784c9f8dd7c4c542c3bcd203b8becf29b6",
+   "kaynak_sha256": "753bc20a17945af6f444472d74d0f8d380341979ba6b3b1e254efbdcd9d46cb3",
+   "boyut": [
+    384,
+    512
+   ]
+  },
+  {
+   "kategori": "kenar_kirpma_5",
+   "oyun_id": "sancak/suikastci-erkek",
+   "js": "js/b2d-sancak.js",
+   "alan": "suikastci-erkek.saldiri-vurus",
+   "eski_sha256": "e59671e2cd7e1b72ea15b2fc7c59dd8a62e988a8478961ecc7964af757519008",
+   "yeni_sha256": "dc61b251251e46cd9f6b13644a9e639bc2a3b0f2e72de400e96ba1ccbf330296",
+   "kaynak_sha256": "026e081549e3b6530d128c03a84e7e9f8d703aec73a81a07ffa2954e649c8bae",
+   "boyut": [
+    384,
+    512
+   ]
+  },
+  {
+   "kategori": "kenar_kirpma_5",
+   "oyun_id": "sancak/suikastci-kadin",
+   "js": "js/b2d-sancak.js",
+   "alan": "suikastci-kadin.saldiri-vurus",
+   "eski_sha256": "f80f8851ff119bb601734aa11744ae6d8e0f95cb2e580fe1d1ca1247a3b3c8e5",
+   "yeni_sha256": "a541a3a849bcc80cb0a35ec00b2eaf74d225a55f08952af296838cb48264b021",
+   "kaynak_sha256": "4954b94a7f05dca3b279c364c05613e7d4d33f41af9bf173a4cdb953f181df00",
+   "boyut": [
+    384,
+    512
+   ]
+  },
+  {
+   "kategori": "kenar_kirpma_5",
+   "oyun_id": "lizardman_captain",
+   "js": "js/b2d-y2.js",
+   "alan": "kertenkele-yuzbasi.saldiri",
+   "eski_sha256": "f521fd6519aa003f982b8e9e9c823301e8f41900ae392125182b96684505a6f3",
+   "yeni_sha256": "970152de49c3f3b98f8d1f5a134ffb00ebd218e58515208f31ae4f6f2f52048d",
+   "kaynak_sha256": "6a0ac60c2d8869b25d8fb59d5195a7b82b4ddca9d2a9803353b9fe885acf8bd7",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "kenar_kirpma_5",
+   "oyun_id": "lizardman_captain",
+   "js": "js/b2d-y2.js",
+   "alan": "kertenkele-yuzbasi.saldiri2",
+   "eski_sha256": "8e0423ededb468277dc188f2f0b45cbae76f47ea7cd86d9f153f45d8efde9f80",
+   "yeni_sha256": "3948ff02cd6b5842d8a31382496ad867475269d9277aa5af660f3c16e82cee90",
+   "kaynak_sha256": "91c4ed3617b32298a3802d2dc91a41df08b6b5d9e702f9d481c06077ded99006",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_saldiri",
+   "eski_sha256": null,
+   "yeni_sha256": "91a701826c3e5144c97fec060307b39b7d10677da1e6f6783a2efd35e4e99530",
+   "kaynak_sha256": "5da350622adcdab422e600ab41c4a9b06d105a1bdf02ffde4715489f080364e7",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_vurulma",
+   "eski_sha256": null,
+   "yeni_sha256": "c238845411546169ba5fa071959d28abf6bc711e66831ca66445bdea63d09cd5",
+   "kaynak_sha256": "8e4f2b206921925cce121a79a189bb3c5bab6cab08e046d7df78aca9ae6f7f47",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_bekleme2",
+   "eski_sha256": null,
+   "yeni_sha256": "682314032a5b0407dc460f12b47a1461602b88087eb13642e25de38648ed2145",
+   "kaynak_sha256": "d412205e2ed488426aec52df91ffedbe8362696aa858924db2f12b0cb6f7b175",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_saldiri2",
+   "eski_sha256": null,
+   "yeni_sha256": "95d281a5a186134e8e28ab57bf1865af44ad87695c55e29e2dab9a7ce62f807a",
+   "kaynak_sha256": "591d64e32f214e3fe25d6c098670e17f297a1c5510fd27a78a6f67fef82dc15f",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "giant_golem",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kul_lordu_vurulma2",
+   "eski_sha256": null,
+   "yeni_sha256": "11473939f88a8544a4a5bdd3bd910b4a5bc31d355a2a57aeab60bfc31dbff342",
+   "kaynak_sha256": "991a3c02aa0da0d8e13f2037f47ebb118b0b3032538e661ddc45cf31bf4e31e2",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_saldiri",
+   "eski_sha256": null,
+   "yeni_sha256": "d458291f3646df898380342475fabb81cf9382acf2a59212dc6df1eabecc3310",
+   "kaynak_sha256": "4fca631bbe178b80b0958d7c604f313e2f548cb21cc1f48817bdd7d4d05e4533",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_vurulma",
+   "eski_sha256": null,
+   "yeni_sha256": "0bceb1f58f2e2f34285695033ba9dcb949ac03d2b7b0007e5f157c812d7a6b91",
+   "kaynak_sha256": "674ce0b1c9a941806860f3ba115067f2d6c5cf338d1737afa0a73ebb292e615f",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_bekleme2",
+   "eski_sha256": null,
+   "yeni_sha256": "969efbfb88aec3764b2a01058ef6acb4b6167653fcbb0fea5fe7ec9630a9ff12",
+   "kaynak_sha256": "862b29b47177d64758b15ec893a3cc8399aaa776712fe740a3ffe106f3e8f11f",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_saldiri2",
+   "eski_sha256": null,
+   "yeni_sha256": "0e2be5f7eb8776bab934f008a970c5130ecf6f24661269f2ff43dfd747d61811",
+   "kaynak_sha256": "c39e06fdd4c124111d794bcc1b7a237d1b1d62dce676349198bd0806114bfde5",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "mana_predator",
+   "js": "js/p26-savas-png.js",
+   "alan": "boss_kadim_vurulma2",
+   "eski_sha256": null,
+   "yeni_sha256": "1dad18ce34fa34b487b3ff8e6acdc6b0ec8cdead6d85e4523a8d22733e5f7117",
+   "kaynak_sha256": "e3d2d983607df3148e5f3cc6cb5631d0e3ca2dee4574fab0b7e08feb340b1012",
+   "boyut": [
+    448,
+    448
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "lamia",
+   "js": "js/b2d-y4.js",
+   "alan": "lamia.saldiri",
+   "eski_sha256": null,
+   "yeni_sha256": "4a093ca95c59445610f5deda1dfdbe769c60d0b2020be7def153f287434b8675",
+   "kaynak_sha256": "28dafe134df7a1442e5660bfdd99b16298cac672b817430166d4ef3838a7007c",
+   "boyut": [
+    384,
+    384
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "lamia",
+   "js": "js/b2d-y4.js",
+   "alan": "lamia.vurulma",
+   "eski_sha256": null,
+   "yeni_sha256": "d3b292facc0335ee7dd7a3490a3ebf10393489f3f39552ba5090e6b2b857a816",
+   "kaynak_sha256": "0012435a4b1e59920cdd83323c3dec464b3570076d4a3bcb2716582f48f508bc",
+   "boyut": [
+    384,
+    384
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "snake_queen",
+   "js": "js/b2d-y4.js",
+   "alan": "snake_queen.saldiri",
+   "eski_sha256": null,
+   "yeni_sha256": "83254eb9046c2b79654866ac75cb5132a55ffab17411eda6641743343fe9f664",
+   "kaynak_sha256": "74fdf9cfe9dd8c92f37f24030d5f5c76273f9f129242072c1ddc17c2bde0e9d3",
+   "boyut": [
+    384,
+    384
+   ]
+  },
+  {
+   "kategori": "eksik_poz_16",
+   "oyun_id": "snake_queen",
+   "js": "js/b2d-y4.js",
+   "alan": "snake_queen.vurulma",
+   "eski_sha256": null,
+   "yeni_sha256": "4476af4ca5863c226aaee5931b2ced826ffae1f15c6faa7df482f2b1ab39320d",
+   "kaynak_sha256": "edb9ae71b4e842f33a37b50533c7e98398a987ef9957a451318cb377e1f11e1e",
+   "boyut": [
+    384,
+    384
+   ]
+  }
+ ],
+ "zemin": [
+  {
+   "dosya": "lycan/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "lycan/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "lycan/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "loup_garou/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "loup_garou/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "loup_garou/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "man_eating_tarantula/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "man_eating_tarantula/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "man_eating_tarantula/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "machairodus/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "machairodus/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "machairodus/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_shaman/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_shaman/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_shaman/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_witch_doctor/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_witch_doctor/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_witch_doctor/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_warrior/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_warrior/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_warrior/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_captain/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_captain/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "troll_captain/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_captain/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_captain/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "half_troll_captain/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "centaur_sniper/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "centaur_sniper/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "centaur_sniper/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "twin_ape/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "twin_ape/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "twin_ape/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "stegodon/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "stegodon/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "stegodon/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "specter/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "specter/saldiri",
+   "kaydirma_px": -5
+  },
+  {
+   "dosya": "specter/vurulma",
+   "kaydirma_px": -5
+  },
+  {
+   "dosya": "phantom/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "phantom/saldiri",
+   "kaydirma_px": -2
+  },
+  {
+   "dosya": "phantom/vurulma",
+   "kaydirma_px": -5
+  },
+  {
+   "dosya": "shadow/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "red_ghost/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "red_ghost/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "red_ghost/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_spectre/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_spectre/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_spectre/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_spectre/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_spectre/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_spectre/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mana_spectre/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mana_spectre/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mana_spectre/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mage_ghost/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mage_ghost/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "mage_ghost/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_knight_ghost/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_knight_ghost/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "wandering_knight_ghost/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dark_soldier/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dark_soldier/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dark_soldier/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "black_guard/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "black_guard/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "black_guard/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_soldier/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_soldier/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_soldier/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shade_knight/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shade_knight/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shade_knight/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_knight/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_knight/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "shadow_knight/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_knight/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_knight/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_knight/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_knight/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_knight/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "doom_knight/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "revenge_knight/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "revenge_knight/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "revenge_knight/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_wizard/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_wizard/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_wizard/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "screamer/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "screamer/saldiri",
+   "kaydirma_px": -5
+  },
+  {
+   "dosya": "screamer/vurulma",
+   "kaydirma_px": -5
+  },
+  {
+   "dosya": "lamentation/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "lamentation/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "lamentation/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_mare/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_mare/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "death_mare/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_mare/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_mare/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "dread_mare/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "nightmare/bekleme",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "nightmare/saldiri",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "nightmare/vurulma",
+   "kaydirma_px": -6
+  },
+  {
+   "dosya": "red_dragon_hatchling/bekleme",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "red_dragon_hatchling/bekleme2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "red_dragon_hatchling/saldiri",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "red_dragon_hatchling/saldiri2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "red_dragon_hatchling/vurulma",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "red_dragon_hatchling/vurulma2",
+   "kaydirma_px": -2
+  },
+  {
+   "dosya": "red_dragon/bekleme",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "red_dragon/bekleme2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "red_dragon/saldiri",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "red_dragon/saldiri2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "red_dragon/vurulma",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "red_dragon/vurulma2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "bone_dragon/bekleme",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "bone_dragon/bekleme2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "bone_dragon/saldiri",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "bone_dragon/saldiri2",
+   "kaydirma_px": -3
+  },
+  {
+   "dosya": "bone_dragon/vurulma",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "bone_dragon/vurulma2",
+   "kaydirma_px": -2
+  },
+  {
+   "dosya": "gold_dragon/bekleme",
+   "kaydirma_px": 2
+  },
+  {
+   "dosya": "gold_dragon/bekleme2",
+   "kaydirma_px": 2
+  },
+  {
+   "dosya": "gold_dragon/saldiri",
+   "kaydirma_px": -8
+  },
+  {
+   "dosya": "gold_dragon/saldiri2",
+   "kaydirma_px": -2
+  },
+  {
+   "dosya": "gold_dragon/vurulma",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "gold_dragon/vurulma2",
+   "kaydirma_px": -1
+  },
+  {
+   "dosya": "kertenkele-yuzbasi/saldiri",
+   "kaydirma_px": -7
+  },
+  {
+   "dosya": "kertenkele-yuzbasi/saldiri2",
+   "kaydirma_px": -7
+  },
+  {
+   "dosya": "kul-lordu/saldiri",
+   "kaydirma_px": 1
+  },
+  {
+   "dosya": "kul-lordu/vurulma",
+   "kaydirma_px": 1
+  },
+  {
+   "dosya": "kul-lordu/bekleme2",
+   "kaydirma_px": -9
+  },
+  {
+   "dosya": "kul-lordu/saldiri2",
+   "kaydirma_px": -1
+  },
+  {
+   "dosya": "kul-lordu/vurulma2",
+   "kaydirma_px": -1
+  },
+  {
+   "dosya": "kadim/bekleme2",
+   "kaydirma_px": -1
+  },
+  {
+   "dosya": "kadim/saldiri2",
+   "kaydirma_px": -1
+  },
+  {
+   "dosya": "kadim/vurulma2",
+   "kaydirma_px": -1
+  }
+ ],
+ "atlanan": [
+  {
+   "dosya": "eksik_poz_16/dragon_lightning__saldiri.webp",
+   "neden": "tuketici_yok: gold_dragon REV2.1 özgün pozlarını kullanıyor (öncelik REV2.1)"
+  },
+  {
+   "dosya": "eksik_poz_16/dragon_lightning__vurulma.webp",
+   "neden": "tuketici_yok: gold_dragon REV2.1 özgün pozlarını kullanıyor (öncelik REV2.1)"
+  }
+ ]
+}

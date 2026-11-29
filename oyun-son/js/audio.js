@@ -210,6 +210,83 @@ function makeVoice(g, P, vi, t0, dest, o) {
   v.free = () => { try { vg.disconnect(); if (tail !== vg) tail.disconnect(); send?.disconnect(); } catch { } };
   return v;
 }
+// ---------- V51 ses dosyaları (ortam döngüleri, tek seferlik sesler, NPC replikleri) ----------
+// Biçim: Opus çalabilen tarayıcıda .ogg, değilse .m4a (AAC; iOS). Biri çözülemezse öbürü denenir; ikisi de olmazsa sentez ses kalır.
+// Kapatma: ?v51ses=0 ya da localStorage dd_v51ses='0' (bütün sesler eski sentez/eski müziğe döner).
+export const DOSYA_UZ = (() => { try { if (typeof Audio !== 'function') return []; const a = new Audio(), r = []; if (a.canPlayType('audio/ogg; codecs=opus')) r.push('.ogg'); if (a.canPlayType('audio/mp4; codecs="mp4a.40.2"')) r.push('.m4a'); return r.length ? r : ['.ogg', '.m4a']; } catch { return []; } })();
+const V51_ON = (() => { try { return !(/[?&]v51ses=0/.test(globalThis.location?.search || '') || globalThis.localStorage?.getItem('dd_v51ses') === '0'); } catch { return true; } })();
+export const filesOn = () => V51_ON && DOSYA_UZ.length > 0;
+// Tek dosya içindeki parça: "taban#bas,sure" (sn). Önbellek anahtarı tabandır; parça çalınırken kesilir.
+const parca = f => { const i = f.indexOf('#'); if (i < 0) return [f, 0, 0]; const [b, d] = f.slice(i + 1).split(',').map(Number); return [f.slice(0, i), b || 0, d || 0]; };
+const BUF = new Map(), BAD = new Set(); // taban → { buf, p, at, boy }
+const BUF_SINIR = 64e6; // çözülmüş PCM (bayt): aşınca en uzun süre kullanılmayan atılır (ortam döngüsü ~12 MB)
+let fetchFn = (...a) => globalThis.fetch(...a);
+export const fileStats = () => ({ uz: DOSYA_UZ, on: filesOn(), n: BUF.size, bayt: [...BUF.values()].reduce((t, e) => t + e.boy, 0), hazir: [...BUF].filter(([, e]) => e.buf).map(([k, e]) => k + (e.uz || '')), bozuk: [...BAD] });
+export function fileBuf(f) { const e = BUF.get(parca(f)[0]); if (e?.buf) { e.at = clockMs(); return e.buf; } return null; }
+export function loadFile(f) {
+  const base = parca(f)[0];
+  if (!filesOn() || !ac || BAD.has(base)) return Promise.resolve(null);
+  let e = BUF.get(base); if (e) return e.p;
+  e = { buf: null, at: clockMs(), boy: 0, uz: '' }; BUF.set(base, e);
+  e.p = (async () => {
+    for (const x of DOSYA_UZ) {
+      try {
+        const r = await fetchFn(base + x); if (!r.ok) continue;
+        const ab = await r.arrayBuffer();
+        const b = await new Promise((ok, no) => { let q; try { q = ac.decodeAudioData(ab, ok, no); } catch (err) { no(err); } q?.catch?.(no); });
+        e.buf = b; e.boy = b.length * b.numberOfChannels * 4; e.uz = x; sinirla(base); return b;
+      } catch { /* sıradaki biçim */ }
+    }
+    BUF.delete(base); BAD.add(base); return null;
+  })();
+  return e.p;
+}
+function sinirla(yeni) {
+  let top = 0; for (const e of BUF.values()) top += e.boy;
+  const L = [...BUF].filter(([k, e]) => e.buf && k !== yeni).sort((a, b) => a[1].at - b[1].at);
+  while (top > BUF_SINIR && L.length) { const [k, e] = L.shift(); top -= e.boy; BUF.delete(k); }
+}
+function makeFileVoice(g, P, buf, t0, dest, o) {
+  const ctx = g.ctx, [, bas, sure] = parca(P.file), vg = ctx.createGain(), src = ctx.createBufferSource(), rate = o.pitch || 1;
+  src.buffer = buf; src.playbackRate.value = rate;
+  vg.gain.value = (P.fg ?? 0.8) * (o.gain ?? 1);
+  let tail = vg, send = null;
+  src.connect(vg);
+  if (o.pan && ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = Math.max(-1, Math.min(1, o.pan)); vg.connect(tail); }
+  tail.connect(dest.dry);
+  const rv = P.rv ?? 0;
+  if (rv > 0 && dest.wet) { send = ctx.createGain(); send.gain.value = rv; tail.connect(send); send.connect(dest.wet); }
+  const d = (sure || buf.duration - bas) / rate;
+  if (sure) src.start(t0, bas, sure); else src.start(t0, bas);
+  const v = { bus: P.b, prio: P.pr ?? 1, end: t0 + d + 0.05 + (rv > 0 ? 0.6 : 0), vg, srcs: [src], name: '', dosya: true };
+  v.free = () => { try { src.disconnect(); vg.disconnect(); if (tail !== vg) tail.disconnect(); send?.disconnect(); } catch { } };
+  return v;
+}
+// Döngünün dosya katmanı: dikişsiz (loop=true). Varsa sentez katmanları (sg) aynı sürede söner, seyrek olaylar durur.
+function dosyaDongu(g, st, buf, t, fade) {
+  const ctx = g.ctx, src = ctx.createBufferSource(), fg = ctx.createGain();
+  src.buffer = buf; src.loop = true;
+  fg.gain.setValueAtTime(0, t); fg.gain.linearRampToValueAtTime(st.P.fg ?? 1, t + fade);
+  src.connect(fg); fg.connect(st.lg);
+  src.start(t, (g.rand() * buf.duration * 0.5) % Math.max(0.1, buf.duration)); // aynı ortam her girişte aynı noktadan başlamasın
+  st.nodes.push(src); st.dosya = true; st.evNext = [];
+  try { st.sg.gain.setValueAtTime(st.sg.gain.value, t); st.sg.gain.linearRampToValueAtTime(0, t + fade); } catch { }
+}
+// NPC repliği gibi TEKİL sesler: aynı kümeden yeni ses gelince önceki susar. Dosya inmemişse inince çalar (en çok bekle ms).
+const TEKIL = new Map();
+export async function playFile(f, { bus = 'ui', gain = 1, tekil = '', bekle = 2500, metin = '' } = {}) {
+  if (!filesOn() || !ac) return null;
+  const tok = {}; if (tekil) { const eski = TEKIL.get(tekil); if (eski?.v && G) killVoice(G, eski.v, 0.15); TEKIL.set(tekil, tok); }
+  const t0 = clockMs(); let b = fileBuf(f); if (!b) b = await loadFile(f);
+  if (!b || (tekil && TEKIL.get(tekil) !== tok) || clockMs() - t0 > bekle || !live() || S.mute[bus]) return null;
+  if (playHook) try { playHook('dosya:' + f, metin); } catch { }
+  const v = makeFileVoice(G, { file: f, b: bus, fg: 1, pr: 2 }, b, ac.currentTime + 0.01, G.bus[bus], { gain });
+  v.name = 'dosya:' + parca(f)[0]; tok.v = v; freeList.push(v); stats.played++;
+  return v;
+}
+export function stopFile(tekil, fade = 0.15) { const e = TEKIL.get(tekil); if (e?.v && G) killVoice(G, e.v, fade); TEKIL.delete(tekil); }
+// Arka planda önden indir (tek seferlik seslerin tek dosyası gibi küçük olanlar): bağlam açıldıktan sonra çağrılır
+export function preloadFiles(list) { if (!filesOn() || !ac) return; for (const f of list) loadFile(f); }
 function killVoice(g, v, fade = 0.03) {
   const t = g.ctx.currentTime;
   try { v.vg.gain.cancelScheduledValues(t); v.vg.gain.setTargetAtTime(0, t, fade / 3); for (const s of v.srcs) s.stop(t + fade + 0.05); } catch { }
@@ -235,6 +312,8 @@ export function configure(o = {}) {
   if ('AudioContext' in o) AC = o.AudioContext;
   if (o.gate) gate = new Gate(o.gate);
   if ('clock' in o) clockMs = o.clock || wallMs;
+  if (o.fetch) fetchFn = o.fetch;
+  if (o.reset) { BUF.clear(); BAD.clear(); TEKIL.clear(); }
 }
 const wallMs = () => (globalThis.performance?.now ? performance.now() : Date.now());
 let clockMs = wallMs;
@@ -313,7 +392,10 @@ export function play(name, opts) {
   reap(now);
   let v = null;
   try {
-    v = makeVoice(G, P, o.v ?? pickVariant(name, P.n ?? 3), now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k });
+    const fb = P.file && filesOn() ? fileBuf(P.file) : null; // V51: kayıtlı ses dosyası inmişse o çalar; inmediyse sentez çalar, dosya iner
+    if (P.file && !fb) loadFile(P.file);
+    v = fb ? makeFileVoice(G, P, fb, now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k })
+      : makeVoice(G, P, o.v ?? pickVariant(name, P.n ?? 3), now + 0.004 + (o.delay || 0), G.bus[P.b], k === 1 ? o : { ...o, gain: (o.gain ?? 1) * k });
     v.name = name;
     const r = gate.admit(v, now);
     if (!r.ok) { killVoice(G, v, 0.001); v.free(); stats.dropped++; stats.ms += clockMs() - t0; return null; }
@@ -348,8 +430,11 @@ function startLoop(g, name, t, o = NO_OPTS) {
   const P = REG.loops[name], ctx = g.ctx, lg = ctx.createGain(), wet = ctx.createGain(), nodes = [];
   lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime((P.g ?? 1) * (o.gain ?? 1), t + (P.fade ?? 1.5));
   lg.connect(g.bus[P.b].dry); wet.gain.value = P.rv ?? 0; lg.connect(wet); wet.connect(g.bus[P.b].wet);
+  // V51: ortam dosyası (dikişsiz döngü, AudioBuffer). Önbellekteyse sentez hiç kurulmaz; değilse sentez çalar, dosya inince 1,5 sn'de geçilir.
+  const fb = P.file && filesOn() ? fileBuf(P.file) : null;
+  const sg = ctx.createGain(); sg.connect(lg);
   // Sürekli katmanlar: döngüsel gürültü ya da osilatör → süzgeç → kazanç; yavaş salınımlar (lfo) kazancı ve süzgeci oynatır
-  for (const L of P.beds || []) {
+  for (const L of fb ? [] : P.beds || []) {
     let src, node;
     if (L.o) { src = ctx.createOscillator(); src.type = WAVE[L.o] || 'sine'; src.frequency.value = L.f; if (L.det) src.detune.value = L.det; }
     else { src = ctx.createBufferSource(); src.buffer = noiseBuf(g, L.n); src.loop = true; }
@@ -362,11 +447,13 @@ function startLoop(g, name, t, o = NO_OPTS) {
     const gn = ctx.createGain(); gn.gain.value = L.g ?? 0.2;
     if (L.lfo) { const lf = ctx.createOscillator(), lgn = ctx.createGain(); lf.frequency.value = L.lfo[0]; lgn.gain.value = (L.g ?? 0.2) * L.lfo[1]; lf.connect(lgn); lgn.connect(gn.gain); lf.start(t); nodes.push(lf); }
     node.connect(gn);
-    if (L.pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = L.pan; gn.connect(pn); pn.connect(lg); } else gn.connect(lg);
+    if (L.pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = L.pan; gn.connect(pn); pn.connect(sg); } else gn.connect(sg);
     if (L.o) src.start(t); else src.start(t, (L.g ?? 0.2) * 3.1 % 1.9);
     nodes.push(src);
   }
-  const st = { name, P, lg, wet, nodes, dest: { dry: lg, wet: null }, evNext: (P.ev || []).map(e => t + e.every[0] * (0.3 + g.rand())), seq: null, dying: 0 };
+  const st = { name, P, lg, wet, sg, nodes, dest: { dry: sg, wet: null }, evNext: (fb ? [] : P.ev || []).map(e => t + e.every[0] * (0.3 + g.rand())), seq: null, dying: 0, dosya: false };
+  if (fb) dosyaDongu(g, st, fb, t, 0.05);
+  else if (P.file && filesOn()) loadFile(P.file).then(b => { if (b && loops.get(name) === st && !st.dying && ac) dosyaDongu(g, st, b, ac.currentTime + 0.02, 1.5); });
   if (P.seq) st.seq = { t0: t + (P.seq.lead ?? 0.3), bar: -1, notes: null, ni: 0, barDur: P.seq.beats * 60 / P.seq.bpm };
   // Dosyadan çalan müzik (P28 yuk-2): dosya bütünüyle indirilip çözülmez; HTMLAudioElement akışla (Range istekleri) çalar,
   // createMediaElementSource ile döngünün kazancına (lg → veri yolu → ana çıkış, sıkıştırıcı) bağlanır. Yalnız o an çalan parça iner.
@@ -374,7 +461,7 @@ function startLoop(g, name, t, o = NO_OPTS) {
     // Aynı parça sönmekte olan döngüdeyse (yer değişince baştan başlatma) öğe devralınır: dosya ikinci kez inmez
     const d = [...dead].find(x => x.media?.url === P.url);
     if (d) { const m = d.media; d.media = null; try { m.src.disconnect(); m.src.connect(lg); m.el.currentTime = 0; m.el.play()?.catch?.(() => { }); st.media = m; } catch { mediaRelease(m); } }
-    else st.media = mediaPlay(ctx, P.url, lg);
+    else st.media = mediaPlay(ctx, P.url, lg, P.urls);
   }
   return st;
 }
@@ -408,9 +495,11 @@ function mediaRelease(m) {
   try { m.src?.disconnect(); } catch { }
   try { m.el.pause(); m.el.removeAttribute('src'); m.el.load(); } catch { }
 }
-function mediaPlay(ctx, url, lg) {
+function mediaPlay(ctx, url, lg, urls) {
   const m = mediaSlot(url); if (!m) return null;
   clearTimeout(m.tm); m.busy = 'play';
+  // V51: biçim yedeği. Öğe ilk adresi çözemezse (ör. Opus'u çalamayan iOS) aynı parçanın sıradaki biçimine geçer.
+  m.el.onerror = () => { const L = m.busy === 'play' && urls ? urls : null, i = L ? L.indexOf(m.url) : -1; if (i >= 0 && i + 1 < L.length) { m.url = L[i + 1]; m.el.src = m.url; m.el.play()?.catch?.(() => { }); } };
   try {
     if (m.url !== url) { m.url = url; m.el.src = url; }
     m.el.loop = true;

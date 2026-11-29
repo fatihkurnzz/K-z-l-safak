@@ -214,7 +214,7 @@ ACT.liveFind = async () => { const r = await run('live.find'); if (!r) return; c
 // ---------- Savaşı başlat ve sonucu göster ----------
 // 2x/3x hız yalnız PvE ve tek oyunculu savaşta (kullanıcı 19 Kas): oyuncuya karşı modlarda kapalı (ortak savaş combat.js'te coop ile kapanır)
 const FAST_OFF = new Set(['arena', 'live', 'banner', 'siege', 'feud', 'duel', 'pk', 'anit']);
-export async function startBattle(args, auto = false) { savasOnYukle();
+export async function startBattle(args, auto = false) { savasOnYukle(); globalThis.DD_SAVAS_BOLGE = args?.stage ? parseInt(args.stage, 10) || 0 : 0; // V51: bölge → savaş müziği (yalnız ses)
   const r = await run('battle.start', args);
   if (!r) return;
   const b = r.battle;
