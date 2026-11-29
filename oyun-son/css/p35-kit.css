@@ -1,0 +1,47 @@
+/* ===== V51 P35: onaylı v2 UI parça kiti (28 RGBA → img/p35/*.webp, 26 kullanılıyor) =====
+   Kaynak: V50_REFERANSLAR/P35_FINAL/01_OPUS_UI_PARCA_PAKETI_V2_28RGBA (SHA-256 teslim manifestiyle doğrulandı).
+   Yöntem: kabuğun mevcut değişkenleri (kul-demir.css --u-*) yeni parçalara bağlanır; yerleşim, eylemler ve veri değişmez.
+   Oyunda 3 derece var (Standart / Nadir / Eşsiz): kitteki Yeşil ve Destansı yuvalar kullanılmaz.
+   Kapatma: ?p35=0 ya da localStorage dd_p35='0' (html.p35 sınıfı sahne.js'te). !important kullanılmaz. */
+html.p35[data-faction="sancak"] {
+  --u-pb: url(../img/p35/elentha_panel_frame_9slice.webp);
+  --u-b1n: url(../img/p35/btn_elentha_primary.webp); --u-b1p: url(../img/p35/btn_elentha_primary_pressed.webp);
+  --u-xn: url(../img/p35/btn_close_elentha.webp); --u-xps: url(../img/p35/btn_close_elentha.webp);
+  --u-tvs: url(../img/p35/tab_elentha_active.webp); --u-ths: url(../img/p35/tab_elentha_active.webp);
+  --p35-rib: url(../img/p35/elentha_header_ribbon.webp); --p35-dia: url(../img/p35/hud_diamond_elentha.webp);
+  --p35-pb-slice: 72;
+}
+html.p35[data-faction="ocak"] {
+  --u-pb: url(../img/p35/kragmir_panel_frame_9slice.webp);
+  --u-b1n: url(../img/p35/btn_kragmir_primary.webp); --u-b1p: url(../img/p35/btn_kragmir_primary_pressed.webp);
+  --u-xn: url(../img/p35/btn_close_kragmir.webp); --u-xps: url(../img/p35/btn_close_kragmir.webp);
+  --u-tvs: url(../img/p35/tab_kragmir_active.webp); --u-ths: url(../img/p35/tab_kragmir_active.webp);
+  --p35-rib: url(../img/p35/kragmir_header_ribbon.webp); --p35-dia: url(../img/p35/hud_diamond_kragmir.webp);
+  --p35-pb-slice: 64;
+}
+html.p35[data-faction] {
+  --u-b1x: url(../img/p35/btn_disabled.webp);
+  --u-b2n: url(../img/p35/btn_neutral_secondary.webp); --u-b2p: url(../img/p35/btn_neutral_secondary.webp); --u-b2x: url(../img/p35/btn_disabled.webp);
+  --u-tv: url(../img/p35/tab_inactive.webp); --u-th: url(../img/p35/tab_inactive.webp);
+  --u-se: url(../img/p35/slot_base_empty.webp); --u-ses: url(../img/p35/slot_base_empty.webp);
+  --u-s0: url(../img/p35/slot_rarity_standart.webp); --u-s0s: url(../img/p35/slot_rarity_standart.webp);
+  --u-s1: url(../img/p35/slot_rarity_nadir.webp); --u-s1s: url(../img/p35/slot_rarity_nadir.webp);
+  --u-s2: url(../img/p35/slot_rarity_essiz.webp); --u-s2s: url(../img/p35/slot_rarity_essiz.webp);
+  --p35-cta: url(../img/p35/btn_gold_cta.webp); --p35-buy: url(../img/p35/btn_emerald_buy.webp);
+  --p35-pill: url(../img/p35/hud_nameplate_pill.webp); --p35-bar: url(../img/p35/hud_bar_frame.webp); --p35-top: url(../img/p35/hud_topbar_bg.webp);
+}
+/* Pencere çerçevesi: Elentha parçasının köşesi 72 px (Kragmir 64) */
+html.p35[data-faction] .frame { border-image-slice: var(--p35-pb-slice); }
+/* Satın alma düğmeleri (premBuy, shopBuy, marketBuy, klBuy): zümrüt kit parçası */
+html.p35[data-faction] :is(#win, #modal) .btn:is([data-a="premBuy"], [data-a="shopBuy"], [data-a="marketBuy"], [data-a="klBuy"]):not(:disabled)::before { border-image-source: var(--p35-buy); }
+/* Seçili yuva: kitte ayrı seçili parça yok → halk vurgu rengiyle ışıma (yerleşim kaymaz) */
+html.p35[data-faction] :is(.ivc.sel, .ds.sel, .kx-slot.sel) .ico::before { filter: drop-shadow(0 0 3px var(--u-tsel)) brightness(1.15); }
+/* P24 ortak kabuğu (p24-ekranlar.css, --k-*): aynı değişkenler P35 parçalarına bağlanır. Dilimler P24 kurallarında
+   var(--k-*-sl, eski) olarak okunur (varsayılan P24 değeri aynı kaldı). Başlık şeridi (--k-title) P24'te kalır: P35 şeridinin
+   ortasındaki arma 9 dilimde uzayıp bozulacağı için şerit bu yöntemle bağlanmaz. */
+html.p35[data-faction="sancak"] { --k-frame: url(../img/p35/elentha_panel_frame_9slice.webp); --k-frame-sl: 72; --k-close: url(../img/p35/btn_close_elentha.webp);
+  --k-btn1: url(../img/p35/btn_elentha_primary.webp); --k-tab-on: url(../img/p35/tab_elentha_active.webp); }
+html.p35[data-faction="ocak"] { --k-frame: url(../img/p35/kragmir_panel_frame_9slice.webp); --k-frame-sl: 64; --k-close: url(../img/p35/btn_close_kragmir.webp);
+  --k-btn1: url(../img/p35/btn_kragmir_primary.webp); --k-tab-on: url(../img/p35/tab_kragmir_active.webp); }
+html.p35[data-faction] { --k-btn2: url(../img/p35/btn_neutral_secondary.webp); --k-btn-ok: var(--k-btn1); --k-btn-sl: 18 32; /* onay = halk birincil (referans: ONAYLA); zümrüt yalnız satın alma */
+  --k-tab-off: url(../img/p35/tab_inactive.webp); --k-tab-sl: 14 24; --k-pill: url(../img/p35/hud_nameplate_pill.webp); }

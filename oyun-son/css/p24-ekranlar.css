@@ -17,7 +17,7 @@ html.k24 body:has(#win:not([hidden]), #modal:not([hidden])) #chatbar { visibilit
 
 /* -- Pencere kabuğu (#win) -- */
 html.k24[data-faction] #win .frame {
-  border: 18px solid transparent !important; border-image: var(--k-frame) 42 fill / 18px stretch !important;
+  border: 18px solid transparent !important; border-image: var(--k-frame) var(--k-frame-sl, 42) fill / 18px stretch !important;
   background: none !important; border-radius: 0 !important; box-shadow: 0 14px 44px #000c !important; padding: 0 !important;
 }
 /* Başlık şeridi: uçları sivri kalsın diye yalnız yan dilimler (80px) sabit, orta uzar */
@@ -36,10 +36,10 @@ html.k24[data-faction] #win .frame > header > .x:not(.bk) {
 html.k24[data-faction] #win .frame > header > .x:not(.bk):active { filter: brightness(1.25); }
 /* Dikey sekmeler (sol) */
 html.k24[data-faction] #win nav.tabs button {
-  background: none !important; border: 8px solid transparent !important; border-image: var(--k-tab-off) 40 fill / 8px stretch !important;
+  background: none !important; border: 8px solid transparent !important; border-image: var(--k-tab-off) var(--k-tab-sl, 40) fill / 8px stretch !important;
   border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; color: #d9cdb8 !important; padding: 2px 3px !important; overflow-wrap: normal; hyphens: none;
 }
-html.k24[data-faction] #win nav.tabs button.on { border-image: var(--k-tab-on) 40 fill / 8px stretch !important; color: #fff6e0 !important; filter: drop-shadow(0 0 5px #ffb04766); }
+html.k24[data-faction] #win nav.tabs button.on { border-image: var(--k-tab-on) var(--k-tab-sl, 40) fill / 8px stretch !important; color: #fff6e0 !important; filter: drop-shadow(0 0 5px #ffb04766); }
 html.k24[data-faction] #win nav.tabs button::before, html.k24[data-faction] #win nav.tabs button::after { opacity: 0; }
 html.k24[data-faction] #win nav.tabs button:disabled { filter: grayscale(.7) brightness(.8); }
 
@@ -57,7 +57,7 @@ html.k24[data-faction] #win .wres .ri, html.k24 .p24band .ri { width: 15px; heig
 
 /* -- Düğmeler (#win ve #modal; savaş sonuç kutusu hariç): .btn=ikincil, .btn.red=birincil, .btn.green=onay -- */
 html.k24[data-faction] :is(#win, #modal .box:not([class*="bres"])) .btn, html.k24[data-faction] .k-btn2 {
-  background: none !important; border: 14px solid transparent !important; border-image: var(--k-btn2) 40 fill / 14px stretch !important;
+  background: none !important; border: 14px solid transparent !important; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 14px stretch !important;
   border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; color: #f3e8d2 !important; text-shadow: 0 1px 2px #000;
   font-family: Cinzel, Georgia, serif; font-weight: 800; text-align: center; padding: 0 6px !important; min-height: 34px;
 }
@@ -77,7 +77,7 @@ html.k24[data-faction] .k-title { background: none; border: 0 solid transparent;
 
 /* -- Modal kutusu (#modal .box; başlıklı olanlar; savaş sonucu .bres hariç) -- */
 html.k24[data-faction] #modal .box:not([class*="bres"]):has(> h2) {
-  border: 18px solid transparent !important; border-image: var(--k-frame) 42 fill / 18px stretch !important; background: none !important;
+  border: 18px solid transparent !important; border-image: var(--k-frame) var(--k-frame-sl, 42) fill / 18px stretch !important; background: none !important;
   border-radius: 0 !important; box-shadow: 0 14px 44px #000c !important; padding: 0 !important;
 }
 html.k24[data-faction] #modal .box:not([class*="bres"]):has(> h2) > h2 {
@@ -170,7 +170,7 @@ html.k24[data-faction] #win .pz-head .chip.rw { background: var(--k-pill) center
 /* süzgeç/sekme çubukları: kit sekmesi (aktif/pasif) */
 html.k24[data-faction] #win .sub.pz-sub { gap: 4px; }
 html.k24[data-faction] #win .sub.pz-sub > button {
-  background: none !important; border: 11px solid transparent !important; border-image: var(--k-tab-off) 40 fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
+  background: none !important; border: 11px solid transparent !important; border-image: var(--k-tab-off) var(--k-tab-sl, 40) fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   color: #d9c9a6 !important; font-family: Cinzel, Georgia, serif; font-weight: 800; min-height: 28px; padding: 0 8px !important; text-shadow: 0 1px 2px #000;
 }
 html.k24[data-faction] #win .sub.pz-sub > button.on { border-image-source: var(--k-tab-on) !important; color: #fff3d0 !important; }
@@ -202,7 +202,7 @@ html.k24[data-faction] #win .kb-off { left: auto; right: -30px; top: 10px; trans
 html.k24[data-faction] #win .kb-card { overflow: hidden; margin: 0; padding: 4px 4px 2px !important; gap: 2px; }
 html.k24[data-faction] #win .kb-card::before { display: none; }
 html.k24[data-faction] #win .kb-buy {
-  background: none !important; border: 11px solid transparent !important; border-image: var(--k-btn1) 40 fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
+  background: none !important; border: 11px solid transparent !important; border-image: var(--k-btn1) var(--k-btn-sl, 40) fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   color: #fff6e0 !important; font-family: Cinzel, Georgia, serif; font-weight: 800; text-transform: uppercase; min-width: 0; padding: 0 12px !important; text-shadow: 0 1px 2px #000;
 }
 
@@ -379,17 +379,17 @@ html.k24[data-faction] #win[data-scr="karakter"] .kx-slot.sel { filter: drop-sha
 html.k24[data-faction] #win[data-scr="karakter"] .kx-ftabs button { min-height: 22px; }
 html.k24[data-faction] #win[data-scr="karakter"] .kx-grid .ivg { grid-template-columns: repeat(5, 1fr) !important; }
 html.k24[data-faction] #win[data-scr="karakter"] .kx-reset, html.k24[data-faction] #win[data-scr="karakter"] .kx-bulk {
-  background: none !important; border: 11px solid transparent !important; border-image: var(--k-btn2) 40 fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
+  background: none !important; border: 11px solid transparent !important; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 11px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   color: #f3e8d2 !important; text-shadow: 0 1px 2px #000; padding: 0 4px !important; min-height: 28px; justify-content: center;
 }
 /* Yetenek (tam genişlik; sınıf sekmeleri sayfanın solunda) */
 html.k24[data-faction] #win[data-scr="karakter"] .yt { grid-template-columns: clamp(104px, 14vw, 180px) minmax(0, 1fr) clamp(190px, 26vw, 310px); gap: 8px; }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-btn.go {
-  background: none !important; border: 14px solid transparent !important; border-image: var(--k-btn-ok) 40 fill / 14px stretch !important; border-radius: 0 !important; box-shadow: none !important;
+  background: none !important; border: 14px solid transparent !important; border-image: var(--k-btn-ok) var(--k-btn-sl, 40) fill / 14px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   color: #f4fff2 !important; text-transform: uppercase; letter-spacing: .3px; padding: 0 !important; min-height: 34px; text-shadow: 0 1px 2px #000;
 }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-btn:not(.go), html.k24[data-faction] #win[data-scr="karakter"] .yt-bb {
-  background: none !important; border: 12px solid transparent !important; border-image: var(--k-btn2) 40 fill / 12px stretch !important; border-radius: 0 !important; box-shadow: none !important;
+  background: none !important; border: 12px solid transparent !important; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 12px stretch !important; border-radius: 0 !important; box-shadow: none !important;
   color: #f3e8d2 !important; text-shadow: 0 1px 2px #000; padding: 0 4px !important; min-height: 30px; justify-content: center;
 }
 html.k24[data-faction] #win[data-scr="karakter"] .yt-btn:not(.go) { text-transform: uppercase; }
@@ -548,7 +548,7 @@ html.sehir2[data-sehir2] #game #chatbar .cb-msgs > :last-child { position: relat
 
 /* -- Menü (p23Drawer): 2x5 = 10 metalik kart, sunucu rozeti başlıkta; Ayarlar/Tam ekran/Karakter/Çıkış alt satırda -- */
 html.k24.p23[data-faction][data-faction][data-faction] #modal .box.p23m {
-  width: min(640px, 94vw); overflow: visible; border: 18px solid transparent !important; border-image: var(--k-frame) 42 fill / 18px stretch !important; background: none !important; box-shadow: 0 14px 44px #000c !important; border-radius: 0 !important; }
+  width: min(640px, 94vw); overflow: visible; border: 18px solid transparent !important; border-image: var(--k-frame) var(--k-frame-sl, 42) fill / 18px stretch !important; background: none !important; box-shadow: 0 14px 44px #000c !important; border-radius: 0 !important; }
 html.k24.p23[data-faction] #modal .box.p23m .p23m-hd { height: auto; min-height: 30px; padding: 0 44px 2px 4px; background: none; border: 0; justify-content: flex-start; gap: 10px; }
 html.k24.p23[data-faction] #modal .box.p23m .p23m-hd h2 { min-width: 110px; box-sizing: border-box; padding: 4px 4px !important; border: 0 solid transparent !important; border-width: 0 26px !important; border-image: var(--k-title) 0 80 fill / 0 26px stretch !important; text-align: center; font: 700 16px/24px Cinzel, Georgia, serif !important; letter-spacing: .06em; color: #ffe2a8 !important; text-shadow: 0 1px 2px #000 !important; }
 html.k24.p23[data-faction] #modal .box.p23m .p23m-srv { height: 24px; border: 0 solid transparent; border-width: 0 14px; border-image: var(--k-pill) 0 60 fill / 0 14px stretch; background: none; padding: 0 10px 0 8px; color: #e9e1d3; }
@@ -561,19 +561,19 @@ html.k24.p23 .mc-t b { font: 700 clamp(11px, 3.1vh, 14px)/1.1 Cinzel, Georgia, s
 html.k24.p23 .mc-t small { font: 400 clamp(9px, 2.6vh, 11px)/1.15 Inter, sans-serif; color: #c9bba4; }
 html.k24.p23 .mc-dot { right: 14px; top: 50%; margin-top: -4px; }
 html.k24.p23 .p23m-ft { padding: 2px 2px 2px; gap: 6px; }
-html.k24.p23[data-faction] .p23m-alt { height: clamp(28px, 8.5vh, 36px); border: 9px solid transparent; border-image: var(--k-btn2) 40 fill / 9px stretch; background: none; border-radius: 0; font: 700 clamp(10px, 2.9vh, 12px)/1 Inter, sans-serif; color: #f3e6c8; gap: 5px; }
+html.k24.p23[data-faction] .p23m-alt { height: clamp(28px, 8.5vh, 36px); border: 9px solid transparent; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 9px stretch; background: none; border-radius: 0; font: 700 clamp(10px, 2.9vh, 12px)/1 Inter, sans-serif; color: #f3e6c8; gap: 5px; }
 html.k24.p23 .p23m-alt i { width: 14px; height: 14px; }
 
 /* -- Oyuncu profili (p23Profile): metal çerçeve, k-card bilgi/stat kutuları, ince kesikli test araçları -- */
 html.k24.p23[data-faction][data-faction][data-faction] #modal .box.p23p {
-  border: 18px solid transparent !important; border-image: var(--k-frame) 42 fill / 18px stretch !important; background: none !important; box-shadow: 0 14px 44px #000c !important; border-radius: 0 !important; width: min(760px, 95vw); padding: 2px 6px 4px; gap: 7px; max-height: calc(100vh - 12px); }
+  border: 18px solid transparent !important; border-image: var(--k-frame) var(--k-frame-sl, 42) fill / 18px stretch !important; background: none !important; box-shadow: 0 14px 44px #000c !important; border-radius: 0 !important; width: min(760px, 95vw); padding: 2px 6px 4px; gap: 7px; max-height: calc(100vh - 12px); }
 html.k24.p23[data-faction][data-faction] #modal .box.p23p > .x { right: -8px !important; top: -12px !important; width: 30px !important; height: 30px !important; background: var(--k-close) center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; padding: 0 !important; }
-html.k24.p23 .box.p23p .pp-gear { right: 38px; top: 6px; width: 30px; height: 30px; border: 8px solid transparent; border-image: var(--k-btn2) 40 fill / 8px stretch; background: none; border-radius: 0; }
+html.k24.p23 .box.p23p .pp-gear { right: 38px; top: 6px; width: 30px; height: 30px; border: 8px solid transparent; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 8px stretch; background: none; border-radius: 0; }
 html.k24.p23 .box.p23p .pp-gear i { width: 14px; height: 14px; }
 html.k24.p23 .box.p23p .pp-id { height: auto; min-height: 66px; padding: 0 168px 6px 0; }
 html.k24.p23 .box.p23p .pp-met { right: 76px; top: -2px; }
 html.k24.p23 .box.p23p .pp-met > div { width: 84px; height: 50px; border: 9px solid transparent; border-image: var(--k-card) 48 fill / 9px stretch; background: none; border-radius: 0; }
-html.k24.p23 .box.p23p .pp-ttl { border: 6px solid transparent; border-image: var(--k-btn2) 40 fill / 6px stretch; background: none; border-radius: 0; height: 26px; padding: 0 4px; color: #ffe2a8; }
+html.k24.p23 .box.p23p .pp-ttl { border: 6px solid transparent; border-image: var(--k-btn2) var(--k-btn-sl, 40) fill / 6px stretch; background: none; border-radius: 0; height: 26px; padding: 0 4px; color: #ffe2a8; }
 html.k24.p23 .box.p23p .pp-ava { border: 3px solid transparent; border-image: var(--k-ring) 40 fill / 3px stretch; border-radius: 0; background: #0e0b10; }
 html.k24.p23 .box.p23p .pp-chip { min-height: 46px; border: 10px solid transparent; border-image: var(--k-card) 48 fill / 10px stretch; background: none; border-radius: 0; padding: 0 2px; }
 html.k24.p23 .box.p23p .pp-tile { height: 60px; border: 10px solid transparent; border-image: var(--k-card) 48 fill / 10px stretch; background: none; border-radius: 0; gap: 2px; }

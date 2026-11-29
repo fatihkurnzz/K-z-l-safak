@@ -45,5 +45,7 @@ if (!glifKapali) import('./glif-png.js').then(m => {
 // 23 Kas (C11): sanat kitabı düğme rolleri (duzen.css "Düğme rolleri"): birincil / ikincil / tehlike / satın alma.
 // Kapatmak (eski görünüş): dd_rol='0' ya da ?rol=0.
 try { if (!(localStorage.getItem('dd_rol') === '0' || /[?&]rol=0/.test(location.search))) root.classList.add('roller'); } catch { root.classList.add('roller'); }
+// V51 P35: onaylı v2 UI parça kiti (css/p35-kit.css). Kapatma: dd_p35='0' / ?p35=0
+try { if (!(localStorage.getItem('dd_p35') === '0' || /[?&]p35=0/.test(location.search))) root.classList.add('p35'); } catch { root.classList.add('p35'); }
 // 23 Kas (C8): pencere başlıklarındaki küçük NPC başı — G4 yüzü hazırsa <img>, değilse eski SVG çizimi
 export const npcBas = (k, yedek = '') => { const u = npcYuz(k); return u ? `<img class="npc-yuz" src="${u}" alt="" draggable="false">` : yedek; };
