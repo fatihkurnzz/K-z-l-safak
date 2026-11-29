@@ -2,6 +2,19 @@
 
 Her tamamlanan iş, değişiklik, test sonucu ve devam noktası buraya eklenir (yeniden eskiden yeniye). Ayrıntılı oturum hafızası: `CLAUDE.md`.
 
+## 29.11 — V51 ana yazılım geliştirme ve entegrasyon (Opus)
+Girdi: 13 ZIP + V50 nihai hedefler (scratchpad `gelen/`, kaynak `/root/.claude/uploads/e80ade2a-…/`). MEVCUT_OYUN 3 parça = depo `oyun-son/` ile birebir (467 dosya).
+**Commit'ler (dal claude/add-skill-repos-rne7at, push edildi):**
+- `e5f6506` A01 (GPT V49 kabul kaynağı) 59 dosya: 56 taban SHA-256 eşleşti; yamalı kaynakta 9 kabul testi + P35 274 + R5 40 geçti, yamasızda kaldı; tarayıcı iki halk 72 ekran 0 hata. Astra devam testi eski tabanla 45 hamle beraberlik farkına takılır (A01 notundaki V10/V11 taban farkı; beklenen).
+- `2fcfc4a` test altyapısı: `bash test/calistir.sh [tarayici]` (sözdizimi, V8 import bağlama, A01 testleri, P35/R5, birim, sunucu+PostgreSQL, tarayıcı duman).
+- `8411c2b` sunucu/ (yetkili Node sunucusu, PgStore, FileStore, auth) + F-002. PostgreSQL testi 6/6 (iki örnek tek veritabanı, çift harcama yok, oturum devri, stale). Tarayıcı PostgreSQL sunucusunda giriş+karakter+savaş.
+- `4f6da84` F-001 (kayıt kurtarma/göç/yedek) + F-021 (sekme uyarısı 30 ms); test/tarayici/kayit.js 17/17.
+- `252158d` docs/GEMINI_EKSIK_VARLIK_LISTESI.md (+.json): 7 eksik poz, 18 opak boss portresi, 39 geçici/tekrar çizim, 5 kenar kırpması; eksik karakter/yaratık/boss/eşya/yetenek 0.
+- `0f3d281` F-013: 28,8 → 17,5 MB (SW engelli gerçek ağ; eski 7,6 MB ölçümüm servis çalışanı yüzünden YANLIŞTI). Kalan 7,1 MB müzik akışı.
+**Bekleyen dış teslim:** Astra V51 A03 yüklenmedi (A02 de yok). Gemini/Astra limitte.
+**Kullanıcı kararı bekleyen:** müzik bit hızı / yükleme müziği (F-013 ≤12 MB için), boss portrelerinin opak zemini tasarım mı.
+**SIRADAKİ (öncelik):** K-03 Şatom/PvE kapısı → F-020 tek XP terimi (K-02) → K-05 Resurrection metin/motor denetimi → F-004 EN eksikleri (i18n denetim aracı) → F-005/006/007 yeniden ölçüm → base64 paketleri ikili dosyaya (F-013 ek ~1,5 MB) → !important/CSS (K-08) → F-024/025 sunucuyla çok oyunculu akış → F-003 mağaza derleme profili → P35 HUD/UI (en büyük iş; görsel onay döngüsü) → teslim ZIP.
+
 ## 28.11 — Görev ve yetki protokolü
 - Opus (yönetici/entegratör/geliştirici) + Sonnet (risksiz araştırma/test/rapor) protokolü `CLAUDE.md` başına eklendi; çelişen eski kurallar güncellendi.
 - Devam noktası: oyun tarafı 28.11 25. oturum durumunda (sürüm 42'ye dönüş); açık iş yok, kullanıcı yeni görev verecek.
