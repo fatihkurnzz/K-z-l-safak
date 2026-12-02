@@ -1,0 +1,62 @@
+{
+ "tur": "Yapıt derlemesi",
+ "surum": "V51 · motor 91",
+ "commit": "3a070cd",
+ "commit_tam": "3a070cd4a05a554b57648dc18035d46169951b74",
+ "kaynak_sha256": "3e83c33f67de9a7b00374162773dd944ba39588ebfca6fe130a599c8b2895849",
+ "kaynak_kisa": "3e83c33f67de",
+ "kaynak_dosya": 445,
+ "uretici": "tools/yapit/uret.mjs",
+ "kaynak_kume": "tools/paket/yayin.mjs liste (sw.js hariç)",
+ "kopru_moduller": [
+  {
+   "anahtar": "./js/audio.js",
+   "dosya": "js/yk/js_audio.js"
+  },
+  {
+   "anahtar": "./js/i18n.js",
+   "dosya": "js/yk/js_i18n.js"
+  },
+  {
+   "anahtar": "./js/api.js",
+   "dosya": "js/yk/js_api.js"
+  },
+  {
+   "anahtar": "./js/combat.js",
+   "dosya": "js/yk/js_combat.js"
+  },
+  {
+   "anahtar": "./js/engine3d.js",
+   "dosya": "js/yk/js_engine3d.js"
+  },
+  {
+   "anahtar": "./js/savas-birim2d.js",
+   "dosya": "js/yk/js_savas_birim2d.js"
+  },
+  {
+   "anahtar": "./js/ses-v51-harita.js",
+   "dosya": "js/yk/js_ses_v51_harita.js"
+  },
+  {
+   "anahtar": "./js/ui-battle.js",
+   "dosya": "js/yk/js_ui_battle.js"
+  },
+  {
+   "anahtar": "./js/ui-core.js",
+   "dosya": "js/yk/js_ui_core.js"
+  },
+  {
+   "anahtar": "./js/yaratik2d.js",
+   "dosya": "js/yk/js_yaratik2d.js"
+  },
+  {
+   "anahtar": "./shared/battle.js",
+   "dosya": "js/yk/shared_battle.js"
+  }
+ ],
+ "sorgu": {
+  "kopya": 444,
+  "sorgu_atilan_dosya": 3,
+  "sorgu_atilan": 246
+ }
+}

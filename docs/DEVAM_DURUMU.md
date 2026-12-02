@@ -2,6 +2,10 @@
 
 Her tamamlanan iş, değişiklik, test sonucu ve devam noktası buraya eklenir (yeniden eskiden yeniye). Ayrıntılı oturum hafızası: `CLAUDE.md`.
 
+## 02.12 — Fable V51 yapıtı temel alındı
+Kullanıcı isteğiyle `oyun-son/` (`_tasarim` hariç) silindi, Fable yapıtı 6CMZb33vvmmqNc8EQ1iRaM (sürüm 1796215050-a5f3, Fable commit 3a070cd) ile değiştirildi; 410/410 SHA-256 eşleşti. Paketli derleme, düzenlenebilir kaynak değil. Duman testi 0 hata. Önceki kaynak: `d365286`.
+SIRADAKİ: Fable kaynak ZIP'i + 00–03 devam dosyaları gelince kaynağı depoya al; o zamana kadar kod değişikliği yapılmaz.
+
 ## 29.11 (gece) — V51 son Opus teknik görevi
 Girdi: KORANT_V51_OPUS_SON_TEKNIK_GOREVI + ortak ekler (scratchpad `v51g/`). Yapıldı: 39 özgün yaratık + 37 düzeltme (`8f0833d`), 18 müzik/22 ortam/48 SFX/36 NPC bağlama (aynı commit), teslim belgeleri `docs/v51-son/` (üç yönlü fark, yama kuru denemesi, Neon sözleşmesi). Testler: yaratık 420/420, ses 300/300, F-002 8/8, import 235/0.
 Kullanıcı kararıyla ATLANDI: tarayıcı testi (yazıldı, koşulmadı), F-004 39 metin, F-013 ölçüm, taşınabilir calistir.sh + tam regresyon.

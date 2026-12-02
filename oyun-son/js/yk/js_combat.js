@@ -1,0 +1,2 @@
+// Yapıt derlemesi: ana yayının import haritasındaki data: köprü modülünün dosya hâli (içerik aynı; tools/yapit/uret.mjs)
+export{js_combat$BT as BT,js_combat$HERO_TINTS as HERO_TINTS,js_combat$OTO as OTO,js_combat$TUTLOCK as TUTLOCK,js_combat$hideBattleUI as hideBattleUI,js_combat$otoPref as otoPref,js_combat$perdeKaldir as perdeKaldir,js_combat$runBattle as runBattle,js_combat$savasHazirla as savasHazirla,js_combat$savasOnYukle as savasOnYukle,js_combat$tintOf as tintOf,js_combat$unitLook as unitLook,js_combat$vfx26 as vfx26}from'dd-oyun'

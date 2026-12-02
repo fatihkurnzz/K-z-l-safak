@@ -27,6 +27,12 @@ Kullanıcı Türkçe konuşur; yanıtlar Türkçe olsun. Oyun: **Demir Diyarı**
 - Eski kurallarla çelişkide BU BÖLÜM geçerlidir ("ajanları yalnız kullanıcı isterse kullan", "onaysız test yapma / TEST YAPMA", "Sonnet'le riskli iş yapma", "iş bitince yayımla", Fable'a ait notlar tarihsel kayıttır). Devam eden işler gereksiz kesilmez. "Hiçbir testi 3 dk'dan uzun yapma" korunur.
 - Temel ilke: Sonnet'in Opus kadar iyi yapabileceği risksiz işleri Sonnet, kalan her şeyi Opus yapar; Opus süreci yönetir, doğrular, entegre eder.
 
+## SON DURUM (02.12) — FABLE V51 YAPITI TEMEL ALINDI
+- **Kullanıcı kararı: temel = https://claude.ai/artifact/6CMZb33vvmmqNc8EQ1iRaM** (Fable, kuruluş dışı, okunur/yayımlanamaz; sürüm 1796215050-a5f3, 410 dosya + MANIFEST_SHA256.json, hepsi sağlamayla doğrulandı). `kimlik.json`: "V51 · motor 91", Fable kaynak commit'i `3a070cd`, kaynak 445 dosya, üretici `tools/yapit/uret.mjs`.
+- `oyun-son/` bu yapıtla birebir değiştirildi (`_tasarim/` korundu). **DİKKAT: bu bir DERLEME, kaynak değil**: JS `js/pk-oyun-*.js` + `pk-giris`, CSS `css/pk-*.css` paketli; `shared/`, tek tek `js/*.js`, `sw.js` YOK; `js/yk/` köprü modülleri, `yapit/ortam.js` yapıt ortamı. Kod değişikliği için Fable'ın kaynak ZIP'i (commit 3a070cd) gerekir → kullanıcıdan iste.
+- Önceki kendi V51 kaynağımız (595 dosya, shared/ dahil) commit `d365286`'da. Kökteki `sunucu/`, `test/`, `tools/` hâlâ o kaynağa göre; yeni oyun-son ile çalışmazlar.
+- Duman testi 880×406: açılış/sunucu seçimi ekranı, 0 JS hatası, 0 başarısız istek.
+
 ## SON DURUM (28.11, 25. oturum) — SÜRÜM 42'YE DÖNÜŞ + DEPO TEMİZLİĞİ
 - **Kullanıcı kararı: temel = https://claude.ai/artifact/Xgt9b5UzmwMEXw6U9TVL21** (sürüm 1795763872-a968, 450 dosya) = git'teki v42 (`866dc4d`) ile birebir. `oyun-son/` o duruma döndürüldü: `js/savas3d/` ve `models/b3d/` silindi, combat/world/savas-kamera/savas-birim2d/daylight/engine3d/models.js + p33-kabul.css v42 hâli. **3B savaş Faz 1b artık oyunda YOK** (geçmişte `e9c9b0c`'de; geri istenirse oradan).
 - **Kendi yayınımız (GwNoLL…) v42'ye DÖNDÜRÜLDÜ** (28.11, sürüm 44, id 1795861820-6b80; 3B dosyaları silindi, 8 dosya v42 hâliyle). Sonraki yayında fark için: `git diff --name-status 866dc4d HEAD -- oyun-son`, `_tasarim` hariç.

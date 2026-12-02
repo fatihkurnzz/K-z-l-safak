@@ -234,5 +234,25 @@
    "bright": 1.8,
    "tint": "#c8e8ff"
   }
+ },
+ "paket": {
+  "characters/archer.json": "characters/paket.json",
+  "characters/dark_knight.json": "characters/paket.json",
+  "characters/goblin.json": "characters/paket.json",
+  "characters/mage.json": "characters/paket.json",
+  "characters/orc.json": "characters/paket.json",
+  "characters/paladin.json": "characters/paket.json",
+  "characters/priest.json": "characters/paket.json",
+  "anims/attack.json": "anims/paket.json",
+  "anims/cast.json": "anims/paket.json",
+  "anims/cast2.json": "anims/paket.json",
+  "anims/combat_idle.json": "anims/paket.json",
+  "anims/death.json": "anims/paket.json",
+  "anims/hit.json": "anims/paket.json",
+  "anims/idle.json": "anims/paket.json",
+  "anims/run.json": "anims/paket.json",
+  "anims/shoot.json": "anims/paket.json",
+  "anims/special.json": "anims/paket.json",
+  "anims/victory.json": "anims/paket.json"
  }
 }
