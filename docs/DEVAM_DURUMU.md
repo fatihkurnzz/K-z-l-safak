@@ -48,3 +48,10 @@ Girdi: 13 ZIP + V50 nihai hedefler (scratchpad `gelen/`, kaynak `/root/.claude/u
 - Girdi: Fable özgün kapanış mesajları + Astra nihai planı. Kaynak incelenmedi, test/simülasyon koşulmadı.
 - Çıktı: `docs/KORANT_V51_BAGIMSIZ_TEKNIK_DANISMANLIK.md` + yapıt https://claude.ai/artifact/RjvLVgZTdU4AZu7NgJEBhD (özel).
 - Öne çıkanlar: Yapıtta confirm()=false riski, yeni Yapıt bağlantısında kayıt taşınmaması, ölçüm köken karışıklığı, N=200 sınır hücresi belirsizliği, V8/JSC belirlenimcilik, dosya bütçesi 445/511, mekanik altın çıktı + örtme testi kapıları.
+
+## 02.12 (akşam) — Opus Yapıt oyuncu kabulü 01 + müzik lisansı
+- Girdi: KORANT_OPUS_YAPIT_TEST_GOREVI.zip (00_BASLA.md + KABUL_HAZIRLIK_03). Test: yerel sunucu, oyun-son (V51 yapıt dosyaları), Chromium 880×406 DPR 2,66, Elentha test karakteri.
+- Teslim: KORANT_OPUS_YAPIT_KABUL_01.zip (23 MB; RAPOR.md 18 satır, 21 ekran, 2 savaş videosu, ses olay günlükleri). Kod değişmedi.
+- Bulgular: R12 zafer jingle'ı (bt.victory) hiç tetiklenmiyor (Yüksek); R13 bt.special yığılması + sonuçtan sonra efekt; R08 Çanta işlem düğmeleri ekran dışı; R10 Örs taşsız Onayla geri bildirimsiz; R04 oluşturma hedefleri <44 px; R06 öğretici 3★/aşama 2 kilidi tutarsız.
+- Lisans: oyun-son/audio/LISANS.md (ACE Music ToS 2026-11-01 madde 4.2; kök 4 mp3 kaynağı kullanıcı teyidi bekliyor; oyun içi atıf satırı Fable kaynağı gerektirir).
+- SONRA: Kragmir yolu, EN, 667×375, Premium değerleri, Örs +5/kademe/Muska, Maelis/Yashka/Ahır, ses ayarları/altyazı, yenilgi/seviye jingle'ları. Betikler scratchpad t/ (h.js, ses.js, k2–k9).
