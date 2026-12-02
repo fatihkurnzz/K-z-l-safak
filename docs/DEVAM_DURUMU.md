@@ -43,3 +43,8 @@ Girdi: 13 ZIP + V50 nihai hedefler (scratchpad `gelen/`, kaynak `/root/.claude/u
 ## 28.11 — Görev ve yetki protokolü
 - Opus (yönetici/entegratör/geliştirici) + Sonnet (risksiz araştırma/test/rapor) protokolü `CLAUDE.md` başına eklendi; çelişen eski kurallar güncellendi.
 - Devam noktası: oyun tarafı 28.11 25. oturum durumunda (sürüm 42'ye dönüş); açık iş yok, kullanıcı yeni görev verecek.
+
+## 02.12 — Bağımsız teknik danışmanlık raporu (kaynaksız)
+- Girdi: Fable özgün kapanış mesajları + Astra nihai planı. Kaynak incelenmedi, test/simülasyon koşulmadı.
+- Çıktı: `docs/KORANT_V51_BAGIMSIZ_TEKNIK_DANISMANLIK.md` + yapıt https://claude.ai/artifact/RjvLVgZTdU4AZu7NgJEBhD (özel).
+- Öne çıkanlar: Yapıtta confirm()=false riski, yeni Yapıt bağlantısında kayıt taşınmaması, ölçüm köken karışıklığı, N=200 sınır hücresi belirsizliği, V8/JSC belirlenimcilik, dosya bütçesi 445/511, mekanik altın çıktı + örtme testi kapıları.
